@@ -3,12 +3,8 @@ import { RouterModule, Routes } from '@angular/router';
 
 const routes: Routes = [
   {
-    path: 'notaria',
-    loadChildren: () => import('./depositos-notaria/depositos-notaria.module').then(m => m.DepositosNotariaModule)
-  },
-  {
-    path: 'notarial-conciliacion',
-    loadChildren: () => import('./conciliacion-bancaria/conciliacion-bancaria.module').then(m => m.ConciliacionBancariaModule)
+    path: 'caja-apertura',
+    loadChildren: () => import('./recaudacion/recaudacion.module').then(m => m.RecaudacionModule)
   }
 ];
 
