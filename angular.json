@@ -199,8 +199,8 @@
           },
           "defaultConfiguration": "development",
           "options": {
-            "port": 4229,
-            "publicHost": "http://localhost:4229",
+            "port": 4231,
+            "publicHost": "http://localhost:4231",
             "extraWebpackConfig": "webpack.config.js"
           }
         },
