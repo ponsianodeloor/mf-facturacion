@@ -1,0 +1,24 @@
+export const environment = {
+  production: false,
+  text: "This is sqm environment",
+  name: "sqm environment",
+
+  //HOSTS BACK
+  API_PESNOT: "https://sqm-api-pesnot.funcionjudicial.gob.ec",
+  API: "https://sqm-apicjeva.funcionjudicial.gob.ec",
+  API_TELEMATICO: "https://sqm-api-telematico.funcionjudicial.gob.ec",
+
+  //MS_{MICRO SERVICIO}
+  REPOSITORIO_SERVICE: '/REPOSITORIO-SERVICE/api',
+  NOTARIAS_SERVICE_PESNOT: '/NOTARIAS-PESNOT-SERVICE/api',
+  MICROSERVICE_CJ_FIRMA_ELECTRONICA: '/CJ-FIRMA-ELECTRONICA/api',
+  MS_DINARP: '/CONSULTA-EXTERNO-SERVICE/api/consulta-externo/entidad/query/rc/',
+  MS_CATALOGO_AUXILIAR: '/gestion-notarias-service/api/catalogo-auxiliar',
+  MS_CATALOGO_PESNOT: '/NOTARIAS-PESNOT-SERVICE/api/pesnot/query/catalog/obtenerPorNemonico',
+  MS_PESNOT_SERVICE: '/PESNOT-SERVICE/api',
+  MS_GESTION_NOTARIAS_SERVIVCE: '/gestion-notarias-service/api',
+
+  //VARIABLE O CONSTANTE
+  V_TIPO_DEPOSITO: 'TIPO-DEPOSITO',
+  V_BANCO: 'BANCOS',
+};

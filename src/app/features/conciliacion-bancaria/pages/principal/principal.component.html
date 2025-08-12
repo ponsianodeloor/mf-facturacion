@@ -1,0 +1,35 @@
+<div class="zone-breadcrum">
+  <app-breadcrums [breadcrumbItems]="itembreadcrum"></app-breadcrums>
+  <button mat-raised-button class="button-primary-normal">
+    Crear Conciliación
+    <mat-icon>add</mat-icon>
+  </button>
+</div>
+
+<div class="zone-content">
+  <div
+    class="drawer-tab"
+    [class.drawer-closed]="!isDrawerOpen"
+    (click)="toggleDrawer()"
+  >
+    <mat-icon>tune</mat-icon>
+  </div>
+  <mat-drawer-container
+    class="drawer-layout"
+    [class.drawer-closed]="!isDrawerOpen"
+  >
+    <mat-drawer #drawer mode="side" class="custom-drawer" opened>
+      <app-panel-izquierdo></app-panel-izquierdo>
+    </mat-drawer>
+    <mat-drawer-content>
+      <div class="content-conciliacion">
+        <div class="depositos">
+          <p>tabla depositos</p>
+        </div>
+        <div class="conciliacion">
+          <p>tabla conciliacion</p>
+        </div>
+      </div>
+    </mat-drawer-content>
+  </mat-drawer-container>
+</div>

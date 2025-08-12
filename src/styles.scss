@@ -1,0 +1,675 @@
+/* You can add global styles to this file, and also import other style files */
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+
+// -------------------- VARIABLES DE DISEÑO --------------------
+
+$color-primary: #1F3751; // Headers y footers
+$color-secondary: #676767; // Textos secundarios
+$color-background: #ffffff; // Fondo general
+$color-text: #1a1a1a; // Texto principal
+$color-cancel: #e53935; // Errores
+$color-tertiary: #005b00; // Éxito
+
+
+$bt-color-primary: #056ac8;
+$bt-color-primary-hover: #0784f9;
+
+$bt-color-secondary: #f8f8f8; // Botón secundario
+$bt-color-secondary-texto: #393939; // Texto del botón secundario
+$bt-color-secondary-borde: #00000013; // Borde del botón secundario
+
+
+$font-size-xs: 0.5rem;
+$font-size-s: 0.8rem;
+$font-size: 1rem;
+$font-size-l: 1.5rem;
+$font-size-xl: 2rem;
+$font-size-xxl: 2.8rem;
+
+
+// -------------------- TIPOGRAFÍA --------------------
+
+h1 {
+  // Usar en titulos principales
+  font-size: 2rem;
+  font-weight: 700;
+  color: $color-primary;
+}
+
+h2 {
+  // Usar en titulos de ventanas secundarias
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: $color-secondary;
+}
+
+h3 {
+  // Usar en titulos secundarios de las ventanas
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: $color-text;
+}
+
+p,
+span,
+li {
+  // Usar para textos
+  font-size: 1rem;
+  color: $color-secondary;
+  margin: 0 0 1em;
+}
+
+.h4 {
+  // Usar en textos de tablas.
+  font-size: 0.875rem;
+  color: $color-secondary;
+  font-weight: 300;
+}
+
+.h5 {
+  // Usar en textos de botones pequeños la letra más pequeña que se utilizara.
+  font-size: 0.6rem;
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: $color-primary;
+}
+
+.sub-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: $color-secondary;
+}
+
+
+.text-p {
+  font-size: 1rem;
+  color: $color-primary;
+  margin: 0 0 1em;
+}
+
+.info-card {
+  font-size: 0.875rem;
+  color: $color-secondary;
+  font-weight: 300;
+}
+
+
+// -------------------- UTILIDADES --------------------
+
+// Scroll invisible pero funcional
+.scroll-hidden {
+  overflow: auto;
+  scrollbar-width: none; // Firefox
+  -ms-overflow-style: none; // IE/Edge antiguos
+
+  &::-webkit-scrollbar {
+    display: none; // Chrome/Safari/Edge
+  }
+}
+
+// -------------------- BOTONES AZULES --------------------
+
+.button-primary-small {
+  background: $bt-color-primary;
+  color: $color-background;
+  font-size: 0.6rem !important;
+  font-weight: 500 !important;
+  border-radius: 6px !important;
+  margin: 5px !important;
+  padding: 6px 10px !important;
+  border: none !important;
+  outline: none !important;
+  cursor: pointer !important;
+  transition: background-color 0.5s ease !important;
+
+  &:hover,
+  &:active {
+    background: $bt-color-primary-hover;
+  }
+}
+
+.button-primary-medium {
+  background: $bt-color-primary;
+  color: $color-background;
+  font-size: 0.7rem;
+  font-weight: 500;
+  border-radius: 6px;
+  margin: 7px;
+  padding: 9px 14px;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  transition: background-color 0.5s ease;
+
+  &:hover,
+  &:active {
+    background: $bt-color-primary-hover;
+  }
+}
+
+
+
+.button-primary-normal {
+  background: $bt-color-primary;
+  color: $color-background;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 6px;
+  margin: 10px;
+  padding: 12px 20px;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  transition: background-color 0.5s ease;
+
+  &:hover,
+  &:active {
+    background: $bt-color-primary-hover;
+  }
+}
+
+.button-primary-ext-text {
+  background: $bt-color-primary;
+  color: $color-background;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 6px;
+  margin: 8px;
+  padding: 9px 14px;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  transition: background-color 0.5s ease;
+
+  &:hover,
+  &:active {
+    background: $bt-color-primary-hover;
+  }
+}
+
+.button-primary-ext-text {
+  background: $bt-color-primary;
+  color: $color-background;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 6px;
+  margin: 8px;
+  padding: 9px 14px;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  transition: background-color 0.5s ease;
+
+  &:hover,
+  &:active {
+    background: $bt-color-primary-hover;
+  }
+}
+
+.button-primary-disabled {
+  background: $bt-color-primary;
+  color: $color-background;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 6px;
+  margin: 10px;
+  padding: 12px 20px;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  transition: background-color 0.5s ease;
+
+  &:hover,
+  &:active {
+    background: $bt-color-primary-hover;
+  }
+
+  &:disabled {
+    background: #c0c0c0;
+    color: $color-secondary;
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+}
+
+
+// -------------------- BOTONES SECUNDARIOS --------------------
+
+.button-secundary-small {
+  background-color: $bt-color-secondary;
+  border: 1px solid $bt-color-secondary-borde;
+  box-shadow: 0px 2px 4px -3px rgba(0, 0, 0, 0.25);
+  color: $bt-color-secondary-texto;
+  font-size: 0.8rem;
+  font-weight: 500;
+  border-radius: 6px;
+  margin: 5px;
+  padding: 6px 10px;
+  outline: none;
+  cursor: pointer;
+  transition: background-color 0.5s ease;
+
+  &:hover,
+  &:active {
+    background-color: $color-background;
+    border-color: $bt-color-secondary-borde;
+  }
+}
+
+.button-secundary-medium {
+  background-color: $bt-color-secondary;
+  border: 1px solid $bt-color-secondary-borde;
+  box-shadow: 0px 2px 4px -3px rgba(0, 0, 0, 0.25);
+  color: $bt-color-secondary-texto;
+  font-size: 0.7rem;
+  font-weight: 500;
+  border-radius: 6px;
+  margin: 7px;
+  padding: 9px 14px;
+  outline: none;
+  cursor: pointer;
+  transition: background-color 0.5s ease;
+
+  &:hover,
+  &:active {
+    background-color: $color-background;
+    border-color: $bt-color-secondary-borde;
+  }
+}
+
+.button-secundary-normal {
+  background-color: $bt-color-secondary;
+  border: 1px solid $bt-color-secondary-borde;
+  box-shadow: 0px 2px 4px -3px rgba(0, 0, 0, 0.25);
+  color: $bt-color-secondary-texto;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 6px;
+  margin: 10px;
+  padding: 12px 20px;
+  outline: none;
+  cursor: pointer;
+  transition: background-color 0.5s ease;
+
+  &:hover,
+  &:active {
+    background-color: $color-background;
+    border-color: $bt-color-secondary-borde;
+  }
+}
+
+.button-secundary-ext-text {
+  background-color: $bt-color-secondary;
+  border: 1px solid $bt-color-secondary-borde;
+  box-shadow: 0px 2px 4px -3px rgba(0, 0, 0, 0.25);
+  color: $bt-color-secondary-texto;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 6px;
+  margin: 8px;
+  padding: 9px 14px;
+  outline: none;
+  cursor: pointer;
+  transition: background-color 0.5s ease;
+
+  &:hover,
+  &:active {
+    background-color: $color-background;
+    border-color: $bt-color-secondary-borde;
+  }
+}
+
+.button-secundary-disabled {
+  background-color: $bt-color-secondary;
+  border: 1px solid $bt-color-secondary-borde;
+  box-shadow: 0px 2px 4px -3px rgba(0, 0, 0, 0.25);
+  color: $bt-color-secondary-texto;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 6px;
+  margin: 8px;
+  padding: 9px 14px;
+  outline: none;
+  cursor: pointer;
+  transition: background-color 0.5s ease;
+
+  &:hover,
+  &:active {
+    background-color: $color-background;
+    border-color: $bt-color-secondary-borde;
+  }
+
+  &:disabled {
+    background: #c0c0c0;
+    color: $color-secondary;
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+}
+
+//-----------CARTAS---------------
+
+//---------  CARTA SENCILLA---------
+
+.mat-card-simple {
+  width: 90%;
+  max-width: 400px;
+  padding: 14px;
+  border-radius: 10px;
+  background-color: $color-background;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  overflow: hidden;
+  box-sizing: border-box;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+  }
+
+
+  .mat-card-botones {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 0 10px;
+    box-sizing: border-box;
+
+    //  Asegurarse de que los botones NO se estiren
+    button {
+      flex: 0 0 auto; // evita que se estiren
+      width: auto; // asegura que respeten su propio tamaño
+    }
+  }
+}
+
+//---------  CARTA CON IMAGEN ---------
+
+.card-style {
+  max-width: 480px;
+  width: 100%;
+  margin: 16px auto;
+  background-color: $color-background;
+  border-radius: 90px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  overflow: hidden;
+  box-sizing: border-box;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+  }
+
+  mat-card-header {
+    padding-bottom: 0;
+
+    mat-card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1f3751;
+    }
+
+    mat-card-subtitle {
+      font-size: 0.9rem;
+      color: rgba(0, 0, 0, 0.6);
+    }
+  }
+
+  img[mat-card-image] {
+    width: 100%;
+    max-height: 200px; // limita la altura
+    object-fit: cover; // recorta sin deformar
+    border-radius: 4px; // opcional: bordes suaves
+  }
+
+  mat-card-content {
+    padding: 16px;
+    font-size: 0.6rem;
+    color: #444;
+    text-align: justify;
+  }
+
+  mat-card-actions {
+    display: flex;
+    justify-content: space-between; //  botones uno a la izquierda y otro a la derecha
+    align-items: center;
+    padding: 8px 16px;
+
+    button {
+      flex: 0 0 auto; //  evita que se estiren
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .card-style mat-card-actions {
+    flex-direction: column;
+    gap: 12px;
+
+    button {
+      width: 100%;
+    }
+  }
+}
+
+// ----------- ESTILO BASE PARA CARTAS -----------
+
+.card-full-width {
+  width: 100%; // ocupa todo el ancho del contenedor padre
+  margin: 10px;
+  padding: 10px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background-color: $color-background;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  overflow: hidden;
+  box-sizing: border-box;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+  }
+
+
+  mat-card-header {
+    mat-card-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    mat-card-subtitle {
+      font-size: 0.9rem;
+      color: rgba(0, 0, 0, 0.6);
+    }
+  }
+
+  mat-card-actions {
+    display: flex;
+    justify-content: space-between; //  uno a la izquierda, otro a la derecha
+    align-items: center;
+    width: 100%;
+
+    button {
+      flex: 0 0 auto; //  respeta el ancho natural del botón
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .card-full-width mat-card-actions {
+    flex-direction: column;
+    gap: 12px;
+
+    button {
+      width: 100%;
+    }
+  }
+}
+
+// --------------------------ICONOS--------------
+
+@keyframes iconFadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.icon-animado {
+  font-size: 20px;
+  vertical-align: middle;
+  margin-right: 8px;
+  color: #1f3751; // Color institucional
+  animation: iconFadeInUp 0.4s ease-out both;
+}
+
+// Opcional: botón contenedor para ajustes globales
+.card-actions-formales {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  width: 100%;
+  box-sizing: border-box;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.2s ease;
+  }
+}
+
+// ANIMACIÓN SUTIL
+
+@keyframes fadeInSubtle {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+// ESTILO GENERAL DE ICONOS
+
+.icon-angular {
+  font-family: 'Material Icons'; // Asegura el tipo de fuente
+  font-size: 20px; // Tamaño estándar Angular
+  line-height: 1;
+  color: $color-secondary;
+  margin: 0px;
+  vertical-align: middle;
+  transition: color 0.3s ease, transform 0.2s ease;
+  cursor: pointer;
+
+  // Al pasar el mouse, cambio de color
+  &:hover {
+    color: #056ac8; // Azul Angular personalizado
+    transform: scale(1.05); // Ligeramente más grande
+  }
+
+  &.animado {
+    animation: fadeInSubtle 0.4s ease-out both;
+  }
+}
+
+//----------------------CAMPOS FORMULARIOS-------------
+
+.observaciones-formulario {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  width: 100%;
+  box-sizing: border-box;
+
+  mat-form-field {
+    width: 100%;
+    max-width: 700px;
+
+    textarea.mat-input-element {
+      min-height: 120px; // Altura inicial más grande
+      max-height: 300px; // Máximo antes de activar scroll
+      overflow-y: auto; // Scroll vertical si excede el alto
+      resize: vertical; // Permite que el usuario lo ajuste
+    }
+
+    mat-icon[matSuffix] {
+      margin-left: 8px;
+    }
+  }
+}
+
+//----------<!--FORMULARIO SIN FONDO -->-------
+.observaciones-field {
+  width: 40%; // Menos de la mitad del ancho de la página
+  height: 100px; // Altura total del contenedor
+  margin-top: 10px;
+  margin-bottom: 40px;
+
+  textarea {
+    height: 95px !important; // Altura visible del área de texto
+    resize: none; // No permitir redimensionar
+    font-size: 0.875rem;
+    padding: 5px 5px;
+  }
+
+  .mat-form-field-wrapper {
+    padding-bottom: 0.2rem;
+  }
+
+  .mat-icon.oculto {
+    opacity: 0;
+    transform: scale(0.8);
+    pointer-events: none;
+  }
+}
+
+//----------<!--CALENDARIO SIN FONDO -->-------
+
+.fecha-field {
+  width: 20%; // Por defecto ocupa el ancho completo
+
+  .mat-form-field {
+    display: inline-flex;
+    flex-direction: column;
+    position: relative;
+    font-size: 16px;
+    line-height: 1.125;
+  }
+}
+
+//------------CAMPO FORMULARIO SIMPLE------------>
+
+.form-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px; // Distancia vertical editable entre campos
+  padding-top: 5px;
+}

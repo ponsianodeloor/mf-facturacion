@@ -1,0 +1,50 @@
+<div class="search-field">
+  <mat-form-field>
+    <input #searchInput matInput placeholder="Search..." (keyup.enter)="onSearch(searchInput.value)" />
+    <button mat-icon-button matSuffix (click)="onSearch(searchInput.value)">
+      <mat-icon>search</mat-icon>
+    </button>
+  </mat-form-field>
+</div>
+
+<cdk-virtual-scroll-viewport #viewport itemSize="120" class="viewport" (scroll)="onScroll($event)">
+  <div *cdkVirtualFor="let item of items; let i = index" class="custom-card-wrapper">
+    <mat-card class="custom-card" [ngClass]="{'selected': false}">
+      <span
+        *ngIf="item.valorEstado"
+        class="estado-span"
+        [ngClass]="{
+          'pendiente': item.valorEstado === 'BANDEJA',
+          'anulado': item.valorEstado === 'ANULADO',
+          'finalizado': item.valorEstado === 'FINALIZADO'
+        }"
+      >
+        {{ item.valorEstado === 'BANDEJA' ? 'PENDIENTE' : item.valorEstado }}
+      </span>
+      <div class="card-content">
+        <div class="card-info" (click)="onSelect(item)">
+          <div class="cliente">{{ item.cliente || 'Cliente no especificado' }}</div>
+          <div class="acto">{{ item.nombreActo || 'Acto notarial' }}</div>
+          <div class="agenda">
+            Agendado el: {{ item.fechaInicial ? (item.fechaInicial | date:'yyyy-MM-dd') : 'Sin fecha' }}
+            De: {{ (item.fechaInicial | date:'HH:mm:ss') || '--:--:--' }} a {{ (item.fechaFinal | date:'HH:mm:ss') || '--:--:--' }}
+          </div>
+        </div>
+        <button
+          mat-icon-button
+          class="delete-btn"
+          (click)="onDelete(item)"
+          [attr.aria-label]="'Eliminar ' + (item.nombreActo || 'acto')"
+        >
+          <mat-icon fontIcon="delete" style="font-size: 18px;"></mat-icon>
+        </button>
+      </div>
+    </mat-card>
+  </div>
+  <div *ngIf="loading" class="loading-spinner">
+    <mat-progress-spinner diameter="32" mode="indeterminate"></mat-progress-spinner>
+  </div>
+  <div *ngIf="allLoaded && items.length === 0 && !loading" class="no-results">
+    No hay resultados.
+  </div>
+</cdk-virtual-scroll-viewport>

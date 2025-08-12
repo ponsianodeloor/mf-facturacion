@@ -1,0 +1,109 @@
+LÓGICA GENÉRICA DE PAGINACIÓN PARA COMPONENTES DE TABLA
+
+1. COMPONENTE HIJO (TablaComponent)
+
+Configuración básica:
+```typescript
+@Output() pageChange = new EventEmitter<TablePaginationParams>();
+@ViewChild(MatPaginator) paginator: MatPaginator;
+
+// Parámetros iniciales
+tableParams: TablePaginationParams = {
+  page: 1,
+  pageSize: 10,
+  pageIndex: 0,
+  from: 1,
+  to: 10,
+  totalElements: 0
+};
+```
+
+Método genérico de paginación:
+```typescript
+onPageChange(event: any): void {
+  // Validación de valores
+  const pageIndex = Math.max(0, event.pageIndex);
+  const pageSize = Math.max(1, event.pageSize);
+  
+  // Cálculo de rangos
+  const from = (pageIndex * pageSize) + 1;
+  const to = Math.min((pageIndex + 1) * pageSize, this.tableParams.totalElements);
+  
+  // Actualización de parámetros
+  const updatedParams: TablePaginationParams = {
+    ...this.tableParams,
+    page: pageIndex + 1,
+    pageIndex: pageIndex,
+    pageSize: pageSize,
+    from: from,
+    to: to,
+    totalElements: this.tableParams.totalElements
+  };
+  
+  // Emisión del evento
+  this.pageChange.emit(updatedParams);
+}
+```
+
+2. COMPONENTE PADRE (ComponenteContenedor)
+
+Recepción genérica:
+```typescript
+onPageChange(updatedParams: TablePaginationParams) {
+  // Actualización de parámetros locales
+  this.tableParams = { ...updatedParams };
+  
+  // Llamada al método de carga de datos
+  this.loadData();
+}
+
+// Método genérico de carga de datos
+loadData() {
+  // Aquí se implementa la lógica específica para cargar datos
+  // usando los parámetros de paginación
+  this.service.getData(this.tableParams).subscribe(response => {
+    this.data = response.data;
+    this.tableParams.totalElements = response.total;
+  });
+}
+```
+
+3. INTERFAZ GENÉRICA DE PARÁMETROS
+
+```typescript
+interface TablePaginationParams {
+  page: number;           // Número de página actual
+  pageSize: number;       // Elementos por página
+  pageIndex: number;      // Índice de página (0-based)
+  from: number;           // Primer elemento de la página
+  to: number;             // Último elemento de la página
+  totalElements: number;  // Total de elementos
+  [key: string]: any;     // Parámetros adicionales opcionales
+}
+```
+
+4. FLUJO GENÉRICO DE PAGINACIÓN
+
+1. Inicialización:
+   - Componente hijo configura paginador con parámetros iniciales
+   - Componente padre carga datos iniciales
+
+2. Interacción del usuario:
+   - Usuario cambia página o tamaño de página
+   - Componente hijo captura el evento
+
+3. Procesamiento:
+   - Hijo calcula nuevos parámetros
+   - Hijo emite evento con parámetros actualizados
+   - Padre recibe y actualiza sus parámetros
+   - Padre solicita nuevos datos al servidor
+   - Servidor devuelve datos paginados
+   - Tabla se actualiza con nuevos datos
+
+5. CONSIDERACIONES IMPORTANTES
+
+- Validación: Siempre validar valores de página y tamaño
+- Sincronización: Mantener sincronizados los parámetros entre componentes
+- Rendimiento: Implementar debounce para evitar múltiples llamadas
+- Manejo de errores: Incluir manejo de errores en las llamadas al servidor
+- Estado de carga: Mostrar indicador de carga durante las peticiones 

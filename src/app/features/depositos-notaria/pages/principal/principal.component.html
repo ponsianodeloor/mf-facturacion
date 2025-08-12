@@ -1,0 +1,27 @@
+<app-breadcrums [breadcrumbItems]="itembreadcrum"></app-breadcrums>
+<div class="content-button-create">
+  <button mat-raised-button class="button-primary-normal" (click)="openDialog()">
+    Ingresar Deposito
+    <mat-icon>add</mat-icon>
+  </button>
+</div>
+<div class="search-bar">
+  <input
+    type="text"
+    class="search-input"
+    placeholder="Búsqueda"
+    [(ngModel)]="searchText"
+    (keyup.enter)="onSearchTextChange()"
+  />
+  <button class="search-btn" (click)="onSearchTextChange()">Buscar</button>
+</div>
+<app-tabla
+  [data]="dataSource"
+  [displayedColumns]="displayedColumns"
+  (selectRow)="onSelectRow($event)"
+  (pageChange)="onPageChange($event)"
+  (sortChanged)="onSortChange($event)"
+  [noPaginated]="!dataSource"
+  [sorterableColumns]="sorterableColumns"
+  [tableParams]="tableParams">
+</app-tabla>

@@ -1,0 +1,86 @@
+@import '../../../../../styles.scss';
+
+// Contenedor principal del formulario
+.form-container {
+  background: #fff;
+  border-radius: 10px;
+  padding: 24px 24px 0 24px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  max-width: 900px;
+  margin: 32px auto 0 auto;
+}
+
+// Fila de 3 columnas
+.form-row.form-row-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 24px 20px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+
+// Fila de 2 columnas
+.form-row.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 20px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+
+// Para que los campos que deben ocupar toda la fila lo hagan
+.full-width {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+// Estilo específico para el campo de observaciones
+mat-form-field.full-width {
+  margin-top: 24px;
+  width: 100%;
+}
+
+mat-form-field.full-width textarea.mat-input-element {
+  min-height: 80px;
+  resize: vertical;
+}
+
+// Ajuste para los botones de acciones
+.actions-container {
+  padding: 24px 0 0 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+// Ajuste para el título
+div[mat-dialog-title] {
+  font-size: 1.3em;
+  font-weight: 400;
+  color: $color-primary;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+// Responsive para pantallas pequeñas
+@media (max-width: 700px) {
+  .form-container {
+    padding: 10px 2vw 0 2vw;
+    max-width: 100vw;
+  }
+  .form-row.form-row-3,
+  .form-row.form-row-2 {
+    grid-template-columns: 1fr;
+    gap: 18px 0;
+  }
+  .full-width {
+    grid-column: 1 / 2;
+  }
+}

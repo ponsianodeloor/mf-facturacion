@@ -1,0 +1,91 @@
+@import '../../../../../styles.scss';
+
+.zone-breadcrum {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.zone-content {
+  min-height:76dvh;
+  position: relative;
+
+  .drawer-tab {
+    position: absolute;
+    top: 10%;
+    left: 20%;
+    transform: translateY(-50%);
+    background-color: #2196F3;
+    color: white;
+    border: none;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 8px;
+    cursor: pointer;
+    box-shadow: 2px 0 4px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+
+    &:hover {
+      background-color: #1976D2;
+      box-shadow: 3px 0 6px rgba(0, 0, 0, 0.3);
+    }
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+
+    &.drawer-closed {
+      left: 0;
+    }
+  }
+
+  .drawer-layout {
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+    min-height: 76dvh;
+    height: 100%;
+    width: 100%;
+
+    mat-drawer {
+      width: 20%;
+    }
+
+    mat-drawer-content {
+      min-height: 76dvh;
+      height: 100%;
+      width: 100%;
+      width: 80%;
+    }
+
+    &.drawer-closed {
+      mat-drawer-content {
+        width: 100%;
+      }
+    }
+  }
+
+  .content-conciliacion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    .depositos {
+      display: flex;
+      align-items: center;
+      align-content: center;
+      justify-content: center;
+    }
+
+    .conciliacion {}
+  }
+}
