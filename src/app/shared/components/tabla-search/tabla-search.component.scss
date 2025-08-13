@@ -1,185 +1,495 @@
-.tabla-contenedor {
-  overflow-x: auto;
-  width: 100%;
-  margin: 0 auto;
+// =============================================================================
+// VARIABLES Y CONFIGURACIÓN
+// =============================================================================
 
-  @media screen and (max-width: 768px) {
-    .mat-mdc-header-cell {
-      padding: 6px;
+// Colores del tema
+$primary-color: #056ac8;
+$secondary-color: #f5f5f5;
+$border-color: #e0e0e0;
+$border-light: #e9e9e9;
+$text-primary: #000;
+$text-secondary: #333;
+$text-muted: #555;
+$text-light: #999;
+$background-light: #f8f9fa;
+$shadow-light: rgba(0, 0, 0, 0.1);
+$shadow-medium: rgba(0, 0, 0, 0.15);
 
-      .header-flex {
-        gap: 4px;
+// Espaciados
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 12px;
+$spacing-lg: 16px;
+$spacing-xl: 20px;
+$spacing-xxl: 24px;
 
-        .header-content {
-          font-size: 14px;
-        }
+// Tamaños
+$header-height: 48px;
+$header-min-height: 20px;
+$icon-size: 25px;
+$sort-icon-size: 18px;
+$sort-icon-width: 16px;
 
-        .filter-button {
-          min-width: 28px;
-          width: 28px;
-          height: 28px;
-          line-height: 28px;
+// Transiciones
+$transition-fast: 0.2s ease;
+$transition-medium: 0.3s ease;
 
-          mat-icon {
-            font-size: 16px;
-            width: 16px;
-            height: 16px;
-            line-height: 16px;
-          }
-        }
-      }
-    }
-  }
+// Breakpoints
+$breakpoint-tablet: 768px;
+$breakpoint-mobile: 480px;
 
-  @media screen and (max-width: 480px) {
-    .mat-mdc-header-cell {
-      padding: 4px;
+// =============================================================================
+// MIXINS REUTILIZABLES
+// =============================================================================
 
-      .header-flex {
-        gap: 2px;
-
-        .header-content {
-          font-size: 12px;
-        }
-
-        .filter-button {
-          min-width: 24px;
-          width: 24px;
-          height: 24px;
-          line-height: 24px;
-
-          mat-icon {
-            font-size: 14px;
-            width: 14px;
-            height: 14px;
-            line-height: 14px;
-          }
-        }
-      }
-    }
-  }
-
-  th {
-    color: #000;
-    font-weight: 600;
-    background-color: white !important;
-    border: 1px solid #e0e0e0;
-    z-index: 1000;
-
-    .mat-sort-header-container {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-    }
-
-    .mat-sort-header-arrow {
-      color: #666;
-      display: var(--mat-sort-header-arrow-display, block);
-    }
-
-    .mat-sort-header-pointer-left,
-    .mat-sort-header-pointer-right {
-      background-color: #666;
-      display: var(--mat-sort-header-pointer-display, block);
-    }
-
-    // Ocultar completamente el sort para columnas no ordenables
-    &[style*="--mat-sort-header-arrow-display: none"] {
-      .mat-sort-header-arrow,
-      .mat-sort-header-pointer-left,
-      .mat-sort-header-pointer-right {
-        display: none !important;
-      }
-
-      .mat-sort-header-container {
-        pointer-events: none;
-      }
-    }
-  }
-
-  .mat-mdc-header-cell {
-    padding: 8px;
-    box-sizing: border-box;
-
-    .header-flex {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      width: 100%;
-
-      .header-content {
-        flex: 1;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-
-        // Estilos para columnas ordenables
-        &.sortable {
-          cursor: pointer;
-
-          &:hover {
-            color: #1976d2;
-          }
-        }
-
-        // Estilos para columnas no ordenables
-        &.non-sortable {
-          cursor: default;
-        }
-      }
-
-      .filter-button {
-        flex-shrink: 0;
-        margin-left: 4px;
-        padding: 0;
-        min-width: 32px;
-        width: 32px;
-        height: 32px;
-        line-height: 32px;
-
-        mat-icon {
-          font-size: 18px;
-          width: 18px;
-          height: 18px;
-          line-height: 18px;
-        }
-      }
-    }
-  }
-}
-
-.center-content {
+@mixin flex-center {
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-// Estilos responsivos para el contenido de las celdas
-@media screen and (max-width: 768px) {
-  .mat-mdc-cell {
-    padding: 6px;
-    font-size: 14px;
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin hover-effect {
+  transition: $transition-fast;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px $shadow-medium;
   }
 }
 
-@media screen and (max-width: 480px) {
-  .mat-mdc-cell {
-    padding: 4px;
-    font-size: 12px;
+@mixin focus-visible {
+  &:focus-visible {
+    outline: 2px solid $primary-color;
+    outline-offset: 2px;
   }
 }
 
-// CSS global para ocultar flechas de sort en columnas no ordenables
-::ng-deep .header-content.non-sortable {
-  .mat-sort-header-arrow,
-  .mat-sort-header-pointer-left,
-  .mat-sort-header-pointer-right {
-    display: none !important;
+@mixin responsive-table {
+  @media (max-width: $breakpoint-tablet) {
+    font-size: 0.875rem;
+
+    .mat-mdc-header-cell,
+    .mat-mdc-cell {
+      padding: $spacing-sm !important;
+    }
   }
 
-  .mat-sort-header-container {
-    pointer-events: none !important;
+  @media (max-width: $breakpoint-mobile) {
+    font-size: 0.8rem;
+
+    .mat-mdc-header-cell,
+    .mat-mdc-cell {
+      padding: $spacing-xs $spacing-sm !important;
+    }
   }
+}
+
+// =============================================================================
+// ESTILOS BASE DE LA TABLA
+// =============================================================================
+
+.tabla-contenedor {
+  max-height: 60vh;
+  overflow: auto;
+  position: relative;
+  background: white;
+
+  // Scrollbar personalizado
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: $secondary-color;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $border-color;
+    border-radius: 4px;
+
+    &:hover {
+      background: $text-muted;
+    }
+  }
+}
+
+// =============================================================================
+// ESTILOS DEL HEADER
+// =============================================================================
+
+th {
+  color: $text-primary;
+  font-weight: 600;
+  background-color: $background-light !important;
+  border: 1px solid $border-color;
+  min-height: $header-height;
+  vertical-align: middle;
+  position: relative;
+  transition: $transition-fast;
+
+  .header-content {
+    min-height: $header-min-height;
+    @include flex-center;
+  }
+
+  &:hover {
+    background-color: darken($background-light, 2%) !important;
+  }
+}
+
+.header-flex {
+  min-height: $spacing-xxl;
+  @include flex-between;
+  width: 100%;
+  gap: $spacing-sm;
+}
+
+// =============================================================================
+// ESTILOS DE ANGULAR MATERIAL (DEEP)
+// =============================================================================
+
+::ng-deep {
+  // Header row
+  .mat-mdc-header-row {
+    background: $secondary-color;
+    box-shadow: 0 2px 4px $shadow-light;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    min-height: $header-height;
+    display: table-row;
+    border-radius: 8px 8px 0 0;
+  }
+
+  // Header cells
+  .mat-mdc-header-cell {
+    min-height: $header-height !important;
+    height: auto !important;
+    padding: $spacing-md $spacing-sm !important;
+    vertical-align: middle !important;
+    background-color: $secondary-color !important;
+    border-bottom: 1px solid $border-color !important;
+    position: relative;
+    white-space: nowrap;
+    transition: $transition-fast;
+
+    &:empty::before {
+      content: "\00a0";
+      visibility: hidden;
+    }
+  }
+
+  // Table cells
+  .mat-mdc-cell {
+    vertical-align: middle;
+    padding: $spacing-sm;
+    transition: $transition-fast;
+  }
+
+  // Table base
+  .mat-mdc-table {
+    border-collapse: collapse;
+    width: 100%;
+    @include responsive-table;
+  }
+
+  // Star inserted content
+  .ng-star-inserted {
+    text-transform: none;
+    font-size: 0.875rem;
+  }
+}
+
+// =============================================================================
+// ESTILOS DE ORDENAMIENTO PERSONALIZADO
+// =============================================================================
+
+.custom-sort-header {
+  @include flex-between;
+  width: 100%;
+  min-height: $spacing-xxl;
+  cursor: pointer;
+  transition: $transition-fast;
+  padding: $spacing-xs;
+  border-radius: 4px;
+  @include focus-visible;
+
+  &.sortable {
+    cursor: pointer;
+  }
+
+  &.non-sortable {
+    cursor: default;
+  }
+
+  .header-content {
+    flex: 1;
+    min-height: $header-min-height;
+    @include flex-center;
+    font-weight: 500;
+  }
+
+  .sort-icons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-left: $spacing-sm;
+    min-width: $sort-icon-width;
+
+    .sort-arrow {
+      font-size: $sort-icon-size;
+      width: $sort-icon-width;
+      height: $sort-icon-width;
+      line-height: 1;
+      color: $text-light;
+      transition: $transition-fast;
+
+      &.up {
+        margin-bottom: -$spacing-xs;
+      }
+
+      &.down {
+        margin-top: -$spacing-xs;
+      }
+
+      &.active {
+        color: $primary-color;
+        transform: scale(1.1);
+      }
+
+      &.inactive {
+        color: $text-light;
+      }
+    }
+
+    &:hover .sort-arrow {
+      color: $text-muted !important;
+    }
+  }
+}
+
+// =============================================================================
+// ESTILOS DE LA TABLA Y CELDAS
+// =============================================================================
+
+.mat-mdc-table {
+  td,
+  th {
+    border: 1px solid $border-light;
+    padding: $spacing-lg;
+    transition: $transition-fast;
+  }
+
+  td:hover {
+    border-color: none;
+    background-color: none;
+  }
+
+  // Filas alternadas para mejor legibilidad
+  tr:nth-child(even) {
+    background-color: rgba($secondary-color, 0.3);
+  }
+
+  tr:hover {
+    background-color: rgba($primary-color, 0.05) !important;
+  }
+}
+
+// =============================================================================
+// ESTILOS DE ICONOS
+// =============================================================================
+
+.mat-icon {
+  color: $primary-color;
+  font-size: $icon-size;
+  transition: $transition-fast;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+}
+
+// =============================================================================
+// ESTILOS DEL PAGINADOR
+// =============================================================================
+
+.paginator {
+  background-color: $secondary-color !important;
+  color: $text-secondary;
+  box-shadow: 0 2px 4px $shadow-light;
+  border-radius: 0 0 8px 8px;
+  padding: $spacing-xs;
+  margin-top: 0;
+  position: relative;
+  z-index: 999;
+  min-height: 48px;
+
+  // Efecto de relieve similar al header
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(0, 0, 0, 0.1), transparent);
+    z-index: 1;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.8), transparent);
+    z-index: 1;
+  }
+
+  ::ng-deep {
+    .mat-mdc-paginator-container {
+      justify-content: end;
+      position: relative;
+      z-index: 2;
+    }
+
+    .mat-mdc-paginator-page-size {
+      margin-right: $spacing-lg;
+    }
+
+    .mat-mdc-paginator-navigation-previous,
+    .mat-mdc-paginator-navigation-next,
+    .mat-mdc-paginator-navigation-first,
+    .mat-mdc-paginator-navigation-last {
+      @include hover-effect;
+    }
+  }
+}
+
+// =============================================================================
+// ESTILOS DE FILTROS
+// =============================================================================
+
+.filter-button {
+  @include hover-effect;
+  @include focus-visible;
+
+  .mat-icon {
+    font-size: 20px;
+  }
+}
+
+// =============================================================================
+// ESTILOS DE ACCIONES
+// =============================================================================
+
+.mat-mdc-cell[data-type="action"] {
+  text-align: center;
+
+  button {
+    @include hover-effect;
+    @include focus-visible;
+
+    .mat-icon {
+      font-size: 20px;
+    }
+  }
+}
+
+// =============================================================================
+// ESTILOS DE ESTADO VACÍO
+// =============================================================================
+
+.mat-row.mat-no-data-row {
+  .mat-cell {
+    text-align: center;
+    padding: $spacing-xl;
+    color: $text-muted;
+    font-style: italic;
+    background-color: $secondary-color;
+  }
+}
+
+// =============================================================================
+// ESTILOS RESPONSIVOS ADICIONALES
+// =============================================================================
+
+@media (max-width: $breakpoint-tablet) {
+  .tabla-contenedor {
+    max-height: 50vh;
+  }
+
+  .header-flex {
+    flex-direction: column;
+    gap: $spacing-xs;
+  }
+
+  .custom-sort-header {
+    .sort-icons {
+      margin-left: $spacing-xs;
+    }
+  }
+}
+
+@media (max-width: $breakpoint-mobile) {
+  .tabla-contenedor {
+    max-height: 40vh;
+    font-size: 0.8rem;
+  }
+
+  .mat-icon {
+    font-size: 20px;
+  }
+
+  .sort-icons .sort-arrow {
+    font-size: 16px;
+  }
+}
+
+// =============================================================================
+// ESTILOS DE ACCESIBILIDAD
+// =============================================================================
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+// Mejoras para modo oscuro (si se implementa en el futuro)
+@media (prefers-color-scheme: dark) {
+  // Aquí se pueden agregar estilos para modo oscuro
+  // cuando se implemente en la aplicación
+}
+
+// =============================================================================
+// UTILIDADES
+// =============================================================================
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

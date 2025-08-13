@@ -1,11 +1,15 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatDialogModule } from '@angular/material/dialog';
-import { MatButtonModule } from '@angular/material/button';
-
+import { FormsModule } from '@angular/forms';
 import { RecaudacionRoutingModule } from './recaudacion-routing.module';
 import { AperturaCajaComponent } from './pages/apertura-caja/apertura-caja.component';
 import { PrincipalComponent } from './pages/principal/principal.component';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDivider } from "@angular/material/divider";
+import { MatIcon } from "@angular/material/icon";
 
 
 @NgModule({
@@ -16,8 +20,9 @@ import { PrincipalComponent } from './pages/principal/principal.component';
   imports: [
     CommonModule,
     RecaudacionRoutingModule,
-    MatDialogModule,
-    MatButtonModule
-  ]
+    FormsModule, MatFormFieldModule, MatSelectModule, MatInputModule, MatButtonModule,
+    MatDivider,
+    MatIcon
+]
 })
 export class RecaudacionModule { }
