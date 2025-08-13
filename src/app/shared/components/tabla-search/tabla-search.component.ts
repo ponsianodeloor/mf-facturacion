@@ -12,7 +12,8 @@ import {
   ViewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
+import {DomSanitizer} from '@angular/platform-browser';
+import {MatIconRegistry} from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -22,11 +23,17 @@ import {
   MatPaginatorIntl,
   MatPaginatorModule,
 } from '@angular/material/paginator';
-import { MatSort, MatSortModule } from '@angular/material/sort';
+
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TableSearchPaginated, FilterOption, ColumnDefinition } from './table';
 import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+
+const EDIT_ICON_PO_SELECTED = `
+  <svg id="Capa_1" data-name="Capa 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 648.77 648.66"><path d="M25.23,669.51V110.44H304.35v59.41H85v440H524.77V390.54h59.52v279Z" transform="translate(-25.23 -20.85)"/>
+  <path d="M534.47,20.85,674,160.38c-1,1-2.16,2.33-3.42,3.58Q509.92,324.65,349.31,485.42a17.91,17.91,0,0,1-11.25,5.34q-71.37,8.91-142.73,17.91c-3.13.4-6.29.63-10.21,1,.77-6.47,1.5-12.79,2.3-19.11q5.82-46.08,11.68-92.15c1.87-14.87,3.48-29.77,5.44-44.63a11.08,11.08,0,0,1,2.89-6q162.85-163.09,325.88-326A9.67,9.67,0,0,1,534.47,20.85ZM437,202.93a24,24,0,0,0-2,1.64Q349.61,289.94,264.3,375.36a9.78,9.78,0,0,0-2.5,5.11c-1.75,11.36-3.29,22.74-4.85,34.12-1.19,8.68-2.29,17.37-3.48,26.39a34.22,34.22,0,0,0,4,0c18-2.48,35.91-5.17,53.91-7.4A17.06,17.06,0,0,0,322,428.12Q405,344.95,488.15,262a39.6,39.6,0,0,1,4.41-3.4C473.59,239.58,455.36,221.34,437,202.93Zm151.8-42.79-53.95-53.86L481,160.09,534.88,214Z" transform="translate(-25.23 -20.85)"/></svg>
+`;
 
 @Component({
   selector: 'app-tabla',
@@ -38,7 +45,6 @@ import { MatSelectModule } from '@angular/material/select';
     FormsModule,
     MatSelectModule,
     MatPaginatorModule,
-    MatSortModule,
     MatIconModule,
     MatTooltipModule,
     MatFormFieldModule,
@@ -48,7 +54,6 @@ import { MatSelectModule } from '@angular/material/select';
   templateUrl: './tabla-search.component.html',
   styleUrls: ['./tabla-search.component.scss'],
 })
-
 export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() eventUpdated = new EventEmitter<void>();
   @Input() data: any[] = [];
@@ -61,14 +66,14 @@ export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() sorterableColumns: string[] = [];
   selectedFilters: { [key: string]: string } = {};
   @Output() pageChange = new EventEmitter<TableSearchPaginated>();
-  @Output() selectRow = new EventEmitter<{ row: any, action: string }>();
+  @Output() selectRow = new EventEmitter<{ row: any; action: string }>();
   @Output() sortChanged = new EventEmitter<TableSearchPaginated>();
   @Output() searchEvent = new EventEmitter<TableSearchPaginated>();
   searchQuery: string = '';
   public dataSource: MatTableDataSource<any> = new MatTableDataSource();
   acciones_button: boolean = false;
   @ViewChild(MatPaginator) paginator: MatPaginator;
-  @ViewChild(MatSort) sort: MatSort;
+
   @Output() filterChanged = new EventEmitter<{
     column: string;
     value: string;
@@ -88,13 +93,16 @@ export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit {
     totalElements: 0,
     pageIndex: 0,
     from: 0,
-    to: 0
+    to: 0,
   };
 
   constructor(
     private cdr: ChangeDetectorRef,
     private paginatorIntl: MatPaginatorIntl,
-  ) {}
+    iconRegistry: MatIconRegistry, sanitizer: DomSanitizer
+  ) {
+    iconRegistry.addSvgIconLiteral('thumbs-up', sanitizer.bypassSecurityTrustHtml(EDIT_ICON_PO_SELECTED));
+  }
 
   configurePaginatorLabels() {
     this.paginatorIntl.itemsPerPageLabel = 'Elementos por página:';
@@ -110,59 +118,37 @@ export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit {
     this.paginatorIntl.changes.next();
   }
 
-
   ngOnInit(): void {
     this.dataSource.data = this.data;
     this.configurePaginatorLabels();
-    this.displayedColumnNames = this.displayedColumns.map(col => col.name);
+    this.displayedColumnNames = this.displayedColumns.map((col) => col.name);
 
-    if (this.acciones.includes('eliminar') || this.acciones.includes('editar')) {
+    if (
+      this.acciones.includes('eliminar') ||
+      this.acciones.includes('editar')
+    ) {
       this.acciones_button = true;
     }
     this.initializeFilters();
-
-    // Configurar el estado inicial del sort si existe
-    if (this.tableParams.sortBy && this.tableParams.sortDirection) {
-      // El sort se configurará en ngAfterViewInit
-    }
   }
 
   initializeFilters() {
-    this.tableParams.filterOptions.forEach(
-      (option) => {
-        this.selectedFilters[option.key] = '';
-      }
-    );
+    this.tableParams.filterOptions.forEach((option) => {
+      this.selectedFilters[option.key] = '';
+    });
   }
 
   applyFilters() {
     this.applyAllFilters();
-    this.filterChanged.emit({ column: this.activeColumn, value: this.selectedFilters[this.activeColumn] });
+    this.filterChanged.emit({
+      column: this.activeColumn,
+      value: this.selectedFilters[this.activeColumn],
+    });
   }
 
-
-    ngAfterViewInit() {
-    // Configurar el dataSource con el sort
-    this.dataSource.sort = this.sort;
-
-    // Configurar el estado inicial del sort si existe
-    if (this.sort && this.tableParams.sortBy && this.tableParams.sortDirection) {
-      this.sort.active = this.tableParams.sortBy;
-      this.sort.direction = this.tableParams.sortDirection as 'asc' | 'desc';
-      this.sort._stateChanges.next();
-    }
-
-    if (this.sort) {
-      this.sort.sortChange.subscribe((event) => {
-        if (this.sorterableColumns.includes(event.active)) {
-          this.tableParams.sortBy = event.active;
-          this.tableParams.sortDirection = event.direction;
-          this.tableParams.page = 1;
-          this.tableParams.pageIndex = 0;
-          this.sortChanged.emit(this.tableParams);
-        }
-      });
-    }
+  ngAfterViewInit() {
+    // Inicialización del sort personalizado
+    this.initializeCustomSort();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -170,7 +156,7 @@ export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit {
       this.dataSource.data = this.data;
     }
     if (changes['displayedColumns']) {
-      this.displayedColumnNames = this.displayedColumns.map(col => col.name);
+      this.displayedColumnNames = this.displayedColumns.map((col) => col.name);
     }
     if (changes['tableParams']) {
       this.updatePaginator();
@@ -210,7 +196,7 @@ export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit {
       pageSize: pageSize,
       from: pageIndex * pageSize + 1,
       to: Math.min((pageIndex + 1) * pageSize, this.tableParams.totalElements),
-      totalElements: this.tableParams.totalElements
+      totalElements: this.tableParams.totalElements,
     };
 
     this.pageChange.emit(updatedParams);
@@ -222,50 +208,95 @@ export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit {
 
   getColumnValue(row: any, columnName: string): any {
     const value = row[columnName];
-    const column = this.displayedColumns.find(col => col.name === columnName);
+    const column = this.displayedColumns.find((col) => col.name === columnName);
 
     // Si es una columna de tipo fecha, formatear la fecha
     if (column && column.type === 'date' && value) {
       return this.formatDate(value);
     }
 
+    // Si es una columna de tipo moneda, formatear como dólares
+    if (
+      column &&
+      column.type === 'currency' &&
+      value !== null &&
+      value !== undefined
+    ) {
+      return this.formatCurrency(value);
+    }
+
     return value;
   }
 
   /**
-   * Formatea una fecha al formato dd/mm/yyyy
+* Formatea una fecha al formato dd/mm/yyyy
+*/
+private formatDate(dateValue: any): string {
+try {
+  if (typeof dateValue === 'string') {
+    // Limpiar caracteres extra y espacios
+    const cleanDate = dateValue.trim().split(' ')[0];
+
+    // Si ya está en formato dd/mm/yyyy, solo validar y retornar
+    if (cleanDate.match(/^\d{1,2}\/\d{1,2}\/\d{4}$/)) {
+      const [day, month, year] = cleanDate.split('/').map(Number);
+
+      // Validar que los valores sean razonables
+      if (day >= 1 && day <= 31 && month >= 1 && month <= 12 && year >= 1900 && year <= 2100) {
+        // Solo formatear para asegurar que tenga 2 dígitos
+        const formattedDate = `${day.toString().padStart(2, '0')}/${month.toString().padStart(2, '0')}/${year}`;
+        return formattedDate;
+      }
+    }
+
+    // Para fechas en formato ISO (YYYY-MM-DD)
+    if (cleanDate.match(/^\d{4}-\d{2}-\d{2}/)) {
+      const datePart = cleanDate.split(' ')[0]; // Remover timestamp si existe
+      const [year, month, day] = datePart.split('-').map(Number);
+
+      // Crear fecha usando UTC para evitar problemas de zona horaria
+      const date = new Date(Date.UTC(year, month - 1, day));
+
+      if (!isNaN(date.getTime())) {
+        const formattedDate = `${date.getUTCDate().toString().padStart(2, '0')}/${(date.getUTCMonth() + 1).toString().padStart(2, '0')}/${date.getUTCFullYear()}`;
+        return formattedDate;
+      }
+    }
+  }
+
+  // Si no es string o no coincide con ningún formato conocido
+  return dateValue;
+
+} catch (error) {
+  console.error('Error al formatear fecha:', dateValue, error);
+  return dateValue;
+}
+}
+
+  /**
+   * Formatea un valor numérico como moneda en formato de dólares
    */
-  private formatDate(dateValue: any): string {
+  private formatCurrency(value: any): string {
     try {
-      let date: Date;
+      // Convertir el valor a número
+      const numericValue =
+        typeof value === 'string' ? parseFloat(value) : Number(value);
 
-      // Si es un string de fecha, parsearlo correctamente
-      if (typeof dateValue === 'string') {
-        // Para fechas en formato ISO (YYYY-MM-DD), usar UTC para evitar problemas de zona horaria
-        if (dateValue.match(/^\d{4}-\d{2}-\d{2}/)) {
-          const [year, month, day] = dateValue.split('-').map(Number);
-          date = new Date(Date.UTC(year, month - 1, day));
-        } else {
-          date = new Date(dateValue);
-        }
-      } else {
-        date = new Date(dateValue);
+      // Verificar si es un número válido
+      if (isNaN(numericValue)) {
+        return value; // Retornar el valor original si no es un número válido
       }
 
-      // Verificar si la fecha es válida
-      if (isNaN(date.getTime())) {
-        return dateValue; // Retornar el valor original si no es una fecha válida
-      }
-
-      // Usar UTC para evitar problemas de zona horaria
-      const day = date.getUTCDate().toString().padStart(2, '0');
-      const month = (date.getUTCMonth() + 1).toString().padStart(2, '0');
-      const year = date.getUTCFullYear();
-
-      return `${day}/${month}/${year}`;
+      // Formatear como moneda en dólares con separadores de miles y 2 decimales
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(numericValue);
     } catch (error) {
       // Si hay algún error al formatear, retornar el valor original
-      return dateValue;
+      return value;
     }
   }
 
@@ -330,12 +361,12 @@ export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   getColumnType(columnName: string): string {
-    const column = this.displayedColumns.find(col => col.name === columnName);
+    const column = this.displayedColumns.find((col) => col.name === columnName);
     return column ? column.type : 'string';
   }
 
   getColumnHeader(columnName: string): string {
-    const column = this.displayedColumns.find(col => col.name === columnName);
+    const column = this.displayedColumns.find((col) => col.name === columnName);
     return column?.header || '';
   }
 
@@ -346,8 +377,9 @@ export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit {
       string: '150px',
       date: '120px',
       number: '80px',
-      action: '60px',
-      download: '100px'
+      currency: '120px',
+      action: '70px',
+      download: '100px',
     };
     return minWidths[type] || '100px';
   }
@@ -357,12 +389,16 @@ export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   getFilterOptions(column: string): FilterOption[] {
-    const filterColumn = this.tableParams.filterOptions.find(option => option.key === column);
+    const filterColumn = this.tableParams.filterOptions.find(
+      (option) => option.key === column
+    );
     return filterColumn ? filterColumn.options : [];
   }
 
   isColumnFilterable(column: string): boolean {
-    return this.tableParams.filterOptions.some(option => option.key === column);
+    return this.tableParams.filterOptions.some(
+      (option) => option.key === column
+    );
   }
 
   shouldShowTooltip(column: ColumnDefinition): boolean {
@@ -386,6 +422,23 @@ export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit {
       styles['width'] = 'auto';
     }
 
+    // Alinear a la derecha las columnas de tipo moneda
+    if (column.type === 'currency') {
+      styles['text-align'] = 'right';
+    }
+    // Alinear al centro los iconos de botones de accion
+    if (column.type === 'action' || column.type === 'date') {
+      styles['text-align'] = 'center';
+    }
+    // Alinear al centro los iconos de botones de accion
+    if (column.type === 'string') {
+      styles['text-align'] = 'left';
+    }
+    // Alinear al centro los iconos de botones de accion
+    if (column.type === 'text') {
+      styles['text-align'] = 'justify';
+    }
+
     return styles;
   }
 
@@ -398,5 +451,49 @@ export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit {
     }
 
     return styles;
+  }
+
+  // Métodos para el sort personalizado
+  initializeCustomSort(): void {
+    // Asegurar que ningún sort esté activo al inicializar
+    this.tableParams.sortBy = '';
+    this.tableParams.sortDirection = '';
+  }
+
+  onCustomSort(columnName: string): void {
+    if (!this.sorterableColumns.includes(columnName)) {
+      return;
+    }
+
+    // Lógica del sort cíclico: sin sort -> asc -> desc -> sin sort
+    if (this.tableParams.sortBy === columnName) {
+      if (this.tableParams.sortDirection === 'asc') {
+        this.tableParams.sortDirection = 'desc';
+      } else if (this.tableParams.sortDirection === 'desc') {
+        // Remover el sort
+        this.tableParams.sortBy = '';
+        this.tableParams.sortDirection = '';
+      }
+    } else {
+      // Nueva columna, empezar con asc
+      this.tableParams.sortBy = columnName;
+      this.tableParams.sortDirection = 'asc';
+    }
+
+    // Resetear a la primera página
+    this.tableParams.page = 1;
+    this.tableParams.pageIndex = 0;
+
+    // Emitir el evento
+    this.sortChanged.emit(this.tableParams);
+  }
+
+  isSortActive(columnName: string, direction: 'asc' | 'desc'): boolean {
+    return this.tableParams.sortBy === columnName &&
+           this.tableParams.sortDirection === direction;
+  }
+
+  isColumnSortable(columnName: string): boolean {
+    return this.sorterableColumns.includes(columnName);
   }
 }
