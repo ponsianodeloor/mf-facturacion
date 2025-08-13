@@ -2,10 +2,12 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { PrincipalComponent } from './pages/principal/principal.component';
 import { AperturaCajaComponent } from './pages/apertura-caja/apertura-caja.component';
+import { CerrarCajaComponent } from './pages/cerrar-caja/cerrar-caja.component';
 
 const routes: Routes = [
   { path: '', component: PrincipalComponent},
-  { path: 'aperturar-caja', component: AperturaCajaComponent}
+  { path: 'aperturar-caja', component: AperturaCajaComponent},
+  { path: 'cerrar-caja', component: CerrarCajaComponent}
 ];
 
 @NgModule({
