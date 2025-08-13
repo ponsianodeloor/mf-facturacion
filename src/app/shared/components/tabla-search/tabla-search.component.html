@@ -1,24 +1,38 @@
 <div class="tabla-contenedor">
-  <table mat-table [dataSource]="dataSource" matSort>
+  <table mat-table [dataSource]="dataSource">
     <ng-container *ngFor="let column of displayedColumns" [matColumnDef]="column.name">
       <th mat-header-cell *matHeaderCellDef
           [attr.data-type]="column.type"
           [ngStyle]="getColumnStyle(column)"
           [class.custom-width]="column.width">
         <div class="header-flex">
-          <ng-container *ngIf="sorterableColumns.includes(column.name); else nonSortableHeader">
-            <span class="header-content sortable"
-                  [mat-sort-header]="column.name"
-                  [ngStyle]="getHeaderStyle(column)">
+          <div class="custom-sort-header"
+               [class.sortable]="isColumnSortable(column.name)"
+               [class.non-sortable]="!isColumnSortable(column.name)"
+               (click)="isColumnSortable(column.name) ? onCustomSort(column.name) : null"
+               [ngStyle]="getHeaderStyle(column)">
+            <span class="header-content">
               {{ getColumnHeader(column.name) }}
             </span>
-          </ng-container>
-          <ng-template #nonSortableHeader>
-            <span class="header-content non-sortable"
-                  [ngStyle]="getHeaderStyle(column)">
-              {{ getColumnHeader(column.name) }}
-            </span>
-          </ng-template>
+            <ng-container *ngIf="isColumnSortable(column.name)">
+              <div class="sort-icons">
+                <!-- Mostrar flecha arriba cuando está activa o cuando no hay sort activo -->
+                <mat-icon class="sort-arrow up"
+                         [class.active]="isSortActive(column.name, 'asc')"
+                         [class.inactive]="!isSortActive(column.name, 'asc') && !isSortActive(column.name, 'desc')">
+                  {{ isSortActive(column.name, 'asc') ? 'keyboard_arrow_up' :
+                     (!isSortActive(column.name, 'asc') && !isSortActive(column.name, 'desc')) ? 'keyboard_arrow_up' : '' }}
+                </mat-icon>
+                <!-- Mostrar flecha abajo cuando está activa o cuando no hay sort activo -->
+                <mat-icon class="sort-arrow down"
+                         [class.active]="isSortActive(column.name, 'desc')"
+                         [class.inactive]="!isSortActive(column.name, 'asc') && !isSortActive(column.name, 'desc')">
+                  {{ isSortActive(column.name, 'desc') ? 'keyboard_arrow_down' :
+                     (!isSortActive(column.name, 'asc') && !isSortActive(column.name, 'desc')) ? 'keyboard_arrow_down' : '' }}
+                </mat-icon>
+              </div>
+            </ng-container>
+          </div>
           <ng-container *ngIf="isColumnFilterable(column.name)">
             <button mat-icon-button
                     class="filter-button"
@@ -37,13 +51,13 @@
           [matTooltipPosition]="'above'"
           [class.custom-width]="column.width">
         <ng-container *ngIf="column.type === 'action'">
-          <button mat-icon-button color="primary" matTooltip="Editar Solicitud" (click)="onSelectRow(row, column.actions); $event.stopPropagation()">
-            <mat-icon [ngSwitch]="column.actions">
-              <ng-container *ngSwitchCase="'edit'">edit_square</ng-container>
-              <ng-container *ngSwitchCase="'download'">download</ng-container>
-              <ng-container *ngSwitchCase="'menu'">menu</ng-container>
-              <ng-container *ngSwitchDefault>{{column.actions}}</ng-container>
-            </mat-icon>
+          <button mat-icon-button (click)="onSelectRow(row, column.actions); $event.stopPropagation()">
+            <ng-container [ngSwitch]="column.actions">
+              <mat-icon *ngSwitchCase="'edit'" svgIcon="thumbs-up" aria-hidden="false"></mat-icon>
+              <mat-icon *ngSwitchCase="'download'">download</mat-icon>
+              <mat-icon *ngSwitchCase="'menu'">menu</mat-icon>
+              <mat-icon *ngSwitchDefault>{{column.actions}}</mat-icon>
+            </ng-container>
           </button>
         </ng-container>
         <ng-container *ngIf="column.type !== 'action'">
@@ -80,5 +94,6 @@
   (page)="onPageChange($event)"
   showFirstLastButtons
   [pageSizeOptions]="[5, 10, 25]"
-  aria-label="Seleccionar página de resultados">
+  aria-label="Seleccionar página de resultados"
+  class="paginator">
 </mat-paginator>
