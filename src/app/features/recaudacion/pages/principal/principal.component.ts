@@ -110,16 +110,6 @@ export class PrincipalComponent {
 
   private cargarEstadosCobro(): void {
     this.catalogoAxiliarService.getCatalogoAuxiliar(this.V_ESTADOS_COBRO)
-      .pipe(
-        catchError(err => {
-          if (err?.status === 401) {
-            this.toastr.error('Su sesión ha caducado. Inicie sesión nuevamente.');
-          } else {
-            this.toastr.error('No se pudieron cargar los estados de cobro.');
-          }
-          return of<AuxCatalogByFatherMnemonic[]>([]);
-        })
-      )
       .subscribe((lista) => {
         this.estadosCobro = lista ?? [];
         this.filtrarEstados(this.estadoCobroSearchCtrl.value ?? '');
