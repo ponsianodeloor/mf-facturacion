@@ -46,7 +46,6 @@
             placeholderLabel="Buscar estado..."
             noEntriesFoundLabel="No se encontraron coincidencias">
           </ngx-mat-select-search>
-          <mat-option [value]="null">— Todos —</mat-option>
           <mat-option *ngFor="let est of estosCobroFiltrados" [value]="est.id">
             {{ est.nombre }}
           </mat-option>
@@ -73,27 +72,22 @@
   <!-- Columna derecha -->
   <div class="resultados">
     <div class="search-bar" [formGroup]="form">
-      <input
-        type="text"
-        class="search-input"
-        placeholder="Búsqueda"
-        formControlName="searchText"
-        (keyup.enter)="onSearchTextChange()"
-      />
-      <button class="search-btn" type="button" (click)="onSearchTextChange()">Buscar</button>
+      <!-- ... input y botón ... -->
     </div>
 
-    <div class="tabla-wrapper">
-    <app-tabla
-      [data]="dataSource"
-      [displayedColumns]="displayedColumns"
-      (selectRow)="onSelectRow($event)"
-      (pageChange)="onPageChange($event)"
-      (sortChanged)="onSortChange($event)"
-      [noPaginated]="!dataSource"
-      [sorterableColumns]="sorterableColumns"
-      [tableParams]="tableParams">
-    </app-tabla>
+    <!-- Contenedor con scroll local -->
+    <div class="tabla-scroll">
+      <app-tabla
+        [data]="dataSource"
+        [displayedColumns]="displayedColumns"
+        (selectRow)="onSelectRow($event)"
+        (pageChange)="onPageChange($event)"
+        (sortChanged)="onSortChange($event)"
+        [noPaginated]="!dataSource"
+        [sorterableColumns]="sorterableColumns"
+        [tableParams]="tableParams">
+      </app-tabla>
+    </div>
   </div>
 
 </div>
