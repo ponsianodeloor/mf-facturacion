@@ -140,6 +140,7 @@ export class PrincipalComponent {
 
 
 
+
   getData() {
     // Aquí harías la llamada a tu servicio para traer los datos
     // usando tableParams y form.value como filtros
