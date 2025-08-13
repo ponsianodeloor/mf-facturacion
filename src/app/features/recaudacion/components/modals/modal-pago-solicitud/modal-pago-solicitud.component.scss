@@ -1,0 +1,21 @@
+.modal-container {
+  padding: 20px;
+
+  h2 {
+    margin-bottom: 20px;
+    color: #333;
+  }
+
+  mat-dialog-content {
+    min-height: 150px;
+    padding: 20px 0;
+  }
+
+  mat-dialog-actions {
+    padding-top: 20px;
+
+    button {
+      margin-left: 10px;
+    }
+  }
+}
