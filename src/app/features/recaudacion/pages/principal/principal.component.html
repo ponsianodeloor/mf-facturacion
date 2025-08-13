@@ -1,1 +1,94 @@
-<p>principal works!</p>
+<div class="breadrum">
+  <app-breadcrums [breadcrumbItems]="itemBreadCrum"></app-breadcrums>
+</div>
+
+<div class="layout-recaudaciones">
+
+  <!-- Columna izquierda -->
+  <div class="filtros">
+    <form [formGroup]="form" (ngSubmit)="cargarSolicitudes()">
+      <mat-form-field appearance="outline" class="w-100 mb-3">
+        <mat-label>Fecha Evento</mat-label>
+
+        <input
+          matInput
+          [matDatepicker]="picker"
+          formControlName="fechaEmision"
+          placeholder="Selecciona fecha"
+          (click)="picker.open()"
+          readonly
+        />
+
+        <button
+          *ngIf="form?.get('fechaEmision')?.value"
+          mat-icon-button
+          matSuffix
+          type="button"
+          tabindex="-1"
+          (click)="limpiarFecha($event)"
+          aria-label="Limpiar fecha"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+
+
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+
+
+      <!-- Estado Cobro -->
+      <mat-form-field appearance="outline" class="w-100 mb-3">
+        <mat-label>Estado de Cobro</mat-label>
+        <mat-select formControlName="estadoCobrado">
+          <ngx-mat-select-search
+            [formControl]="estadoCobroSearchCtrl"
+            placeholderLabel="Buscar estado..."
+            noEntriesFoundLabel="No se encontraron coincidencias">
+          </ngx-mat-select-search>
+          <mat-option *ngFor="let est of estosCobroFiltrados" [value]="est.id">
+            {{ est.nombre }}
+          </mat-option>
+        </mat-select>
+        <button *ngIf="form?.get('estadoCobrado')?.value"
+                mat-icon-button
+                matSuffix
+                type="button"
+                tabindex="-1"
+                (click)="form?.get('estadoCobrado')?.setValue(null)">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <!-- Botón consultar -->
+      <div style="text-align: right;">
+        <button mat-raised-button color="primary" type="submit">
+          Consultar
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Columna derecha -->
+  <div class="resultados">
+    <div class="search-bar" [formGroup]="form">
+      <!-- ... input y botón ... -->
+    </div>
+
+    <!-- Contenedor con scroll local -->
+    <div class="tabla-scroll">
+      <app-tabla
+        [data]="dataSource"
+        [displayedColumns]="displayedColumns"
+        (selectRow)="onSelectRow($event)"
+        (pageChange)="onPageChange($event)"
+        (sortChanged)="onSortChange($event)"
+        [noPaginated]="!dataSource"
+        [sorterableColumns]="sorterableColumns"
+        [tableParams]="tableParams">
+      </app-tabla>
+    </div>
+  </div>
+
+</div>
+
