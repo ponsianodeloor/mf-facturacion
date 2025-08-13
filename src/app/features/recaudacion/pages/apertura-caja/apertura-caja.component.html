@@ -1,6 +1,6 @@
 <div class="container">
 
-    <h2>Abrir una caja</h2>
+    <h2>{{tipoOperacion}} la caja</h2>
 
     <!-- Selección de caja -->
     <mat-form-field appearance="outline" class="full-width">
@@ -19,15 +19,12 @@
 
     <!-- Lista de registros -->
     <div *ngIf="cajaSeleccionada">
-
-
-
         <div *ngFor="let registro of registros; let i = index" class="row">
 
             <!-- Tipo de dinero -->
             <mat-form-field appearance="outline" class="small-field">
                 <mat-label>Tipo</mat-label>
-                <mat-select [(ngModel)]="registro.tipoDinero">
+                <mat-select [(ngModel)]="registro.tipoDinero" (selectionChange)="calcularSubtotal(i)">
                     <mat-option value="M">Monedas</mat-option>
                     <mat-option value="B">Billetes</mat-option>
                 </mat-select>
@@ -46,15 +43,14 @@
             <!-- Valor -->
             <mat-form-field appearance="outline" class="tiny-field">
                 <mat-label>Valor</mat-label>
-                <input matInput type="number" step="1" [(ngModel)]="registro.valor"  (blur)="aproximarValor(i)">
+                <input matInput type="number" step="1" [(ngModel)]="registro.valor" (blur)="aproximarValor(i)">
             </mat-form-field>
 
-            <!-- Selector centavos/dólares (solo si es monedas y valor = 1) -->
-            <mat-form-field appearance="outline" class="small-field" *ngIf="registro.tipoDinero === 'M' ">
+            <mat-form-field appearance="outline" class="small-field" *ngIf="registro.tipoDinero === 'M'">
                 <mat-label>Unidad</mat-label>
                 <mat-select [(ngModel)]="registro.unidad" (selectionChange)="calcularSubtotal(i)">
                     <mat-option value="centavo">Centavo</mat-option>
-                    <mat-option value="dolar">Dólar</mat-option>
+                    <mat-option value="dolar" [disabled]="registro.valor !== 1">Dólar</mat-option>
                 </mat-select>
             </mat-form-field>
 

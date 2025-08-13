@@ -7,7 +7,7 @@ import Swal from 'sweetalert2';
   styleUrl: './apertura-caja.component.scss'
 })
 export class AperturaCajaComponent {
-
+  tipoOperacion: string = "Abrir";
   cajas = [
     { id: 1, nombre: 'Caja 1' },
     { id: 2, nombre: 'Caja 2' }
@@ -93,39 +93,16 @@ export class AperturaCajaComponent {
     this.calcularSubtotal(i);
   }
 
-  valoresPermitidos = [1, 5, 10, 25, 50];
-
-
-  validarValor(index: number) {
-    const r = this.registros[index];
-    let valor = Number(r.valor);
-
-    // Si es moneda, aproximar al valor permitido más cercano
-    if (r.tipoDinero === 'M') {
-      if (!this.valoresPermitidos.includes(valor)) {
-        const cercano = this.valoresPermitidos.reduce((prev, curr) =>
-          Math.abs(curr - valor) < Math.abs(prev - valor) ? curr : prev
-        );
-
-        // Forzar que el input muestre el valor aproximado
-        setTimeout(() => {
-          r.valor = cercano;
-        });
-      }
-    }
-
-    this.calcularSubtotal(index);
-  }
-
+  valoresPermitidosMoneda = [1, 5, 10, 25, 50];
+  valoresPermitidosBillete = [1, 2, 5, 10, 20, 50, 100];
 
   aproximarValor(index: number) {
     const r = this.registros[index];
     let valor = Number(r.valor);
 
-    // Solo para monedas
     if (r.tipoDinero === 'M') {
-      // Aproximar al valor permitido más cercano
-      const cercano = this.valoresPermitidos.reduce((prev, curr) =>
+      // Aproximar al valor permitido de monedas
+      const cercano = this.valoresPermitidosMoneda.reduce((prev, curr) =>
         Math.abs(curr - valor) < Math.abs(prev - valor) ? curr : prev
       );
       r.valor = cercano;
@@ -134,13 +111,22 @@ export class AperturaCajaComponent {
       if (r.valor !== 1) {
         r.unidad = 'centavo';
       } else {
-        // Si valor = 1, mantener la unidad que tenga el usuario o poner centavo por defecto
-        if (!r.unidad) r.unidad = 'centavo';
+        if (!r.unidad) r.unidad = 'centavo'; // por defecto
       }
+    } else if (r.tipoDinero === 'B') {
+      // Aproximar al valor permitido de billetes
+      const cercano = this.valoresPermitidosBillete.reduce((prev, curr) =>
+        Math.abs(curr - valor) < Math.abs(prev - valor) ? curr : prev
+      );
+      r.valor = cercano;
+
+      // Todos los billetes no tienen unidad, opcional: podrías limpiar la unidad
+      r.unidad = null;
     }
 
     this.calcularSubtotal(index);
   }
+
 
 
 }
