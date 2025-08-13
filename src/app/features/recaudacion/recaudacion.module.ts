@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 
 import { RecaudacionRoutingModule } from './recaudacion-routing.module';
 import { AperturaCajaComponent } from './pages/apertura-caja/apertura-caja.component';
+import { CerrarCajaComponent } from './pages/cerrar-caja/cerrar-caja.component';
 import { PrincipalComponent } from './pages/principal/principal.component';
 
 import { BreadcrumsComponent } from '../../shared/components/breadcrums/breadcrums.component';
@@ -32,6 +33,7 @@ import {MatDivider} from "@angular/material/divider";
 @NgModule({
   declarations: [
     AperturaCajaComponent,
+    CerrarCajaComponent,
     PrincipalComponent
   ],
   imports: [
