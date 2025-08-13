@@ -1,0 +1,82 @@
+@import '../../../../../styles.scss';
+
+.content-button-create {
+  width: 100%;
+  display: flex;
+  justify-content: end;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  width: 400px;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(60, 60, 60, 0.07);
+  padding: 4px 8px;
+  gap: 10px;
+}
+
+.search-input {
+  flex: 1;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 1rem;
+  outline: none;
+  transition: border 0.2s;
+}
+
+.search-input:focus {
+  border: 1.5px solid #3f51b5;
+}
+
+.search-btn {
+  min-width: 60px;
+  height: 40px;
+  font-weight: bold;
+  border-radius: 6px;
+  border: none;
+  background: #3f51b5;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s;
+  box-shadow: none;
+}
+
+.search-btn:hover {
+  background: #283593;
+}
+
+/* Contenedor principal */
+.layout-recaudaciones {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+
+.filtros {
+  flex: 0 0 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+
+.resultados {
+  flex: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+
+@media (max-width: 992px) {
+  .layout-recaudaciones {
+    flex-direction: column;
+  }
+  .filtros, .resultados {
+    flex: 1 1 auto;
+  }
+}
