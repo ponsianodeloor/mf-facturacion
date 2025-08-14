@@ -26,6 +26,10 @@ export interface SolicitudActoDetalle{
   total: number;
 }
 
+export interface Iva {
+  valor: number;
+}
+
 
 export interface VsReporteAgendamientoRecaudacion {
   rowId: number;

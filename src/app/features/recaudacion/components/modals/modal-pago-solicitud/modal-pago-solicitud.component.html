@@ -1,17 +1,139 @@
 <div class="modal-container">
-  <h2 mat-dialog-title>
-    <span *ngIf="!selectedOption">Seleccionar Tipo de Pago</span>
-    <span *ngIf="selectedOption">Formulario de Pago</span>
-  </h2>
+  <h2 mat-dialog-title>Pago de la Solicitud del Acta</h2>
+
+  <mat-dialog-content>
+    <div class="payment-layout">
+      <!-- Columna Izquierda - Información de la Transacción y Detalles -->
+      <div class="left-column">
+        <!-- Información de la Transacción -->
+        <div class="customer-info">
+          <h3>Información de la Transacción</h3>
+          <div class="customer-details">
+            <div class="customer-avatar">
+              <span>{{ (dataSolicitud.apellidosNombres || 'Cliente').substring(0, 2).toUpperCase() }}</span>
+            </div>
+            <div class="customer-text">
+              <h4>{{ dataSolicitud?.apellidosNombres || 'Cliente' }}</h4>
+              <p>Orden #{{ dataSolicitud.id }} | {{ dataSolicitud.nombreActo || 'Acto Notarial' }}</p>
+            </div>
+            <div class="date-info">
+              <p>{{ formatDateToSpanish(dataSolicitud.fechaEmision) }}</p>
+              <p>{{ formatTimeToSpanish(dataSolicitud.fechaEmision) }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detalle de la Transacción -->
+        <div class="transaction-details">
+          <h3>Detalle de la Transacción</h3>
+          <div class="items-list">
+            <div *ngFor="let detalle of solicitudActoDetalles" class="item-row">
+              <div class="item-info">
+                <span class="item-name">{{ detalle.nombreActoNotarial }}</span>
+                <span class="item-price">${{ detalle.valorUnitario | number:'1.2-2' }}</span>
+              </div>
+              <span class="item-quantity">{{ detalle.cantidad }}x</span>
+            </div>
+          </div>
+
+          <div class="totals">
+            <div class="total-row">
+              <span>Items ({{ solicitudActoDetalles.length }})</span>
+              <span>${{ getSubtotal() | number:'1.2-2' }}</span>
+            </div>
+            <div class="total-row">
+              <!-- <span>IVA ({{ (getIvaTotal() / getSubtotal() * 100) | number:'1.0-0' }}%)</span> -->
+              <span>IVA ({{ ivaRate | number:'1.0-0' }}%)</span>
+              <span>${{ getIvaTotal() | number:'1.2-2' }}</span>
+            </div>
+            <div class="total-row final-total">
+              <strong>Total</strong>
+              <strong>${{ getTotal() | number:'1.2-2' }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna Derecha - Métodos de Pago y Formularios -->
+      <div class="right-column">
+        <!-- Select Payment Method -->
+        <div class="payment-method-section">
+          <h3>Select a payment method</h3>
+
+          <!-- Vista de carga -->
+          <div *ngIf="isLoading" class="loading-container">
+            <mat-spinner diameter="30"></mat-spinner>
+            <p>Cargando métodos de pago...</p>
+          </div>
+
+          <!-- Lista de métodos de pago -->
+          <div *ngIf="!isLoading && !selectedOption" class="payment-methods">
+            <mat-selection-list>
+              <mat-list-option
+                *ngFor="let item of catalogoItems"
+                (click)="onOptionSelected(item)"
+                class="payment-option">
+                <mat-icon matListItemIcon>payment</mat-icon>
+                <span matListItemTitle>{{ item.descripcion || item.nombre }}</span>
+                <mat-icon matListItemMeta>expand_more</mat-icon>
+              </mat-list-option>
+            </mat-selection-list>
+          </div>
+
+          <!-- Formularios de Pago -->
+          <div *ngIf="selectedOption" class="payment-form-section">
+            <button mat-icon-button (click)="selectedOption = null" class="back-button">
+              <mat-icon>arrow_back</mat-icon>
+            </button>
+
+            <!-- Formulario de Pago en Efectivo -->
+            <app-form-pago-efectivo
+              *ngIf="selectedOption === 'EFECTIVO' || selectedOption === '01'"
+              [data]="{
+                solicitud: dataSolicitud,
+                detalles: solicitudActoDetalles,
+                total: getTotal()
+              }">
+            </app-form-pago-efectivo>
+
+            <!-- Formulario de Pago con Tarjeta -->
+            <div *ngIf="selectedOption === 'TARJETA' || selectedOption === '02'" class="form-placeholder">
+              <div class="amount-display">
+                <span class="currency">$</span>
+                <span class="amount">{{ getTotal() | number:'1.0-0' }}</span>
+              </div>
+              <p>Formulario de Pago con Tarjeta</p>
+            </div>
+
+            <!-- Formulario de Transferencia -->
+            <div *ngIf="selectedOption === 'TRANSFERENCIA' || selectedOption === '03'" class="form-placeholder">
+              <div class="amount-display">
+                <span class="currency">$</span>
+                <span class="amount">{{ getTotal() | number:'1.0-0' }}</span>
+              </div>
+              <p>Formulario de Transferencia</p>
+            </div>
+
+            <!-- Formulario por defecto -->
+            <div *ngIf="!['EFECTIVO', 'TARJETA', 'TRANSFERENCIA', '01', '02', '03'].includes(selectedOption)" class="form-placeholder">
+              <div class="amount-display">
+                <span class="currency">$</span>
+                <span class="amount">{{ getTotal() | number:'1.0-0' }}</span>
+              </div>
+              <p>Método de pago: {{ selectedOption }}</p>
+            </div>
+
+            <!-- Botón Pay Now dentro del cuadrante rojo -->
+            <button mat-raised-button color="warn" class="pay-now-button" (click)="onConfirm()">
+              Pay Now
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </mat-dialog-content>
 
   <mat-dialog-actions align="end">
     <button mat-button (click)="onClose()">Cancelar</button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="onConfirm()"
-      [disabled]="!selectedOption">
-      Confirmar Pago
-    </button>
   </mat-dialog-actions>
 </div>

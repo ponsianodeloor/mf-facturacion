@@ -6,9 +6,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CommonModule } from '@angular/common';
 import { CatalogoAuxiliarService } from '../../../../../shared/services/catalogo-auxiliar.service';
+import { DepositosNotariaService } from '../../../../../shared/services/depositos-notaria.service';
 import { FormPagoEfectivoComponent } from '../../forms/form-pago-efectivo/form-pago-efectivo.component';
 import { environment } from '../../../../../../environments/environment';
-import { SolicitudActoDetalle, VsReporteAgendamientoRecaudacion } from '../../../interfaces/pago-solicitud.interface';
+import { Iva, SolicitudActoDetalle, VsReporteAgendamientoRecaudacion } from '../../../interfaces/pago-solicitud.interface';
 
 @Component({
   selector: 'app-modal-pago-solicitud',
@@ -22,6 +23,7 @@ import { SolicitudActoDetalle, VsReporteAgendamientoRecaudacion } from '../../..
     MatProgressSpinnerModule,
     FormPagoEfectivoComponent
   ],
+
   templateUrl: './modal-pago-solicitud.component.html',
   styleUrl: './modal-pago-solicitud.component.scss'
 })
@@ -30,18 +32,27 @@ export class ModalPagoSolicitudComponent implements OnInit {
   isLoading = false;
   selectedOption: string | null = null;
   solicitudActoDetalles: SolicitudActoDetalle[] = [];
+  dataSolicitud: VsReporteAgendamientoRecaudacion;
+  ivaRate: number = 0;
+
 
 
 
   constructor(
     public dialogRef: MatDialogRef<ModalPagoSolicitudComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: VsReporteAgendamientoRecaudacion,
-    private catalogoService: CatalogoAuxiliarService
-  ) {}
+    @Inject(MAT_DIALOG_DATA) public data: { dataSolicitud: VsReporteAgendamientoRecaudacion },
+    private catalogoService: CatalogoAuxiliarService,
+    private depositosNotariaService: DepositosNotariaService
+  ) {
+    this.dataSolicitud = this.data.dataSolicitud;
+  }
 
   ngOnInit(): void {
     this.loadCatalogo();
-    console.log('Data received in modal:', this.data);
+    this.loadIvaRate();
+    console.log('Data received in modal dataSolicitud:', this.dataSolicitud);
+    console.log('apellidosNombres:', this.dataSolicitud?.apellidosNombres);
+
     this.solicitudActoDetalles = [
       { id: 1, idSolicitudActos: 100, idActoNotarial: 10, nombreActoNotarial: 'Escritura Pública', cantidad: 2, estado: 'Pendiente', fechaCrea: new Date('2025-08-14T09:00:00Z'), valorUnitario: 50, iva: 6, subtotalSinIva: 100, total: 112 },
       { id: 2, idSolicitudActos: 101, idActoNotarial: 11, nombreActoNotarial: 'Testamento', cantidad: 1, estado: 'Pagado', fechaCrea: new Date('2025-08-14T10:00:00Z'), valorUnitario: 80, iva: 9.6, subtotalSinIva: 80, total: 89.6 },
@@ -67,6 +78,59 @@ export class ModalPagoSolicitudComponent implements OnInit {
     });
   }
 
+  loadIvaRate(): void {
+    this.depositosNotariaService.getIvaRate().subscribe({
+      next: (response: Iva) => {
+        this.ivaRate = response.valor || 0;
+        console.log('IVA Rate loaded:', this.ivaRate);
+      },
+      error: (error) => {
+        console.error('Error al cargar el IVA:', error);
+        this.ivaRate = 0; // Valor por defecto
+      }
+    });
+  }
+
+  onOptionSelected(option: any): void {
+    this.selectedOption = option.codigo || option.id;
+  }
+
+  getSubtotal(): number {
+    return this.solicitudActoDetalles.reduce((sum, item) => sum + item.subtotalSinIva, 0);
+  }
+
+  getIvaTotal(): number {
+    return this.solicitudActoDetalles.reduce((sum, item) => sum + item.iva, 0);
+  }
+
+  getTotal(): number {
+    return this.solicitudActoDetalles.reduce((sum, item) => sum + item.total, 0);
+  }
+
+  formatDateToSpanish(dateString: string): string {
+    if (!dateString) return '';
+
+    const date = new Date(dateString);
+    const diasSemana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+    const diaSemana = diasSemana[date.getDay()];
+    const dia = date.getDate();
+    const mes = meses[date.getMonth()];
+    const ano = date.getFullYear();
+
+    return `${diaSemana}, ${mes} ${dia}, ${ano}`;
+  }
+
+  formatTimeToSpanish(dateString: string): string {
+    if (!dateString) return '';
+
+    const date = new Date(dateString);
+    const horas = date.getHours().toString().padStart(2, '0');
+    const minutos = date.getMinutes().toString().padStart(2, '0');
+
+    return `${horas}:${minutos}`;
+  }
 
   onClose(): void {
     this.dialogRef.close();

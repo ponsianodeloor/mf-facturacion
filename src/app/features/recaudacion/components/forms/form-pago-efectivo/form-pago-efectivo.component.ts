@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 
 @Component({
   selector: 'app-form-pago-efectivo',
@@ -8,5 +8,5 @@ import { Component } from '@angular/core';
   styleUrl: './form-pago-efectivo.component.scss'
 })
 export class FormPagoEfectivoComponent {
-
+  @Input() data: any;
 }
