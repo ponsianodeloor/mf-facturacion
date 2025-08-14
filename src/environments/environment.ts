@@ -18,8 +18,13 @@ export const environment = {
   MS_PESNOT_SERVICE: '/PESNOT-SERVICE/api',
   MS_GESTION_NOTARIAS_SERVIVCE: '/gestion-notarias-service/api',
 
+
+  //ENDPOINTS
+  ENDPOINT_REPORTE_AGENDAMIENTO: '/reporte-agendamiento-recaudacion',
+
   //VARIABLE O CONSTANTE
   V_TIPO_DEPOSITO: 'TIPO-DEPOSITO',
   V_BANCO: 'BANCOS',
   V_ESTADOS_COBRO:'ESTADO_RECAUDACION',
 };
+
