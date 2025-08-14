@@ -7,6 +7,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { CommonModule } from '@angular/common';
 import { MoneyDirective } from '../../../../../shared/directives/money.directive';
+import { environment } from '../../../../../../environments/environment';
 
 @Component({
   selector: 'app-form-pago-transferencia',
@@ -22,7 +23,7 @@ export class FormPagoTransferenciaComponent {
   constructor(private fb: FormBuilder) {
     this.form = this.fb.group({
       valorPago: [null, [Validators.required, Validators.min(0)]],
-      idCatalogoMedioPago: [null, Validators.required],
+      idCatalogoMedioPago: [null],
       idCatalogoBanco: [null, Validators.required],
       refTransferencia: [null, [Validators.required, Validators.maxLength(50)]]
     });
@@ -35,4 +36,26 @@ export class FormPagoTransferenciaComponent {
       console.log('Formulario inválido');
     }
   }
+
+/*   loadCatalogoBancos(): void {
+    this.isLoading = true;
+    // Aquí debes especificar el nemónico que necesitas
+    const nemonico = environment.NEMONICO_BANCO; // Ejemplo de nemónico
+
+    this.catalogoService.getCatalogoAuxiliar(nemonico).subscribe({
+      next: (response) => {
+        this.catalogoItems = response;
+        this.isLoading = false;
+        console.log('Catalogo loaded:', response);
+      },
+      error: (error) => {
+        console.error('Error al cargar el catálogo:', error);
+        this.isLoading = false;
+      }
+    });
+
+  }
+ */
+
+
 }

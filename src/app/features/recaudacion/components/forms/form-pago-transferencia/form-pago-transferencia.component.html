@@ -26,19 +26,6 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="required">
-          <mat-label>Medio de Pago</mat-label>
-          <input
-            matInput
-            formControlName="idCatalogoMedioPago"
-            placeholder="Ingrese el medio de pago"
-          />
-          <mat-error
-            *ngIf="form.get('idCatalogoMedioPago')?.hasError('required')"
-            >El medio de pago es requerido</mat-error
-          >
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="required">
           <mat-label>Banco</mat-label>
           <input
             matInput
