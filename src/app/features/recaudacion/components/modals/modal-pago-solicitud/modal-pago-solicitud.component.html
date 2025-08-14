@@ -1,13 +1,17 @@
 <div class="modal-container">
-  <h2 mat-dialog-title>Pago de Solicitud</h2>
-
-  <mat-dialog-content>
-    <p>Contenido del modal para procesar el pago de la solicitud.</p>
-    <!-- Aquí puedes agregar los campos del formulario de pago -->
-  </mat-dialog-content>
+  <h2 mat-dialog-title>
+    <span *ngIf="!selectedOption">Seleccionar Tipo de Pago</span>
+    <span *ngIf="selectedOption">Formulario de Pago</span>
+  </h2>
 
   <mat-dialog-actions align="end">
     <button mat-button (click)="onClose()">Cancelar</button>
-    <button mat-raised-button color="primary" (click)="onConfirm()">Confirmar Pago</button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="onConfirm()"
+      [disabled]="!selectedOption">
+      Confirmar Pago
+    </button>
   </mat-dialog-actions>
 </div>
