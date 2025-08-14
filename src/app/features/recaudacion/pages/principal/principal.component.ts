@@ -111,7 +111,7 @@ export class PrincipalComponent {
   }
 
   onSearchTextChange(): void {
-    this.pageIndex = 0;
+    this.pageIndex = 1;
     this.cargarSolicitudes();
   }
 
