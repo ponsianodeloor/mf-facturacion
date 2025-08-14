@@ -81,9 +81,6 @@
 
           <!-- Formularios de Pago -->
           <div *ngIf="selectedOption" class="payment-form-section">
-<!--             <button mat-icon-button (click)="selectedOption = null" class="back-button">
-              <mat-icon>arrow_back</mat-icon>
-            </button> -->
 
             <!-- Formulario de Pago en Efectivo -->
             <app-form-pago-efectivo
@@ -93,30 +90,15 @@
                 total: getTotal()
               }">
             </app-form-pago-efectivo>
-<!--             <app-form-pago-efectivo
-              *ngIf="selectedOption === 'EFECTIVO' || selectedOption === '01'"
-              [data]="{
-                solicitud: dataSolicitud,
-                detalles: solicitudActoDetalles,
-                total: getTotal()
-              }">
-            </app-form-pago-efectivo> -->
 
             <!-- Formulario de Pago con Tarjeta -->
             <app-form-pago-tarjeta
-              *ngIf="selectedOption === 'Transferencia'"
+              *ngIf="selectedOption === 'Tarjeta'"
               [data]="{
                 solicitud: dataSolicitud,
                 total: getTotal()
               }">
             </app-form-pago-tarjeta>
-<!--             <div *ngIf="selectedOption === 'TARJETA' || selectedOption === '02'" class="form-placeholder">
-              <div class="amount-display">
-                <span class="currency">$</span>
-                <span class="amount">{{ getTotal() | number:'1.0-0' }}</span>
-              </div>
-              <p>Formulario de Pago con Tarjeta</p>
-            </div> -->
 
             <!-- Formulario de Transferencia -->
             <app-form-pago-transferencia
@@ -126,22 +108,6 @@
                 total: getTotal()
               }">
             </app-form-pago-transferencia>
-<!--             <div *ngIf="selectedOption === 'TRANSFERENCIA' || selectedOption === '03'" class="form-placeholder">
-              <div class="amount-display">
-                <span class="currency">$</span>
-                <span class="amount">{{ getTotal() | number:'1.0-0' }}</span>
-              </div>
-              <p>Formulario de Transferencia</p>
-            </div> -->
-
-            <!-- Formulario por defecto -->
-<!--             <div *ngIf="!['EFECTIVO', 'TARJETA', 'TRANSFERENCIA', '01', '02', '03'].includes(selectedOption)" class="form-placeholder">
-              <div class="amount-display">
-                <span class="currency">$</span>
-                <span class="amount">{{ getTotal() | number:'1.0-0' }}</span>
-              </div>
-              <p>Método de pago: {{ selectedOption }}</p>
-            </div> -->
 
             <!-- Botón Pagar Ahora dentro del cuadrante rojo -->
             <button mat-raised-button color="warn" class="pay-now-button" (click)="onConfirm()">
@@ -149,11 +115,6 @@
             </button>
           </div>
         </div>
-
-
-
-
-
 
       </div>
     </div>
