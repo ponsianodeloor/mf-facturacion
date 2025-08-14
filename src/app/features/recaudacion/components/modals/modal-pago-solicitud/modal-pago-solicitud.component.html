@@ -56,9 +56,9 @@
 
       <!-- Columna Derecha - Métodos de Pago y Formularios -->
       <div class="right-column">
-        <!-- Select Payment Method -->
+        <!-- Seleccione el metodo de pago -->
         <div class="payment-method-section">
-          <h3>Select a payment method</h3>
+          <h3>Seleccione el Método de Pago</h3>
 
           <!-- Vista de carga -->
           <div *ngIf="isLoading" class="loading-container">
@@ -66,69 +66,95 @@
             <p>Cargando métodos de pago...</p>
           </div>
 
-          <!-- Lista de métodos de pago -->
-          <div *ngIf="!isLoading && !selectedOption" class="payment-methods">
-            <mat-selection-list>
-              <mat-list-option
-                *ngFor="let item of catalogoItems"
-                (click)="onOptionSelected(item)"
-                class="payment-option">
-                <mat-icon matListItemIcon>payment</mat-icon>
-                <span matListItemTitle>{{ item.descripcion || item.nombre }}</span>
-                <mat-icon matListItemMeta>expand_more</mat-icon>
-              </mat-list-option>
-            </mat-selection-list>
+          <!-- Lista desplegable de métodos de pago -->
+          <div *ngIf="!isLoading" class="payment-method-dropdown">
+            <mat-form-field appearance="fill">
+              <mat-label>Método de Pago</mat-label>
+              <mat-select [(value)]="selectedOption" (selectionChange)="onOptionSelected($event.value)">
+                <mat-option *ngFor="let item of catalogoItems" [value]="item.nombre">
+                  <mat-icon>payment</mat-icon>
+                  {{ item.nombre }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
           </div>
 
           <!-- Formularios de Pago -->
           <div *ngIf="selectedOption" class="payment-form-section">
-            <button mat-icon-button (click)="selectedOption = null" class="back-button">
+<!--             <button mat-icon-button (click)="selectedOption = null" class="back-button">
               <mat-icon>arrow_back</mat-icon>
-            </button>
+            </button> -->
 
             <!-- Formulario de Pago en Efectivo -->
             <app-form-pago-efectivo
+              *ngIf="selectedOption === 'Efectivo'"
+              [data]="{
+                solicitud: dataSolicitud,
+                total: getTotal()
+              }">
+            </app-form-pago-efectivo>
+<!--             <app-form-pago-efectivo
               *ngIf="selectedOption === 'EFECTIVO' || selectedOption === '01'"
               [data]="{
                 solicitud: dataSolicitud,
                 detalles: solicitudActoDetalles,
                 total: getTotal()
               }">
-            </app-form-pago-efectivo>
+            </app-form-pago-efectivo> -->
 
             <!-- Formulario de Pago con Tarjeta -->
-            <div *ngIf="selectedOption === 'TARJETA' || selectedOption === '02'" class="form-placeholder">
+            <app-form-pago-tarjeta
+              *ngIf="selectedOption === 'Transferencia'"
+              [data]="{
+                solicitud: dataSolicitud,
+                total: getTotal()
+              }">
+            </app-form-pago-tarjeta>
+<!--             <div *ngIf="selectedOption === 'TARJETA' || selectedOption === '02'" class="form-placeholder">
               <div class="amount-display">
                 <span class="currency">$</span>
                 <span class="amount">{{ getTotal() | number:'1.0-0' }}</span>
               </div>
               <p>Formulario de Pago con Tarjeta</p>
-            </div>
+            </div> -->
 
             <!-- Formulario de Transferencia -->
-            <div *ngIf="selectedOption === 'TRANSFERENCIA' || selectedOption === '03'" class="form-placeholder">
+            <app-form-pago-transferencia
+              *ngIf="selectedOption === 'Transferencia'"
+              [data]="{
+                solicitud: dataSolicitud,
+                total: getTotal()
+              }">
+            </app-form-pago-transferencia>
+<!--             <div *ngIf="selectedOption === 'TRANSFERENCIA' || selectedOption === '03'" class="form-placeholder">
               <div class="amount-display">
                 <span class="currency">$</span>
                 <span class="amount">{{ getTotal() | number:'1.0-0' }}</span>
               </div>
               <p>Formulario de Transferencia</p>
-            </div>
+            </div> -->
 
             <!-- Formulario por defecto -->
-            <div *ngIf="!['EFECTIVO', 'TARJETA', 'TRANSFERENCIA', '01', '02', '03'].includes(selectedOption)" class="form-placeholder">
+<!--             <div *ngIf="!['EFECTIVO', 'TARJETA', 'TRANSFERENCIA', '01', '02', '03'].includes(selectedOption)" class="form-placeholder">
               <div class="amount-display">
                 <span class="currency">$</span>
                 <span class="amount">{{ getTotal() | number:'1.0-0' }}</span>
               </div>
               <p>Método de pago: {{ selectedOption }}</p>
-            </div>
+            </div> -->
 
-            <!-- Botón Pay Now dentro del cuadrante rojo -->
+            <!-- Botón Pagar Ahora dentro del cuadrante rojo -->
             <button mat-raised-button color="warn" class="pay-now-button" (click)="onConfirm()">
-              Pay Now
+              Pagar Ahora
             </button>
           </div>
         </div>
+
+
+
+
+
+
       </div>
     </div>
   </mat-dialog-content>

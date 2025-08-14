@@ -1,12 +1,38 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { CommonModule } from '@angular/common';
+import { MoneyDirective } from '../../../../../shared/directives/money.directive';
 
 @Component({
   selector: 'app-form-pago-transferencia',
   standalone: true,
-  imports: [],
+  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatCardModule, MatIconModule, CommonModule, MoneyDirective],
   templateUrl: './form-pago-transferencia.component.html',
-  styleUrl: './form-pago-transferencia.component.scss'
+  styleUrls: ['./form-pago-transferencia.component.scss']
 })
 export class FormPagoTransferenciaComponent {
+    @Input() data: any;
+  form: FormGroup;
 
+  constructor(private fb: FormBuilder) {
+    this.form = this.fb.group({
+      valorPago: [null, [Validators.required, Validators.min(0)]],
+      idCatalogoMedioPago: [null, Validators.required],
+      idCatalogoBanco: [null, Validators.required],
+      refTransferencia: [null, [Validators.required, Validators.maxLength(50)]]
+    });
+  }
+
+  onSubmit(): void {
+    if (this.form.valid) {
+      console.log('Formulario válido:', this.form.value);
+    } else {
+      console.log('Formulario inválido');
+    }
+  }
 }

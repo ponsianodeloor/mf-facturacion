@@ -10,6 +10,11 @@ import { DepositosNotariaService } from '../../../../../shared/services/deposito
 import { FormPagoEfectivoComponent } from '../../forms/form-pago-efectivo/form-pago-efectivo.component';
 import { environment } from '../../../../../../environments/environment';
 import { Iva, SolicitudActoDetalle, VsReporteAgendamientoRecaudacion } from '../../../interfaces/pago-solicitud.interface';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { MatOptionModule } from '@angular/material/core';
+import { FormPagoTarjetaComponent } from "../../forms/form-pago-tarjeta/form-pago-tarjeta.component";
+import { FormPagoTransferenciaComponent } from "../../forms/form-pago-transferencia/form-pago-transferencia.component";
 
 @Component({
   selector: 'app-modal-pago-solicitud',
@@ -21,8 +26,13 @@ import { Iva, SolicitudActoDetalle, VsReporteAgendamientoRecaudacion } from '../
     MatListModule,
     MatIconModule,
     MatProgressSpinnerModule,
-    FormPagoEfectivoComponent
-  ],
+    FormPagoEfectivoComponent,
+    MatFormFieldModule,
+    MatSelectModule,
+    MatOptionModule,
+    FormPagoTarjetaComponent,
+    FormPagoTransferenciaComponent
+],
 
   templateUrl: './modal-pago-solicitud.component.html',
   styleUrl: './modal-pago-solicitud.component.scss'
@@ -52,6 +62,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
     this.loadIvaRate();
     console.log('Data received in modal dataSolicitud:', this.dataSolicitud);
     console.log('apellidosNombres:', this.dataSolicitud?.apellidosNombres);
+    this.selectedOption = 'Efectivo';
 
     this.solicitudActoDetalles = [
       { id: 1, idSolicitudActos: 100, idActoNotarial: 10, nombreActoNotarial: 'Escritura Pública', cantidad: 2, estado: 'Pendiente', fechaCrea: new Date('2025-08-14T09:00:00Z'), valorUnitario: 50, iva: 6, subtotalSinIva: 100, total: 112 },
@@ -70,12 +81,14 @@ export class ModalPagoSolicitudComponent implements OnInit {
       next: (response) => {
         this.catalogoItems = response;
         this.isLoading = false;
+        console.log('Catalogo loaded:', response);
       },
       error: (error) => {
         console.error('Error al cargar el catálogo:', error);
         this.isLoading = false;
       }
     });
+
   }
 
   loadIvaRate(): void {
@@ -92,7 +105,8 @@ export class ModalPagoSolicitudComponent implements OnInit {
   }
 
   onOptionSelected(option: any): void {
-    this.selectedOption = option.codigo || option.id;
+    this.selectedOption = option;
+    console.log('Opción seleccionada:', option);
   }
 
   getSubtotal(): number {
