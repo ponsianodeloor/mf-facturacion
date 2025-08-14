@@ -8,7 +8,7 @@
         <mat-select [(ngModel)]="cajaSeleccionada" (selectionChange)="onCajaChange()">
             <mat-option [value]="null">-- Seleccione --</mat-option>
             <mat-option *ngFor="let caja of cajas" [value]="caja.id">
-                {{ caja.nombre }}
+                {{ caja.id }}
             </mat-option>
         </mat-select>
     </mat-form-field>
@@ -19,14 +19,15 @@
 
     <!-- Lista de registros -->
     <div *ngIf="cajaSeleccionada">
+        <h4 class="titulo-detalle">Detalle de efectivo inicial</h4>
         <div *ngFor="let registro of registros; let i = index" class="row">
 
             <!-- Tipo de dinero -->
             <mat-form-field appearance="outline" class="small-field">
                 <mat-label>Tipo</mat-label>
-                <mat-select [(ngModel)]="registro.tipoDinero" (selectionChange)="calcularSubtotal(i)">
-                    <mat-option value="M">Monedas</mat-option>
-                    <mat-option value="B">Billetes</mat-option>
+                <mat-select [(ngModel)]="registro.tipoDinero" (selectionChange)="onTipoDineroChange(registro, i)">
+                    <mat-option [value]="1">Monedas</mat-option>
+                    <mat-option [value]="2">Billetes</mat-option>
                 </mat-select>
             </mat-form-field>
 
@@ -46,11 +47,11 @@
                 <input matInput type="number" step="1" [(ngModel)]="registro.valor" (blur)="aproximarValor(i)">
             </mat-form-field>
 
-            <mat-form-field appearance="outline" class="small-field" *ngIf="registro.tipoDinero === 'M'">
+            <mat-form-field appearance="outline" class="small-field">
                 <mat-label>Unidad</mat-label>
                 <mat-select [(ngModel)]="registro.unidad" (selectionChange)="calcularSubtotal(i)">
-                    <mat-option value="centavo">Centavo</mat-option>
-                    <mat-option value="dolar" [disabled]="registro.valor !== 1">Dólar</mat-option>
+                    <mat-option value="centavo" [disabled]="registro.tipoDinero === 2">Centavo</mat-option>
+                    <mat-option value="dolar" [disabled]="registro.tipoDinero === 1">Dólar</mat-option>
                 </mat-select>
             </mat-form-field>
 
@@ -84,7 +85,7 @@
 
             <!-- Botón agregar solo una vez -->
 
-            <button mat-stroked-button color="primary" (click)="grabar()">Grabar</button>
+            <button mat-stroked-button color="primary" (click)="grabar()">Abrir Caja</button>
             <button mat-stroked-button color="accent" (click)="cancelar()">Cancelar</button>
         </div>
 

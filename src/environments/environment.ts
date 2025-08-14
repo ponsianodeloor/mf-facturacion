@@ -7,6 +7,8 @@ export const environment = {
   API_PESNOT: "https://desa-api-pesnot.funcionjudicial.gob.ec",
   API: "https://desa-api.funcionjudicial.gob.ec",
   API_TELEMATICO: "https://desa-api-telematico.funcionjudicial.gob.ec",
+  API_DASHBOARD: "https://desa-dashboard-pesnot.funcionjudicial.gob.ec",
+
 
   //MS_{MICRO SERVICIO}
   REPOSITORIO_SERVICE: '/REPOSITORIO-SERVICE/api',
@@ -17,6 +19,8 @@ export const environment = {
   MS_CATALOGO_PESNOT: '/NOTARIAS-PESNOT-SERVICE/api/pesnot/query/catalog/obtenerPorNemonico',
   MS_PESNOT_SERVICE: '/PESNOT-SERVICE/api',
   MS_GESTION_NOTARIAS_SERVIVCE: '/gestion-notarias-service/api',
+  MS_DENOMINACION: '/api/CajaDenominacionLote',
+  MS_APERTURACIERRA: '/api/CajaAperturaCierre',
 
 
   //ENDPOINTS
@@ -25,6 +29,6 @@ export const environment = {
   //VARIABLE O CONSTANTE
   V_TIPO_DEPOSITO: 'TIPO-DEPOSITO',
   V_BANCO: 'BANCOS',
-  V_ESTADOS_COBRO:'ESTADO_RECAUDACION',
+  V_ESTADOS_COBRO: 'ESTADO_RECAUDACION',
 };
 

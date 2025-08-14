@@ -1,5 +1,9 @@
 import { Component } from '@angular/core';
 import Swal from 'sweetalert2';
+import { RecaudacionService } from '../../../../shared/services/recaudacion.service';
+import { CatalogoAuxiliarService } from '../../../../shared/services/catalogo-auxiliar.service';
+import { DenominacionPayload } from '../../../../shared/interfaces/cajaDenominacionInterface';
+import { CajaAperturaCierre } from '../../../../shared/interfaces/cajaAperturaCierre';
 
 @Component({
   selector: 'app-apertura-caja',
@@ -8,14 +12,53 @@ import Swal from 'sweetalert2';
 })
 export class AperturaCajaComponent {
   tipoOperacion: string = "Abrir";
+  totalApertura: number;
+
   cajas = [
     { id: 1, nombre: 'Caja 1' },
     { id: 2, nombre: 'Caja 2' }
   ];
+
   cajaSeleccionada: number | null = null;
 
+  constructor(
+    private recaudacionService: RecaudacionService,
+    private catalogoAuxiliarService: CatalogoAuxiliarService,
+
+
+  ) {
+
+  }
+
+  ngOnInit(): void {
+    this.recaudacionService.getCajas().subscribe({
+      next: (data) => {
+        //this.cajas = data;
+        console.log('Cajas recibidas:', data);
+        // Aquí puedes asignar data a una propiedad de tu componente
+        // this.cajas = data;
+      },
+      error: (err) => {
+        console.error('Error al obtener cajas:', err);
+      }
+    });
+
+    this.catalogoAuxiliarService.getCatalogoAuxiliar('ESTADO_RECAUDACION').subscribe({
+      next: (data) => {
+        this.cajas = data;
+        console.log('Cajas recibidas:', this.cajas);
+        // Aquí puedes asignar data a una propiedad de tu componente
+        // this.cajas = data;
+      },
+      error: (err) => {
+        console.error('Error al obtener cajas:', err);
+      }
+    });
+
+  }
+
   registros = [
-    { tipoDinero: 'M', cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }
+    { tipoDinero: 1, cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }
   ];
 
   get total() {
@@ -23,7 +66,7 @@ export class AperturaCajaComponent {
   }
 
   onCajaChange() {
-    this.registros = [{ tipoDinero: 'M', cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }];
+    this.registros = [{ tipoDinero: 1, cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }];
   }
 
   calcularSubtotal(index: number) {
@@ -33,7 +76,7 @@ export class AperturaCajaComponent {
     const cantidad = Number(r.cantidad) || 0;
 
     // Si es moneda, valor = 1 y unidad = centavo, convertir a dólares
-    if (r.tipoDinero === 'M' && r.unidad === 'centavo') {
+    if (r.tipoDinero === 1 && r.unidad === 'centavo') {
       valor = valor / 100;
     }
 
@@ -43,19 +86,80 @@ export class AperturaCajaComponent {
 
 
   agregarFila() {
-    this.registros.push({ tipoDinero: 'M', cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' });
+    this.registros.push({ tipoDinero: 1, cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' });
   }
 
   eliminarFila(index: number) {
     this.registros.splice(index, 1);
   }
 
+  onTipoDineroChange(registro: any, index: number) {
+    // Ajustar unidad según tipoDinero
+    if (registro.tipoDinero === 1) {
+      registro.unidad = 'centavo';
+    } else if (registro.tipoDinero === 2) {
+      registro.unidad = 'dolar';
+    }
+
+    // Recalcular subtotal si lo necesitas
+    this.calcularSubtotal(index);
+  }
+
   grabar() {
+    this.totalApertura = this.calcularTotal();
+    const idPersona = localStorage.getItem("idPersona");
+
+    const payloadApertura: CajaAperturaCierre = {
+      idCaja: this.cajaSeleccionada,
+      idCajero: idPersona,
+      idResponsableOperacion: idPersona,
+      estadoOperacion: 1,
+      tipoOperacion: 1,
+      saldo:  this.totalApertura,
+      estado: 'A',
+      idPersonaCrea: Number(localStorage.getItem('idPersona') || 0),
+      ipCrea: '10.1.23.63',
+      equipoCrea: 'srv-caja-01'
+    };
+
+    this.recaudacionService.postCajaAperturaCierre(payloadApertura).subscribe({
+      next: resp => console.log('Insertado correctamente', resp),
+      error: err => console.error('Error al insertar', err)
+    });
+
+
     console.log('Grabando registros:', this.registros, 'Total:', this.total);
+
+    const payload: DenominacionPayload = {
+      todoONada: true,
+      items: this.registros.map(registro => ({
+        idCaja: this.cajaSeleccionada,
+        idCajero: idPersona,
+        idResponsableOperacion: idPersona,
+        idOperacion: 2,
+        estadoOperacion: 1,
+        tipoOperacion: 1,
+        tipoDinero: registro.tipoDinero,
+        denominacion: registro.valor,
+        cantidad: registro.cantidad,
+        total: registro.cantidad * registro.valor,
+        estado: 'A',
+        idPersonaCrea: Number(localStorage.getItem('idPersona') || 0),
+        ipCrea: '192.168.1.1',
+        equipoCrea: 'PC-JAIME'
+      }))
+    };
+
+    console.log('payload', payload);
+
+    this.recaudacionService.putDenominacion(payload).subscribe({
+      next: resp => console.log('Insertado correctamente', resp),
+      error: err => console.error('Error al insertar', err)
+    });
   }
 
   cancelar() {
-    this.registros = [{ tipoDinero: 'M', cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }];
+    this.registros = [{ tipoDinero: 1, cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }];
     this.cajaSeleccionada = null;
   }
 
@@ -100,7 +204,7 @@ export class AperturaCajaComponent {
     const r = this.registros[index];
     let valor = Number(r.valor);
 
-    if (r.tipoDinero === 'M') {
+    if (r.tipoDinero === 1) {
       // Aproximar al valor permitido de monedas
       const cercano = this.valoresPermitidosMoneda.reduce((prev, curr) =>
         Math.abs(curr - valor) < Math.abs(prev - valor) ? curr : prev
@@ -113,7 +217,7 @@ export class AperturaCajaComponent {
       } else {
         if (!r.unidad) r.unidad = 'centavo'; // por defecto
       }
-    } else if (r.tipoDinero === 'B') {
+    } else if (r.tipoDinero === 2) {
       // Aproximar al valor permitido de billetes
       const cercano = this.valoresPermitidosBillete.reduce((prev, curr) =>
         Math.abs(curr - valor) < Math.abs(prev - valor) ? curr : prev
@@ -127,7 +231,9 @@ export class AperturaCajaComponent {
     this.calcularSubtotal(index);
   }
 
-
+  calcularTotal(): number {
+    return this.registros.reduce((acc, registro) => acc + (registro.subtotal || 0), 0);
+  }
 
 }
 
