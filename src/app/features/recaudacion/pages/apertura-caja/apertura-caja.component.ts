@@ -115,7 +115,7 @@ export class AperturaCajaComponent {
       idResponsableOperacion: idPersona,
       estadoOperacion: 1,
       tipoOperacion: 1,
-      saldo:  this.totalApertura,
+      saldo: this.totalApertura,
       estado: 'A',
       idPersonaCrea: Number(localStorage.getItem('idPersona') || 0),
       ipCrea: '10.1.23.63',
@@ -228,7 +228,12 @@ export class AperturaCajaComponent {
       r.unidad = null;
     }
 
+    // Ajustar la unidad automáticamente según tipoDinero
+    this.onTipoDineroChange(r, index);
+
+    // Recalcular subtotal
     this.calcularSubtotal(index);
+
   }
 
   calcularTotal(): number {

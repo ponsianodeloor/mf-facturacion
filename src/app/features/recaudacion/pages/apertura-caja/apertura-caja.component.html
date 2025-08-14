@@ -44,7 +44,8 @@
             <!-- Valor -->
             <mat-form-field appearance="outline" class="tiny-field">
                 <mat-label>Valor</mat-label>
-                <input matInput type="number" step="1" [(ngModel)]="registro.valor" (blur)="aproximarValor(i)">
+                <input matInput type="number" step="1" [(ngModel)]="registro.valor"
+                    (selectionChange)="onTipoDineroChange(registro, i)" (blur)="aproximarValor(i)">
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="small-field">
