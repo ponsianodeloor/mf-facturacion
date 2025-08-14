@@ -22,8 +22,13 @@ export const environment = {
   MS_DENOMINACION: '/api/CajaDenominacionLote',
   MS_APERTURACIERRA: '/api/CajaAperturaCierre',
 
+
+  //ENDPOINTS
+  ENDPOINT_REPORTE_AGENDAMIENTO: '/reporte-agendamiento-recaudacion',
+
   //VARIABLE O CONSTANTE
   V_TIPO_DEPOSITO: 'TIPO-DEPOSITO',
   V_BANCO: 'BANCOS',
   V_ESTADOS_COBRO: 'ESTADO_RECAUDACION',
 };
+

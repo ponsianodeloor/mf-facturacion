@@ -1,14 +1,17 @@
 import { Component } from '@angular/core';
 import { BreadcrumbItem } from '../../../../shared/components/breadcrums/breadcrumbItem.model';
-import {ColumnDefinition, TableSearchPaginated} from "../../../../shared/components/tabla-search/table";
 import {MatDialog} from "@angular/material/dialog";
 import {ToastrService} from "ngx-toastr";
 import {FormBuilder, FormControl, FormGroup} from "@angular/forms";
 import {AuxCatalogByFatherMnemonic} from "../../../../shared/interfaces/aux-catalog-by-father-mnemonic";
-import {of, startWith} from "rxjs";
-import {catchError} from "rxjs/operators";
+import {startWith} from "rxjs";
 import {CatalogoAuxiliarService} from "../../../../shared/services/catalogo-auxiliar.service";
 import {environment} from "../../../../../environments/environment";
+import {PageEvent} from "@angular/material/paginator";
+import {RecaudacionService} from "../../../../shared/services/recaudacion.service";
+import {ReporteAgendamiento} from "../../../../shared/interfaces/reporte-agendamiento"
+import {FormPruebaComponent} from "../../components/forms/form-prueba/form-prueba.component";
+
 
 @Component({
   selector: 'app-principal',
@@ -16,6 +19,7 @@ import {environment} from "../../../../../environments/environment";
   styleUrls: ['./principal.component.scss']
 })
 export class PrincipalComponent {
+
   private readonly V_ESTADOS_COBRO = environment.V_ESTADOS_COBRO;
 
   itemBreadCrum: BreadcrumbItem[] = [
@@ -23,97 +27,70 @@ export class PrincipalComponent {
     { name: 'Recaudaciones', active: true }
   ];
 
+  // --- Filtros ---
   idNotaria!: number;
-  dataSource!: any[];
-  searchText: string = '';
-
-  displayedColumns: ColumnDefinition[] = [
-    { name: 'actions', type: 'action', actions: 'settings' },
-    { name: 'id', type: 'number', header: 'Número de Solicitud' },
-    { name: 'nombreActo', type: 'text', header: 'Solicitud' },
-    { name: 'identificacion', type: 'text', header: 'Identificacion del Cliente' },
-    { name: 'apellidosNombres', type: 'text', header: 'Nombres del Cliente' },
-    { name: 'numeroFacturaCompleto', type: 'text', header: 'Número de la Factura' },
-    { name: 'fechaEmision', type: 'date', header: 'Fecha de Emisión' },
-    { name: 'personaFacturadora', type: 'text', header: 'Nombre del Facturador' },
-    { name: 'valorUnitario', type: 'number', header: 'Valor Unitario' },
-    { name: 'iva', type: 'number', header: 'Iva' },
-    { name: 'subtotal', type: 'number', header: 'Subtotal' },
-    { name: 'total', type: 'number', header: 'Total a Pagar' },
-  ];
-
-  tableParams!: TableSearchPaginated;
-  sorterableColumns: string[] = [
-    'nombreActo',
-    'identificacion',
-    'apellidosNombres',
-    'numeroFacturaCompleto',
-    'fechaEmision',
-    'personaFacturadora',
-    'valorUnitario',
-    'iva',
-    'subtotal',
-    'total'
-  ];
-
+  searchText = '';
   form: FormGroup;
+  estadoCobroSearchCtrl = new FormControl<string>('');
 
+  // --- Estados ---
+  cargando = false;
 
+  // --- Datos ---
+  listaSolicitudes: ReporteAgendamiento[] = [];
+  solicitudesPaginadas: ReporteAgendamiento[][] = [];
   estadosCobro: AuxCatalogByFatherMnemonic[] = [];
   estosCobroFiltrados: AuxCatalogByFatherMnemonic[] = [];
-  estadoCobroSearchCtrl = new FormControl<string>('');
+
+  // --- Paginación/orden ---
+  pageSize = 4;
+  pageIndex =  1;
+  pageSizeOptions = [4, 8, 16];
+  totalRegistros = 0;
+  columnasPorFila = 3;
+  sortField = 'fechaEmision';
+  sortDirection: 'asc' | 'desc' = 'desc';
+
 
   constructor(
     private dialog: MatDialog,
     private toastr: ToastrService,
     private fb: FormBuilder,
-    private catalogoAxiliarService: CatalogoAuxiliarService,
+    private catalogoAuxiliarService: CatalogoAuxiliarService,
+    private recaudacionService: RecaudacionService,
   ) {
     this.form = this.fb.group({
       fechaEmision: [null],
-      estadoCobrado: [null],
-      searchText: ['']
+      estadoCobrado: [null]
     });
-
 
     this.estadoCobroSearchCtrl.valueChanges
       .pipe(startWith(''))
       .subscribe(term => this.filtrarEstados(term ?? ''));
-
   }
+
 
   ngOnInit(): void {
-
     this.cargarEstadosCobro();
 
-    const user = localStorage.getItem('userSelected');
-    if (user) {
-      this.idNotaria = JSON.parse(user).idNotaria;
+    const userRaw = localStorage.getItem('userSelected');
+    if (userRaw) {
+      try {
+        this.idNotaria = JSON.parse(userRaw).idNotaria;
+      } catch {
+        this.toastr.error('No se pudo leer la notaría del usuario.');
+      }
     }
 
-    this.tableParams = {
-      page: 1,
-      pageSize: 10,
-      searchQuery: { idNotaria: this.idNotaria?.toString() },
-      sortBy: '',
-      sortDirection: '',
-      filterOptions: [],
-      filterTableColumns: [],
-      totalElements: 0,
-      pageIndex: 0,
-      from: 0,
-      to: 0,
-    };
-
-    this.getData();
+    this.cargarSolicitudes();
   }
 
+
   private cargarEstadosCobro(): void {
-    this.catalogoAxiliarService.getCatalogoAuxiliar(this.V_ESTADOS_COBRO)
+    this.catalogoAuxiliarService.getCatalogoAuxiliar(this.V_ESTADOS_COBRO)
       .subscribe((lista) => {
         this.estadosCobro = lista ?? [];
         this.filtrarEstados(this.estadoCobroSearchCtrl.value ?? '');
-
       });
   }
 
@@ -128,47 +105,98 @@ export class PrincipalComponent {
     );
   }
 
-
-
-
-  getData() {
-    // Aquí harías la llamada a tu servicio para traer los datos
-    // usando tableParams y form.value como filtros
-  }
-
-  onSearchTextChange(): void {
-    this.tableParams.page = 1;
-    this.tableParams.searchQuery = {
-      idNotaria: this.idNotaria.toString(),
-      searchText: this.form.get('searchText')?.value || ''
-    };
-    this.getData();
-  }
-
-  onSelectRow(event: any) {
-    console.log(event)
-  }
-
-  onPageChange(newTableParams: TableSearchPaginated) {
-    this.tableParams = { ...newTableParams };
-    this.getData();
-  }
-
-  onSortChange(newTableParams: TableSearchPaginated) {
-    this.tableParams = { ...newTableParams };
-    this.getData();
-  }
-
-  openDialog(data?: any) {
-    // Aquí abres tu modal
-  }
-
-  cargarSolicitudes() {
-    this.getData();
-  }
-
   limpiarFecha(event: Event): void {
     event.stopPropagation();
     this.form.get('fechaEmision')?.setValue(null);
   }
+
+  onSearchTextChange(): void {
+    this.pageIndex = 1;
+    this.cargarSolicitudes();
+  }
+
+  onPageChange(event: PageEvent): void {
+    this.pageSize = event.pageSize;
+    this.pageIndex = event.pageIndex;
+    this.cargarSolicitudes();
+  }
+
+
+  cargarSolicitudes(): void {
+    if (!this.idNotaria) {
+      this.toastr.error('No se encontró la notaría del usuario.');
+      return;
+    }
+
+    this.cargando = true;
+
+    const estadoCobrado = this.form.get('estadoCobrado')?.value
+      ? String(this.form.get('estadoCobrado')?.value)
+      : undefined;
+
+    const fechaEmision: Date | undefined = this.form.get('fechaEmision')?.value || undefined;
+    const identificacion = (this.searchText || '').trim() || undefined;
+
+    this.recaudacionService.obtenerReporteAgendamiento(
+      this.idNotaria,
+      this.pageIndex,
+      this.pageSize,
+      this.sortField,
+      this.sortDirection,
+      estadoCobrado,
+      fechaEmision,
+      identificacion
+    ).subscribe({
+      next: (resp: any) => {
+        const data: any[] = Array.isArray(resp) ? resp : (resp?.data ?? []);
+        this.listaSolicitudes = data as ReporteAgendamiento[];
+
+        this.totalRegistros = Array.isArray(resp)
+          ? this.listaSolicitudes.length
+          : (resp?.meta?.total ?? this.listaSolicitudes.length);
+
+        this.solicitudesPaginadas = this.chunk(this.listaSolicitudes, this.columnasPorFila);
+        this.cargando = false;
+      },
+      error: (err) => {
+        console.error(err);
+        this.cargando = false;
+      }
+    });
+  }
+
+
+  private chunk<T>(arr: T[], size: number): T[][] {
+    const res: T[][] = [];
+    for (let i = 0; i < arr.length; i += size) {
+      res.push(arr.slice(i, i + size));
+    }
+    return res;
+  }
+
+  private esPagado(valor: string | null | undefined): boolean {
+    return (valor ?? '').toUpperCase() === 'PAGADO';
+  }
+
+
+  openPagar(solicitud: ReporteAgendamiento): void {
+    if (this.esPagado(solicitud?.descripcionCatalogoEstadoCobrado)) {
+      this.toastr.warning('Esta solicitud ya fue pagada.');
+      return;
+    }
+
+    const dialogRef = this.dialog.open(FormPruebaComponent, {
+      width: '400px',
+      disableClose: true,
+      data: {}
+    });
+
+    dialogRef.afterClosed().subscribe(resultado => {
+      if (resultado === 'pagado') {
+        this.toastr.success('Pago realizado con éxito.');
+        this.cargarSolicitudes();
+      }
+    });
+  }
+
 }
