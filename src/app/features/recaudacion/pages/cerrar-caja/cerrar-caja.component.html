@@ -13,12 +13,12 @@
         </mat-select>
     </mat-form-field>
 
-    <button mat-raised-button color="primary" (click)="crearCaja()">Crear Caja</button>
-
+  
     <mat-divider></mat-divider>
 
     <!-- Lista de registros -->
     <div *ngIf="cajaSeleccionada">
+        <h4 class="titulo-detalle">Detalle de efectivo cierre</h4>
         <div *ngFor="let registro of registros; let i = index" class="row">
 
             <!-- Tipo de dinero -->

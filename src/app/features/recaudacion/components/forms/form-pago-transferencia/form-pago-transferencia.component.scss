@@ -1,0 +1,47 @@
+@import '../../../../../../styles.scss';
+
+.form-pago-transferencia {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+
+  mat-card {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+
+    mat-card-header {
+      padding-bottom: 16px;
+    }
+
+    mat-card-content {
+      padding: 15px;
+
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+
+        mat-form-field {
+          width: 100%;
+
+          .mat-mdc-form-field-input-control {
+            input {
+              font-size: 14px;
+            }
+          }
+
+          mat-error {
+            font-size: 12px;
+            margin-top: 4px;
+          }
+        }
+
+        .form-actions {
+          display: flex;
+          justify-content: center;
+          margin-top: 10px;
+        }
+      }
+    }
+  }
+}
