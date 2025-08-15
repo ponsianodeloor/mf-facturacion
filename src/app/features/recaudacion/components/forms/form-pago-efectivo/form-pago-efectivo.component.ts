@@ -22,7 +22,10 @@ export class FormPagoEfectivoComponent {
 
   constructor(private fb: FormBuilder) {
     this.form = this.fb.group({
-      valorPago: [null, [Validators.required, Validators.min(0)]]
+      valorPago: [null, [Validators.required, Validators.min(0)]],
+      idCatalogoMedioPago: [null],
+      idCatalogoBanco: [null],
+      refTransferencia: [null]
     });
 
   }
