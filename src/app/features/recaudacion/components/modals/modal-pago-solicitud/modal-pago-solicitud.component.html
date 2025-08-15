@@ -97,7 +97,8 @@
               *ngIf="selectedOption === 'Tarjeta'"
               [data]="{
                 solicitud: dataSolicitud,
-                total: getTotal()
+                total: getTotal(),
+                catalogoBancos: catalogoBancos
               }"
               (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-tarjeta>
@@ -107,7 +108,8 @@
               *ngIf="selectedOption === 'Transferencia'"
               [data]="{
                 solicitud: dataSolicitud,
-                total: getTotal()
+                total: getTotal(),
+                catalogoBancos: catalogoBancos
               }"
               (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-transferencia>

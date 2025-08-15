@@ -36,7 +36,7 @@ export class FormPagoTarjetaComponent {
   }
 
     ngOnInit(): void {
-    this.loadCatalogoBancos();
+    this.catalogoBancos = this.data.catalogoBancos;
     console.log('Catalogo Bancos recibidos:', this.catalogoBancos);
     console.log('Input data recibida Formulario transferencia:', this.data);
   }
@@ -52,24 +52,6 @@ export class FormPagoTarjetaComponent {
     } else {
       console.log('Formulario inválido');
     }
-  }
-
-  loadCatalogoBancos(): void {
-    this.isLoading = true;
-    const nemonico = environment.V_BANCO; // Ejemplo de nemónico
-
-    this.catalogoService.getCatalogoAuxiliar(nemonico).subscribe({
-      next: (response) => {
-        this.catalogoBancos = response;
-        this.isLoading = false;
-        console.log('Catalogo loaded:', response);
-      },
-      error: (error) => {
-        console.error('Error al cargar el catálogo:', error);
-        this.isLoading = false;
-      }
-    });
-
   }
 
 }

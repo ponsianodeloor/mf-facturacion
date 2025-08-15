@@ -49,6 +49,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
   solicitudActoDetalles: SolicitudActoDetalle[] = [];
   dataSolicitud: ReporteAgendamiento;
   ivaRate: number = 0;
+  catalogoBancos: any[] = [];
   savedFormData: any[] = []; // Array para almacenar los datos de los formularios
 
   //Parametros para la tabla
@@ -87,6 +88,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
   ngOnInit(): void {
     this.loadCatalogo();
     this.loadIvaRate();
+    this.loadCatalogoBancos();
     //console.log('Data received in modal dataSolicitud:', this.dataSolicitud);
     //console.log('apellidosNombres:', this.dataSolicitud?.apellidosNombres);
     this.selectedOption = 'Efectivo';
@@ -214,6 +216,25 @@ export class ModalPagoSolicitudComponent implements OnInit {
     });
   }
 
+
+
+  loadCatalogoBancos(): void {
+    this.isLoading = true;
+    const nemonico = environment.V_BANCO; // Ejemplo de nemónico
+
+    this.catalogoService.getCatalogoAuxiliar(nemonico).subscribe({
+      next: (response) => {
+        this.catalogoBancos = response;
+        this.isLoading = false;
+        console.log('Catalogo Bancos loaded:', this.catalogoBancos);
+      },
+      error: (error) => {
+        console.error('Error al cargar el catálogo:', error);
+        this.isLoading = false;
+      }
+    });
+
+  }
 
   //Parametros para la tabla
   //======================================================================================
