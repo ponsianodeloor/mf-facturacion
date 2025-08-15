@@ -24,6 +24,7 @@ export const environment = {
   ENDPOINT_GET_IVA: '/valor-by-codigo/Tarifas del Iva/descripcion/4',
   MS_DENOMINACION: '/api/CajaDenominacionLote',
   MS_APERTURACIERRA: '/api/CajaAperturaCierre',
+  MS_ACTUALIZARESTADOCAJA: '/api/CajaNotaria',
 
 
   //ENDPOINTS
