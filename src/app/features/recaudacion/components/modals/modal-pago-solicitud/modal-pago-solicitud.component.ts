@@ -6,10 +6,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CommonModule } from '@angular/common';
 import { CatalogoAuxiliarService } from '../../../../../shared/services/catalogo-auxiliar.service';
-import { DepositosNotariaService } from '../../../../../shared/services/depositos-notaria.service';
+import { RecaudacionService } from '../../../../../shared/services/recaudacion.service';
 import { FormPagoEfectivoComponent } from '../../forms/form-pago-efectivo/form-pago-efectivo.component';
 import { environment } from '../../../../../../environments/environment';
-import { Iva, SolicitudActoDetalle, VsReporteAgendamientoRecaudacion } from '../../../interfaces/pago-solicitud.interface';
+import { Iva, SolicitudActoDetalle, VsReporteAgendamientoRecaudacion } from '../../../../../shared/interfaces/pago-solicitud.interface';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatOptionModule } from '@angular/material/core';
@@ -52,7 +52,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
     public dialogRef: MatDialogRef<ModalPagoSolicitudComponent>,
     @Inject(MAT_DIALOG_DATA) public data: { dataSolicitud: VsReporteAgendamientoRecaudacion },
     private catalogoService: CatalogoAuxiliarService,
-    private depositosNotariaService: DepositosNotariaService
+    private recaudacionService: RecaudacionService
   ) {
     this.dataSolicitud = this.data.dataSolicitud;
   }
@@ -92,7 +92,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
   }
 
   loadIvaRate(): void {
-    this.depositosNotariaService.getIvaRate().subscribe({
+    this.recaudacionService.getIvaRate().subscribe({
       next: (response: Iva) => {
         this.ivaRate = response.valor || 0;
         console.log('IVA Rate loaded:', this.ivaRate);
