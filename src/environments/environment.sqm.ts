@@ -5,7 +5,7 @@ export const environment = {
 
   //HOSTS BACK
   API_PESNOT: "https://sqm-api-pesnot.funcionjudicial.gob.ec",
-  API: "https://sqm-api.funcionjudicial.gob.ec",
+  API: "https://sqm-apicjeva.funcionjudicial.gob.ec",
   API_TELEMATICO: "https://sqm-api-telematico.funcionjudicial.gob.ec",
   API_DASHBOARD: "https://sqm-dashboard-pesnot.funcionjudicial.gob.ec",
 
