@@ -9,8 +9,6 @@ export const environment = {
   API_TELEMATICO: "https://desa-api-telematico.funcionjudicial.gob.ec",
   API_DASHBOARD: "https://desa-dashboard-pesnot.funcionjudicial.gob.ec",
 
-
-
   //MS_{MICRO SERVICIO}
   REPOSITORIO_SERVICE: '/REPOSITORIO-SERVICE/api',
   NOTARIAS_SERVICE_PESNOT: '/NOTARIAS-PESNOT-SERVICE/api',
@@ -36,6 +34,5 @@ export const environment = {
   V_BANCO: 'BANCOS',
   V_ESTADOS_COBRO:'ESTADO_RECAUDACION',
   NEMONICO_MEDIOS_PAGO: 'MEDIO-PAGO-SOLICITUD-ACTAS',
-
 };
 

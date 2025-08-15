@@ -1,5 +1,37 @@
 export const environment = {
   production: true,
   text: "This is production environment",
-  name: "production environment"
+  name: "production environment",
+
+  //HOSTS BACK
+  API_PESNOT: "https://api-pesnot.funcionjudicial.gob.ec",
+  API: "https://api.funcionjudicial.gob.ec",
+  API_TELEMATICO: "https://api-telematico.funcionjudicial.gob.ec",
+  API_DASHBOARD: "https://dashboard-pesnot.funcionjudicial.gob.ec",
+
+  //MS_{MICRO SERVICIO}
+  REPOSITORIO_SERVICE: '/REPOSITORIO-SERVICE/api',
+  NOTARIAS_SERVICE_PESNOT: '/NOTARIAS-PESNOT-SERVICE/api',
+  MICROSERVICE_CJ_FIRMA_ELECTRONICA: '/CJ-FIRMA-ELECTRONICA/api',
+  MS_DINARP: '/CONSULTA-EXTERNO-SERVICE/api/consulta-externo/entidad/query/rc/',
+  MS_CATALOGO_AUXILIAR: '/gestion-notarias-service/api/catalogo-auxiliar',
+  MS_CATALOGO_PESNOT: '/NOTARIAS-PESNOT-SERVICE/api/pesnot/query/catalog/obtenerPorNemonico',
+  MS_PESNOT_SERVICE: '/PESNOT-SERVICE/api',
+  MS_GESTION_NOTARIAS_SERVIVCE: '/gestion-notarias-service/api',
+  MS_PARAMETROS_SISTEMA_PESNOT: '/pesnot-resumen-service/api/parametros-sistema-pesnot',
+
+  //endpoints for PARAMETROS_SISTEMA_PESNOT
+  ENDPOINT_GET_IVA: '/valor-by-codigo/Tarifas del Iva/descripcion/4',
+  MS_DENOMINACION: '/api/CajaDenominacionLote',
+  MS_APERTURACIERRA: '/api/CajaAperturaCierre',
+
+
+  //ENDPOINTS
+  ENDPOINT_REPORTE_AGENDAMIENTO: '/reporte-agendamiento-recaudacion',
+
+  //VARIABLE O CONSTANTE
+  V_TIPO_DEPOSITO: 'TIPO-DEPOSITO',
+  V_BANCO: 'BANCOS',
+  V_ESTADOS_COBRO:'ESTADO_RECAUDACION',
+  NEMONICO_MEDIOS_PAGO: 'MEDIO-PAGO-SOLICITUD-ACTAS',
 };
