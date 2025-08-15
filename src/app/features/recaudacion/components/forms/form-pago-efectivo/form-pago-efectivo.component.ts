@@ -13,7 +13,7 @@ import { MoneyDirective } from '../../../../../shared/directives/money.directive
   standalone: true,
   imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatCardModule, MatIconModule, CommonModule, MoneyDirective],
   templateUrl: './form-pago-efectivo.component.html',
-  styleUrl: './form-pago-efectivo.component.scss'
+  styleUrls: ['./form-pago-efectivo.component.scss']
 })
 export class FormPagoEfectivoComponent {
   @Input() data: any;

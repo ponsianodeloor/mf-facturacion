@@ -5,28 +5,38 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
 import { MoneyDirective } from '../../../../../shared/directives/money.directive';
 import { environment } from '../../../../../../environments/environment';
+import { CatalogoAuxiliarService } from '../../../../../shared/services/catalogo-auxiliar.service';
 
 @Component({
   selector: 'app-form-pago-transferencia',
   standalone: true,
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatCardModule, MatIconModule, CommonModule, MoneyDirective],
+  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatCardModule, MatIconModule, CommonModule, MoneyDirective, MatSelectModule],
   templateUrl: './form-pago-transferencia.component.html',
   styleUrls: ['./form-pago-transferencia.component.scss']
 })
 export class FormPagoTransferenciaComponent {
-    @Input() data: any;
+  @Input() data: any;
   form: FormGroup;
+  isLoading = false;
+  catalogoBancos: any[] = [];
 
-  constructor(private fb: FormBuilder) {
+  constructor(private fb: FormBuilder, private catalogoService: CatalogoAuxiliarService) {
     this.form = this.fb.group({
       valorPago: [null, [Validators.required, Validators.min(0)]],
       idCatalogoMedioPago: [null],
       idCatalogoBanco: [null, Validators.required],
       refTransferencia: [null, [Validators.required, Validators.maxLength(50)]]
     });
+  }
+
+    ngOnInit(): void {
+    this.loadCatalogoBancos();
+    console.log('Catalogo Bancos recibidos:', this.catalogoBancos);
+    console.log('Input data recibida Formulario transferencia:', this.data);
   }
 
   onSubmit(): void {
@@ -37,14 +47,13 @@ export class FormPagoTransferenciaComponent {
     }
   }
 
-/*   loadCatalogoBancos(): void {
+  loadCatalogoBancos(): void {
     this.isLoading = true;
-    // Aquí debes especificar el nemónico que necesitas
-    const nemonico = environment.NEMONICO_BANCO; // Ejemplo de nemónico
+    const nemonico = environment.V_BANCO; // Ejemplo de nemónico
 
     this.catalogoService.getCatalogoAuxiliar(nemonico).subscribe({
       next: (response) => {
-        this.catalogoItems = response;
+        this.catalogoBancos = response;
         this.isLoading = false;
         console.log('Catalogo loaded:', response);
       },
@@ -55,7 +64,7 @@ export class FormPagoTransferenciaComponent {
     });
 
   }
- */
+
 
 
 }

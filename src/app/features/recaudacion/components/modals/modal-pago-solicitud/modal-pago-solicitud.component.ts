@@ -9,13 +9,13 @@ import { CatalogoAuxiliarService } from '../../../../../shared/services/catalogo
 import { RecaudacionService } from '../../../../../shared/services/recaudacion.service';
 import { FormPagoEfectivoComponent } from '../../forms/form-pago-efectivo/form-pago-efectivo.component';
 import { environment } from '../../../../../../environments/environment';
-import { Iva, SolicitudActoDetalle, VsReporteAgendamientoRecaudacion } from '../../../../../shared/interfaces/pago-solicitud.interface';
+import { Iva, SolicitudActoDetalle } from '../../../../../shared/interfaces/pago-solicitud.interface';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatOptionModule } from '@angular/material/core';
+import { ReporteAgendamiento } from '../../../../../shared/interfaces/reporte-agendamiento';
 import { FormPagoTarjetaComponent } from "../../forms/form-pago-tarjeta/form-pago-tarjeta.component";
 import { FormPagoTransferenciaComponent } from "../../forms/form-pago-transferencia/form-pago-transferencia.component";
-import { ReporteAgendamiento } from '../../../../../shared/interfaces/reporte-agendamiento';
 
 @Component({
   selector: 'app-modal-pago-solicitud',

@@ -27,14 +27,14 @@
 
         <mat-form-field appearance="outline" class="required">
           <mat-label>Banco</mat-label>
-          <input
-            matInput
-            formControlName="idCatalogoBanco"
-            placeholder="Ingrese el banco"
-          />
-          <mat-error *ngIf="form.get('idCatalogoBanco')?.hasError('required')"
-            >El banco es requerido</mat-error
-          >
+          <mat-select formControlName="idCatalogoBanco" placeholder="Seleccione el banco">
+            <mat-option *ngFor="let banco of catalogoBancos" [value]="banco.id">
+              {{ banco.nombre }}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="form.get('idCatalogoBanco')?.hasError('required')">
+            El banco es requerido
+          </mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="required">
