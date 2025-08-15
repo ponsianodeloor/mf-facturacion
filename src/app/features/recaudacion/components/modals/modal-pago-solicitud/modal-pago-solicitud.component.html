@@ -121,7 +121,22 @@
 
       </div>
     </div>
+
+<!--     <app-tabla
+      [data]="dataSource"
+      [displayedColumns]="displayedColumns"
+      (selectRow)="onSelectRow($event)"
+      (pageChange)="onPageChange($event)"
+      (sortChanged)="onSortChange($event)"
+      [noPaginated]="!dataSource"
+      [sorterableColumns]="sorterableColumns"
+      [tableParams]="tableParams">
+    >
+    </app-tabla> -->
+
   </mat-dialog-content>
+
+
 
   <mat-dialog-actions align="end">
     <button mat-button (click)="onClose()">Cancelar</button>

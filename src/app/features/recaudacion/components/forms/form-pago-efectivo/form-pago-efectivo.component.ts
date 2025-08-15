@@ -32,17 +32,16 @@ export class FormPagoEfectivoComponent {
   }
 
   ngOnInit(): void {
-    console.log('Datos recibidos del formulario padre:', this.data);
+    //console.log('Datos recibidos del formulario padre:', this.data);
   }
 
   onSubmit(): void {
     if (this.form.valid) {
       const formData = {
         ...this.form.value,
-        tipoPago: 'Efectivo',
-        timestamp: new Date()
+        tipoPago: 'Efectivo'
       };
-      console.log('Formulario Efectivo válido:', formData);
+      //console.log('Formulario Efectivo válido:', formData);
       this.formDataSaved.emit(formData);
     } else {
       console.log('Formulario inválido');

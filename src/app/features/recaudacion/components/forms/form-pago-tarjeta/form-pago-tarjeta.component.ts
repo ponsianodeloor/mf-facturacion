@@ -6,16 +6,16 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
+import { MatOptionModule } from '@angular/material/core';
 import { CommonModule } from '@angular/common';
 import { MoneyDirective } from '../../../../../shared/directives/money.directive';
 import { environment } from '../../../../../../environments/environment';
 import { CatalogoAuxiliarService } from '../../../../../shared/services/catalogo-auxiliar.service';
-import { MatOption } from "@angular/material/core";
 
 @Component({
   selector: 'app-form-pago-tarjeta',
   standalone: true,
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatCardModule, MatIconModule, CommonModule, MoneyDirective, MatOption],
+  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatCardModule, MatIconModule, CommonModule, MoneyDirective, MatSelectModule, MatOptionModule],
   templateUrl: './form-pago-tarjeta.component.html',
   styleUrls: ['./form-pago-tarjeta.component.scss']
 })
@@ -31,7 +31,7 @@ export class FormPagoTarjetaComponent {
       valorPago: [null, [Validators.required, Validators.min(0)]],
       idCatalogoMedioPago: [null],
       idCatalogoBanco: [null, Validators.required],
-      refTransferencia: [null]
+      refTransferencia: [null, [Validators.required, Validators.maxLength(50)]]
     });
   }
 
@@ -45,10 +45,9 @@ export class FormPagoTarjetaComponent {
     if (this.form.valid) {
       const formData = {
         ...this.form.value,
-        tipoPago: 'Tarjeta',
-        timestamp: new Date()
+        tipoPago: 'Transferencia'
       };
-      console.log('Formulario Tarjeta válido:', formData);
+      //console.log('Formulario Transferencia válido:', formData);
       this.formDataSaved.emit(formData);
     } else {
       console.log('Formulario inválido');

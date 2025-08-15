@@ -1,7 +1,7 @@
-<div class="form-pago-transferencia">
+<div class="form-pago-tarjeta">
   <mat-card>
     <mat-card-header>
-      <mat-card-title>Pago por Transferencia</mat-card-title>
+      <mat-card-title>Pago por Tarjeta</mat-card-title>
     </mat-card-header>
 
     <mat-card-content>
@@ -35,21 +35,6 @@
           <mat-error *ngIf="form.get('idCatalogoBanco')?.hasError('required')">
             El banco es requerido
           </mat-error>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="required">
-          <mat-label>Referencia de Transferencia</mat-label>
-          <input
-            matInput
-            formControlName="refTransferencia"
-            placeholder="Ingrese la referencia de transferencia"
-          />
-          <mat-error *ngIf="form.get('refTransferencia')?.hasError('required')"
-            >La referencia es requerida</mat-error
-          >
-          <mat-error *ngIf="form.get('refTransferencia')?.hasError('maxLength')"
-            >La referencia no puede exceder los 50 caracteres</mat-error
-          >
         </mat-form-field>
 
         <div class="form-actions">

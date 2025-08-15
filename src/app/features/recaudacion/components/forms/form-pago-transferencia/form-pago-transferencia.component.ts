@@ -44,10 +44,9 @@ export class FormPagoTransferenciaComponent {
     if (this.form.valid) {
       const formData = {
         ...this.form.value,
-        tipoPago: 'Transferencia',
-        timestamp: new Date()
+        tipoPago: 'Transferencia'
       };
-      console.log('Formulario Transferencia válido:', formData);
+      //console.log('Formulario Transferencia válido:', formData);
       this.formDataSaved.emit(formData);
     } else {
       console.log('Formulario inválido');
@@ -62,7 +61,7 @@ export class FormPagoTransferenciaComponent {
       next: (response) => {
         this.catalogoBancos = response;
         this.isLoading = false;
-        console.log('Catalogo loaded:', response);
+       // console.log('Catalogo loaded:', response);
       },
       error: (error) => {
         console.error('Error al cargar el catálogo:', error);
