@@ -15,6 +15,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatOptionModule } from '@angular/material/core';
 import { FormPagoTarjetaComponent } from "../../forms/form-pago-tarjeta/form-pago-tarjeta.component";
 import { FormPagoTransferenciaComponent } from "../../forms/form-pago-transferencia/form-pago-transferencia.component";
+import { ReporteAgendamiento } from '../../../../../shared/interfaces/reporte-agendamiento';
 
 @Component({
   selector: 'app-modal-pago-solicitud',
@@ -42,7 +43,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
   isLoading = false;
   selectedOption: string | null = null;
   solicitudActoDetalles: SolicitudActoDetalle[] = [];
-  dataSolicitud: VsReporteAgendamientoRecaudacion;
+  dataSolicitud: ReporteAgendamiento;
   ivaRate: number = 0;
 
 
@@ -50,7 +51,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
 
   constructor(
     public dialogRef: MatDialogRef<ModalPagoSolicitudComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: { dataSolicitud: VsReporteAgendamientoRecaudacion },
+    @Inject(MAT_DIALOG_DATA) public data: { dataSolicitud: ReporteAgendamiento },
     private catalogoService: CatalogoAuxiliarService,
     private recaudacionService: RecaudacionService
   ) {
