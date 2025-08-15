@@ -1,1 +1,69 @@
-<p>form-pago-tarjeta works!</p>
+<div class="form-pago-transferencia">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Pago por Transferencia</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+        <mat-form-field appearance="outline" class="required">
+          <mat-label>Valor Pago</mat-label>
+          <input
+            appMoney
+            matInput
+            formControlName="valorPago"
+            type="text"
+            placeholder="Ingrese el valor del pago"
+          />
+          <mat-icon matSuffix>attach_money</mat-icon>
+          <mat-error *ngIf="form.get('valorPago')?.hasError('required')"
+            >El valor del pago es requerido</mat-error
+          >
+          <mat-error *ngIf="form.get('valorPago')?.hasError('min')"
+            >El valor debe ser mayor o igual a 0</mat-error
+          >
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="required">
+          <mat-label>Banco</mat-label>
+          <mat-select formControlName="idCatalogoBanco" placeholder="Seleccione el banco">
+            <mat-option *ngFor="let banco of catalogoBancos" [value]="banco.id">
+              {{ banco.nombre }}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="form.get('idCatalogoBanco')?.hasError('required')">
+            El banco es requerido
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="required">
+          <mat-label>Referencia de Transferencia</mat-label>
+          <input
+            matInput
+            formControlName="refTransferencia"
+            placeholder="Ingrese la referencia de transferencia"
+          />
+          <mat-error *ngIf="form.get('refTransferencia')?.hasError('required')"
+            >La referencia es requerida</mat-error
+          >
+          <mat-error *ngIf="form.get('refTransferencia')?.hasError('maxLength')"
+            >La referencia no puede exceder los 50 caracteres</mat-error
+          >
+        </mat-form-field>
+
+        <div class="form-actions">
+          <button
+            mat-raised-button
+            color="primary"
+            type="submit"
+            [disabled]="!form.valid"
+          >
+            <mat-icon>save</mat-icon>
+            Guardar
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
