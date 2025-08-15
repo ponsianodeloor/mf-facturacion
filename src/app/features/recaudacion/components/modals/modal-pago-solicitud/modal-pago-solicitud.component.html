@@ -114,6 +114,17 @@
               (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-transferencia>
 
+            <app-tabla
+              [data]="savedFormData"
+              [displayedColumns]="displayedColumns"
+              (selectRow)="onSelectRow($event)"
+              (pageChange)="onPageChange($event)"
+              (sortChanged)="onSortChange($event)"
+              [noPaginated]="!savedFormData"
+              [tableParams]="tableParams">
+            >
+            </app-tabla>
+
             <!-- Botón Pagar Ahora dentro del cuadrante rojo -->
             <button mat-raised-button color="warn" class="pay-now-button" (click)="onConfirm()">
               Pagar Ahora
@@ -124,17 +135,6 @@
       </div>
     </div>
 
-<!--     <app-tabla
-      [data]="dataSource"
-      [displayedColumns]="displayedColumns"
-      (selectRow)="onSelectRow($event)"
-      (pageChange)="onPageChange($event)"
-      (sortChanged)="onSortChange($event)"
-      [noPaginated]="!dataSource"
-      [sorterableColumns]="sorterableColumns"
-      [tableParams]="tableParams">
-    >
-    </app-tabla> -->
 
   </mat-dialog-content>
 

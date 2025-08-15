@@ -55,24 +55,16 @@ export class ModalPagoSolicitudComponent implements OnInit {
   //Parametros para la tabla
   //======================================================================================
   displayedColumns: ColumnDefinition[] = [
-      { name: 'numeroDeposito', type: 'string', header: 'Número de Referencia' },
-      { name: 'fechaDeposito', type: 'date', header: 'Fecha Depósito' },
-      { name: 'monto', type: 'currency', header: 'Monto' },
-      { name: 'tipo_deposito', type: 'string', header: 'Tipo Depósito' },
-      { name: 'observaciones', type: 'text', header: 'Observaciones', width: '300px' },
-      { name: 'estadoConciliacion', type: 'string', header: 'Estado de Conciliación' },
-      { name: 'fechaRegistro', type: 'date', header: 'Fecha Registro' },
+      { name: 'tipoPago', type: 'string', header: 'Tipo de Pago' },
+      { name: 'idBanco', type: 'number', header: 'ID Banco' },
+      { name: 'refTransferencia', type: 'string', header: 'Referencia de Transferencia' },
+      { name: 'valorPago', type: 'currency', header: 'Valor de Pago' },
     ];
   tableParams!: TableSearchPaginated;
 
-  sorterableColumns: string[] = [
+/*   sorterableColumns: string[] = [
     'numeroDeposito',
-    'fechaDeposito',
-    'monto',
-    'tipo_deposito',
-    'estadoConciliacion',
-    'fechaRegistro'
-  ]
+  ] */
 //======================================================================================
 
   constructor(
@@ -106,9 +98,9 @@ export class ModalPagoSolicitudComponent implements OnInit {
 
     this.tableParams = {
       page: 1,
-      pageSize: 10,
-      searchQuery: {  },
-      sortBy: 'fechaRegistro',
+      pageSize: 100,
+      searchQuery: {},
+      sortBy: 'tipoPago',
       sortDirection: 'desc',
       filterOptions: [],
       filterTableColumns: [],
@@ -138,6 +130,23 @@ export class ModalPagoSolicitudComponent implements OnInit {
 
   }
 
+    loadCatalogoBancos(): void {
+    this.isLoading = true;
+    const nemonico = environment.V_BANCO; // Ejemplo de nemónico
+
+    this.catalogoService.getCatalogoAuxiliar(nemonico).subscribe({
+      next: (response) => {
+        this.catalogoBancos = response;
+        this.isLoading = false;
+        console.log('Catalogo Bancos loaded:', this.catalogoBancos);
+      },
+      error: (error) => {
+        console.error('Error al cargar el catálogo:', error);
+        this.isLoading = false;
+      }
+    });
+
+  }
   loadIvaRate(): void {
     this.recaudacionService.getIvaRate().subscribe({
       next: (response: Iva) => {
@@ -154,18 +163,6 @@ export class ModalPagoSolicitudComponent implements OnInit {
   onOptionSelected(option: any): void {
     this.selectedOption = option;
     console.log('Opción seleccionada:', option);
-  }
-
-  // Método para manejar los datos del formulario
-  onFormDataSaved(formData: any): void {
-    // Agregar el nuevo registro al array
-    this.savedFormData.push(formData);
-    console.log('=== NUEVO REGISTRO AGREGADO ===');
-/*     console.log('Tipo de pago:', formData.tipoPago);
-    console.log('Nuevo registro:', formData);
-    console.log('Total de registros guardados:', this.savedFormData.length); */
-    console.log('Todos los registros:', this.savedFormData);
-    console.log('===============================');
   }
 
   getSubtotal(): number {
@@ -216,25 +213,19 @@ export class ModalPagoSolicitudComponent implements OnInit {
     });
   }
 
-
-
-  loadCatalogoBancos(): void {
-    this.isLoading = true;
-    const nemonico = environment.V_BANCO; // Ejemplo de nemónico
-
-    this.catalogoService.getCatalogoAuxiliar(nemonico).subscribe({
-      next: (response) => {
-        this.catalogoBancos = response;
-        this.isLoading = false;
-        console.log('Catalogo Bancos loaded:', this.catalogoBancos);
-      },
-      error: (error) => {
-        console.error('Error al cargar el catálogo:', error);
-        this.isLoading = false;
-      }
-    });
-
+  // Método para manejar los datos del formulario
+  onFormDataSaved(formData: any): void {
+    // Agregar el nuevo registro al array
+    this.savedFormData.push(formData);
+    console.log('=== NUEVO REGISTRO AGREGADO ===');
+/*     console.log('Tipo de pago:', formData.tipoPago);
+    console.log('Nuevo registro:', formData);
+    console.log('Total de registros guardados:', this.savedFormData.length); */
+    console.log('Todos los registros:', this.savedFormData);
+    console.log('===============================');
   }
+
+
 
   //Parametros para la tabla
   //======================================================================================
