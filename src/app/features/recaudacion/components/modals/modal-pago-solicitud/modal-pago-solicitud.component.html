@@ -1,0 +1,126 @@
+<div class="modal-container">
+  <h2 mat-dialog-title>Pago de la Solicitud del Acta</h2>
+
+  <mat-dialog-content>
+    <div class="payment-layout">
+      <!-- Columna Izquierda - Información de la Transacción y Detalles -->
+      <div class="left-column">
+        <!-- Información de la Transacción -->
+        <div class="customer-info">
+          <h3>Información de la Transacción</h3>
+          <div class="customer-details">
+            <div class="customer-avatar">
+              <span>{{ (dataSolicitud.apellidosNombres || 'Cliente').substring(0, 2).toUpperCase() }}</span>
+            </div>
+            <div class="customer-text">
+              <h4>{{ dataSolicitud?.apellidosNombres || 'Cliente' }}</h4>
+              <p>Orden #{{ dataSolicitud.id }} | {{ dataSolicitud.nombreActo || 'Acto Notarial' }}</p>
+            </div>
+            <div class="date-info">
+              <p>{{ formatDateToSpanish(dataSolicitud.fechaEmision) }}</p>
+              <p>{{ formatTimeToSpanish(dataSolicitud.fechaEmision) }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detalle de la Transacción -->
+        <div class="transaction-details">
+          <h3>Detalle de la Transacción</h3>
+          <div class="items-list">
+            <div *ngFor="let detalle of solicitudActoDetalles" class="item-row">
+              <div class="item-info">
+                <span class="item-name">{{ detalle.nombreActoNotarial }}</span>
+                <span class="item-price">${{ detalle.valorUnitario | number:'1.2-2' }}</span>
+              </div>
+              <span class="item-quantity">{{ detalle.cantidad }}x</span>
+            </div>
+          </div>
+
+          <div class="totals">
+            <div class="total-row">
+              <span>Items ({{ solicitudActoDetalles.length }})</span>
+              <span>${{ getSubtotal() | number:'1.2-2' }}</span>
+            </div>
+            <div class="total-row">
+              <!-- <span>IVA ({{ (getIvaTotal() / getSubtotal() * 100) | number:'1.0-0' }}%)</span> -->
+              <span>IVA ({{ ivaRate | number:'1.0-0' }}%)</span>
+              <span>${{ getIvaTotal() | number:'1.2-2' }}</span>
+            </div>
+            <div class="total-row final-total">
+              <strong>Total</strong>
+              <strong>${{ getTotal() | number:'1.2-2' }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna Derecha - Métodos de Pago y Formularios -->
+      <div class="right-column">
+        <!-- Seleccione el metodo de pago -->
+        <div class="payment-method-section">
+          <h3>Seleccione el Método de Pago</h3>
+
+          <!-- Vista de carga -->
+          <div *ngIf="isLoading" class="loading-container">
+            <mat-spinner diameter="30"></mat-spinner>
+            <p>Cargando métodos de pago...</p>
+          </div>
+
+          <!-- Lista desplegable de métodos de pago -->
+          <div *ngIf="!isLoading" class="payment-method-dropdown">
+            <mat-form-field appearance="fill">
+              <mat-label>Método de Pago</mat-label>
+              <mat-select [(value)]="selectedOption" (selectionChange)="onOptionSelected($event.value)">
+                <mat-option *ngFor="let item of catalogoItems" [value]="item.nombre">
+                  <mat-icon>payment</mat-icon>
+                  {{ item.nombre }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <!-- Formularios de Pago -->
+          <div *ngIf="selectedOption" class="payment-form-section">
+
+            <!-- Formulario de Pago en Efectivo -->
+            <app-form-pago-efectivo
+              *ngIf="selectedOption === 'Efectivo'"
+              [data]="{
+                solicitud: dataSolicitud,
+                total: getTotal()
+              }">
+            </app-form-pago-efectivo>
+
+            <!-- Formulario de Pago con Tarjeta -->
+            <app-form-pago-tarjeta
+              *ngIf="selectedOption === 'Tarjeta'"
+              [data]="{
+                solicitud: dataSolicitud,
+                total: getTotal()
+              }">
+            </app-form-pago-tarjeta>
+
+            <!-- Formulario de Transferencia -->
+            <app-form-pago-transferencia
+              *ngIf="selectedOption === 'Transferencia'"
+              [data]="{
+                solicitud: dataSolicitud,
+                total: getTotal()
+              }">
+            </app-form-pago-transferencia>
+
+            <!-- Botón Pagar Ahora dentro del cuadrante rojo -->
+            <button mat-raised-button color="warn" class="pay-now-button" (click)="onConfirm()">
+              Pagar Ahora
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="onClose()">Cancelar</button>
+  </mat-dialog-actions>
+</div>

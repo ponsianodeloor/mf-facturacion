@@ -11,7 +11,7 @@ import {PageEvent} from "@angular/material/paginator";
 import {RecaudacionService} from "../../../../shared/services/recaudacion.service";
 import {ReporteAgendamiento} from "../../../../shared/interfaces/reporte-agendamiento"
 import {FormPruebaComponent} from "../../components/forms/form-prueba/form-prueba.component";
-
+import { ModalPagoSolicitudComponent } from '../../components/modals/modal-pago-solicitud/modal-pago-solicitud.component';
 
 @Component({
   selector: 'app-principal',
@@ -185,10 +185,11 @@ export class PrincipalComponent {
       return;
     }
 
-    const dialogRef = this.dialog.open(FormPruebaComponent, {
-      width: '400px',
+    const dialogRef = this.dialog.open(ModalPagoSolicitudComponent, {
+      width: '60%',
+      height: '80%',
       disableClose: true,
-      data: {}
+      data: { dataSolicitud: solicitud }
     });
 
     dialogRef.afterClosed().subscribe(resultado => {

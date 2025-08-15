@@ -4,6 +4,7 @@ import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { DenominacionPayload } from '../../shared/interfaces/cajaDenominacionInterface';
 import { CajaAperturaCierre } from '../../shared/interfaces/cajaAperturaCierre';
+import { Iva } from '../interfaces/pago-solicitud.interface';
 
 @Injectable({
   providedIn: 'root'
@@ -12,6 +13,7 @@ export class RecaudacionService {
 
   private apitelematico = environment.API_TELEMATICO;
   private msgestionnotariasservivce = environment.MS_GESTION_NOTARIAS_SERVIVCE;
+  private msParametrosSistemaPesnot = environment.MS_PARAMETROS_SISTEMA_PESNOT;
   private endpointreporteagendamiento = environment.ENDPOINT_REPORTE_AGENDAMIENTO;
 
   private apiUrl = environment.API;
@@ -19,6 +21,8 @@ export class RecaudacionService {
   private msCajaDenominacion = environment.MS_DENOMINACION;
   private msAperturaCierre = environment.MS_APERTURACIERRA;
   private msActualizarEstadoCaja = environment.MS_ACTUALIZARESTADOCAJA;
+
+ private endpointGetIva = environment.ENDPOINT_GET_IVA;
 
   constructor(private http: HttpClient) { }
 
@@ -81,5 +85,11 @@ export class RecaudacionService {
       { estadoCaja: idEstado }
     );
   }
+  getIvaRate(): Observable<Iva> {
+    return this.http.get<Iva>(
+        `${this.apitelematico}${this.msParametrosSistemaPesnot}${this.endpointGetIva}`
+    );
+  }
+
 
 }

@@ -18,16 +18,21 @@ export const environment = {
   MS_CATALOGO_PESNOT: '/NOTARIAS-PESNOT-SERVICE/api/pesnot/query/catalog/obtenerPorNemonico',
   MS_PESNOT_SERVICE: '/PESNOT-SERVICE/api',
   MS_GESTION_NOTARIAS_SERVIVCE: '/gestion-notarias-service/api',
-  MS_DENOMINACION: '/api/CajaDenominacion',
+  MS_PARAMETROS_SISTEMA_PESNOT: '/pesnot-resumen-service/api/parametros-sistema-pesnot',
+
+  //endpoints for PARAMETROS_SISTEMA_PESNOT
+  ENDPOINT_GET_IVA: '/valor-by-codigo/Tarifas del Iva/descripcion/4',
+  MS_DENOMINACION: '/api/CajaDenominacionLote',
   MS_APERTURACIERRA: '/api/CajaAperturaCierre',
   MS_ACTUALIZARESTADOCAJA: '/api/CajaNotaria',
+
 
   //ENDPOINTS
   ENDPOINT_REPORTE_AGENDAMIENTO: '/reporte-agendamiento-recaudacion',
 
-
   //VARIABLE O CONSTANTE
   V_TIPO_DEPOSITO: 'TIPO-DEPOSITO',
   V_BANCO: 'BANCOS',
-  V_ESTADOS_COBRO: 'ESTADO_RECAUDACION',
+  V_ESTADOS_COBRO:'ESTADO_RECAUDACION',
+  NEMONICO_MEDIOS_PAGO: 'MEDIO-PAGO-SOLICITUD-ACTAS',
 };
