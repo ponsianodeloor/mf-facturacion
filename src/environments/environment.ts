@@ -7,6 +7,8 @@ export const environment = {
   API_PESNOT: "https://desa-api-pesnot.funcionjudicial.gob.ec",
   API: "https://desa-api.funcionjudicial.gob.ec",
   API_TELEMATICO: "https://desa-api-telematico.funcionjudicial.gob.ec",
+  API_DASHBOARD: "https://desa-dashboard-pesnot.funcionjudicial.gob.ec",
+
 
 
   //MS_{MICRO SERVICIO}
@@ -22,10 +24,18 @@ export const environment = {
 
   //endpoints for PARAMETROS_SISTEMA_PESNOT
   ENDPOINT_GET_IVA: '/valor-by-codigo/Tarifas del Iva/descripcion/4',
+  MS_DENOMINACION: '/api/CajaDenominacionLote',
+  MS_APERTURACIERRA: '/api/CajaAperturaCierre',
+
+
+  //ENDPOINTS
+  ENDPOINT_REPORTE_AGENDAMIENTO: '/reporte-agendamiento-recaudacion',
 
   //VARIABLE O CONSTANTE
   V_TIPO_DEPOSITO: 'TIPO-DEPOSITO',
   V_BANCO: 'BANCOS',
   V_ESTADOS_COBRO:'ESTADO_RECAUDACION',
-  NEMONICO_MEDIOS_PAGO: 'MEDIO-PAGO-SOLICITUD-ACTAS'
+  NEMONICO_MEDIOS_PAGO: 'MEDIO-PAGO-SOLICITUD-ACTAS',
+
 };
+

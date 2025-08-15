@@ -2,40 +2,27 @@
   <app-breadcrums [breadcrumbItems]="itemBreadCrum"></app-breadcrums>
 </div>
 
-<div class="layout-recaudaciones">
+<div class="descripcion-caja" >
+  <h6 class="mb-0 fw-bold">NÚMERO DE LA CAJA: &nbsp; </h6>
+  <h6 class="mb-0 fw-bold">FECHA DE APERTURA DE LA CAJA: &nbsp; </h6>
+</div> <br>
 
+<div class="layout-recaudaciones">
   <!-- Columna izquierda -->
-  <div class="filtros">
+  <div class="filtros"><br>
     <form [formGroup]="form" (ngSubmit)="cargarSolicitudes()">
       <mat-form-field appearance="outline" class="w-100 mb-3">
         <mat-label>Fecha Evento</mat-label>
-
-        <input
-          matInput
-          [matDatepicker]="picker"
-          formControlName="fechaEmision"
-          placeholder="Selecciona fecha"
-          (click)="picker.open()"
-          readonly
-        />
-
-        <button
-          *ngIf="form?.get('fechaEmision')?.value"
-          mat-icon-button
-          matSuffix
-          type="button"
-          tabindex="-1"
-          (click)="limpiarFecha($event)"
-          aria-label="Limpiar fecha"
-        >
+        <input matInput
+          [matDatepicker]="picker" formControlName="fechaEmision" placeholder="Selecciona fecha"
+               (click)="picker.open()" readonly/>
+        <button *ngIf="form?.get('fechaEmision')?.value" mat-icon-button
+          matSuffix type="button" tabindex="-1" (click)="limpiarFecha($event)" aria-label="Limpiar fecha">
           <mat-icon>close</mat-icon>
         </button>
-
-
         <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
         <mat-datepicker #picker></mat-datepicker>
       </mat-form-field>
-
 
       <!-- Estado Cobro -->
       <mat-form-field appearance="outline" class="w-100 mb-3">
@@ -51,16 +38,12 @@
           </mat-option>
         </mat-select>
         <button *ngIf="form?.get('estadoCobrado')?.value"
-                mat-icon-button
-                matSuffix
-                type="button"
-                tabindex="-1"
+                mat-icon-button matSuffix type="button" tabindex="-1"
                 (click)="form?.get('estadoCobrado')?.setValue(null)">
           <mat-icon>close</mat-icon>
         </button>
       </mat-form-field>
 
-      <!-- Botón consultar -->
       <div style="text-align: right;">
         <button mat-raised-button color="primary" type="submit">
           Consultar
@@ -70,25 +53,86 @@
   </div>
 
   <!-- Columna derecha -->
-  <div class="resultados">
-    <div class="search-bar" [formGroup]="form">
-      <!-- ... input y botón ... -->
+  <div >
+    <div class="search-bar">
+      <input type="text" class="search-input" placeholder="Identifición del Ciudadano"
+        appCedulaInput [(ngModel)]="searchText" (keyup.enter)="onSearchTextChange()"/>
+      <button mat-raised-button color="primary"(click)="onSearchTextChange()">Buscar</button>
     </div>
 
-    <!-- Contenedor con scroll local -->
-    <div class="tabla-scroll">
-      <app-tabla
-        [data]="dataSource"
-        [displayedColumns]="displayedColumns"
-        (selectRow)="onSelectRow($event)"
-        (pageChange)="onPageChange($event)"
-        (sortChanged)="onSortChange($event)"
-        [noPaginated]="!dataSource"
-        [sorterableColumns]="sorterableColumns"
-        [tableParams]="tableParams">
-      </app-tabla>
+    <div class="mb-4">
+      <div class="content-body">
+        <div *ngIf="solicitudesPaginadas?.length === 0 && !cargando" class="text-muted">
+          No hay resultados para mostrar.
+        </div>
+
+        <div *ngFor="let fila of solicitudesPaginadas" class="row">
+          <div class="col-lg-6 col-md-6 mb-6" *ngFor="let solicitud of fila">
+            <div class="card-body-custom">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <h5 class="mb-0 fw-bold">{{ solicitud.nombreActo }}</h5> <br>
+                  <p class="data"> <b>No. Solicitud:</b> &nbsp; {{ solicitud.id }}</p>
+                  <p class="data"><b>No. Cédula del Solicitante:</b> &nbsp;{{ solicitud.identificacion }}</p>
+                  <p class="data"><b>Solicitante:</b>&nbsp; {{ solicitud.apellidosNombres }}</p>
+                </div>
+
+                <div class="rec-status"
+                     [ngClass]="{
+                   'rec-status--warn': (solicitud.descripcionCatalogoEstadoCobrado || '').toUpperCase() === 'PAGADO',
+                   'rec-status--ok ': (solicitud.descripcionCatalogoEstadoCobrado || '').toUpperCase() !== 'PAGADO'
+                 }">
+                  <span class="rec-status__dot"></span>
+                  {{ solicitud.descripcionCatalogoEstadoCobrado || '—' }}
+                </div>
+              </div>
+
+              <mat-divider class="my-2"></mat-divider>
+
+              <div class="descripcion">
+                <p class="data" ><b>Factura:</b> &nbsp;{{ solicitud.numeroFacturaCompleto }}</p>
+                <p class="data"><b>Fecha de la Factura:</b>&nbsp; {{ solicitud.fechaEmision | date: 'dd/MM/yyyy' }}</p>
+                <p class="data"><b>Facturador:</b>&nbsp;{{ solicitud.personaFacturadora }}</p>
+              </div>
+
+              <mat-divider class="my-2"></mat-divider>
+              <div class="descripcion">
+                <div class="descripcion-item">
+                  <b>Valor Unitario:</b>
+                  <span>{{ solicitud.valorUnitario | currency:'USD':'symbol':'1.2-2' }}</span>
+                </div>
+                <div class="descripcion-item">
+                  <b>Subtotal:</b>
+                  <span>{{ solicitud.subtotal | currency:'USD':'symbol':'1.2-2' }}</span>
+                </div>
+                <div class="descripcion-item">
+                  <b>IVA:</b>
+                  <span>{{ solicitud.iva | currency:'USD':'symbol':'1.2-2' }}</span>
+                </div>
+              </div>
+
+              <mat-divider class="my-2"></mat-divider>
+                <div class="descripcion-item total">
+                  <b>Total:</b>
+                  <span>{{ solicitud.total | currency:'USD':'symbol':'1.2-2' }}</span>
+                </div> <br>
+                <div style="text-align: right;">
+                  <button mat-raised-button class="btn-info" (click)="openPagar(solicitud)">Pagar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paginador: una sola vez, fuera del *ngFor -->
+        <mat-paginator
+          [length]="totalRegistros"
+          [pageSize]="pageSize"
+          [pageSizeOptions]="pageSizeOptions"
+          [pageIndex]="pageIndex"
+          (page)="onPageChange($event)">
+        </mat-paginator>
+
+      </div>
     </div>
   </div>
-
 </div>
-
