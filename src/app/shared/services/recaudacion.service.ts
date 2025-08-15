@@ -18,6 +18,7 @@ export class RecaudacionService {
   private apiDashboard = environment.API_DASHBOARD;
   private msCajaDenominacion = environment.MS_DENOMINACION;
   private msAperturaCierre = environment.MS_APERTURACIERRA;
+  private msActualizarEstadoCaja = environment.MS_ACTUALIZARESTADOCAJA;
 
   constructor(private http: HttpClient) { }
 
@@ -54,13 +55,19 @@ export class RecaudacionService {
   }
 
   getCajas(): Observable<any> {
-    console.log('Res= ', this.http.get(`${this.apiUrl}/catalogo-pesnot`));
+    return this.http.get(`${this.apiDashboard}${this.msActualizarEstadoCaja}`);
+  }
 
-    return this.http.get(`${this.apiUrl}/catalogo-pesnot`);
+
+  getCajasParametros(idNotaria: number, estadosCaja: number): Observable<any> {
+    const params = new HttpParams()
+      .set('idNotaria', idNotaria)
+      .set('estadosCaja', estadosCaja);
+
+    return this.http.get(`${this.apiDashboard}${this.msActualizarEstadoCaja}`, { params });
   }
 
   putDenominacion(payload: DenominacionPayload): Observable<any> {
-    console.log('Res= ', this.http.post(`${this.apiDashboard}${this.msCajaDenominacion}`, payload));
     return this.http.post(`${this.apiDashboard}${this.msCajaDenominacion}`, payload);
   }
 
@@ -68,5 +75,11 @@ export class RecaudacionService {
     return this.http.post(`${this.apiDashboard}${this.msAperturaCierre}`, payload);
   }
 
+  getActualizarEstadoCaja(idcaja: number, idEstado: string): Observable<any> {
+    return this.http.put(
+      `${this.apiDashboard}${this.msActualizarEstadoCaja}/${idcaja}`,
+      { estadoCaja: idEstado }
+    );
+  }
 
 }

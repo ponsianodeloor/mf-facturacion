@@ -21,6 +21,7 @@ export const environment = {
   MS_GESTION_NOTARIAS_SERVIVCE: '/gestion-notarias-service/api',
   MS_DENOMINACION: '/api/CajaDenominacionLote',
   MS_APERTURACIERRA: '/api/CajaAperturaCierre',
+  MS_ACTUALIZARESTADOCAJA: '/api/CajaNotaria',
 
 
   //ENDPOINTS

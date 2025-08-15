@@ -8,7 +8,7 @@
         <mat-select [(ngModel)]="cajaSeleccionada" (selectionChange)="onCajaChange()">
             <mat-option [value]="null">-- Seleccione --</mat-option>
             <mat-option *ngFor="let caja of cajas" [value]="caja.id">
-                {{ caja.id }}
+                {{ caja.idCaja }}
             </mat-option>
         </mat-select>
     </mat-form-field>

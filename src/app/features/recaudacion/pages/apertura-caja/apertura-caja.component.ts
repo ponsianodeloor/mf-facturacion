@@ -13,11 +13,13 @@ import { CajaAperturaCierre } from '../../../../shared/interfaces/cajaAperturaCi
 export class AperturaCajaComponent {
   tipoOperacion: string = "Abrir";
   totalApertura: number;
+  idPersona: string;
+  idNotaria: string;
+  cajaAbierta: number;
+  cajaPausada: number;
+  cajaCerrada: number;
 
-  cajas = [
-    { id: 1, nombre: 'Caja 1' },
-    { id: 2, nombre: 'Caja 2' }
-  ];
+  cajas = [];
 
   cajaSeleccionada: number | null = null;
 
@@ -31,29 +33,40 @@ export class AperturaCajaComponent {
   }
 
   ngOnInit(): void {
-    this.recaudacionService.getCajas().subscribe({
+    this.idPersona = localStorage.getItem("idPersona");
+    this.idNotaria = localStorage.getItem("idNotaria");
+
+    this.catalogoAuxiliarService.getCatalogoAuxiliar('ESTADO_CAJA').subscribe({
       next: (data) => {
-        //this.cajas = data;
-        console.log('Cajas recibidas:', data);
-        // Aquí puedes asignar data a una propiedad de tu componente
-        // this.cajas = data;
+        console.log('Data= ', data);
+
+        this.cajaAbierta = data.find((x: any) => x.nemonico === 'CAJA_ABIERTA')?.id || 0;
+        this.cajaPausada = data.find((x: any) => x.nemonico === 'CAJA_PAUSADA')?.id || 0;
+        this.cajaCerrada = data.find((x: any) => x.nemonico === 'CAJA_CERRADA')?.id || 0;
+        console.log('Caja Cerrada= ', this.cajaCerrada);
+
+        this.recaudacionService.getCajasParametros(Number(this.idNotaria), this.cajaCerrada).subscribe({
+          next: (data) => {
+            this.cajas = data.data;
+            console.log('Cajas recibidas Parametros:', data);
+
+          },
+          error: (err) => {
+            console.error('Error al obtener cajas:', err);
+          }
+        });
+
       },
       error: (err) => {
         console.error('Error al obtener cajas:', err);
       }
     });
 
-    this.catalogoAuxiliarService.getCatalogoAuxiliar('ESTADO_RECAUDACION').subscribe({
-      next: (data) => {
-        this.cajas = data;
-        console.log('Cajas recibidas:', this.cajas);
-        // Aquí puedes asignar data a una propiedad de tu componente
-        // this.cajas = data;
-      },
-      error: (err) => {
-        console.error('Error al obtener cajas:', err);
-      }
-    });
+   
+
+
+
+
 
   }
 
@@ -107,12 +120,11 @@ export class AperturaCajaComponent {
 
   grabar() {
     this.totalApertura = this.calcularTotal();
-    const idPersona = localStorage.getItem("idPersona");
 
     const payloadApertura: CajaAperturaCierre = {
       idCaja: this.cajaSeleccionada,
-      idCajero: idPersona,
-      idResponsableOperacion: idPersona,
+      idCajero: this.idPersona,
+      idResponsableOperacion: this.idPersona,
       estadoOperacion: 1,
       tipoOperacion: 1,
       saldo: this.totalApertura,
@@ -122,40 +134,48 @@ export class AperturaCajaComponent {
       equipoCrea: 'srv-caja-01'
     };
 
+
     this.recaudacionService.postCajaAperturaCierre(payloadApertura).subscribe({
-      next: resp => console.log('Insertado correctamente', resp),
-      error: err => console.error('Error al insertar', err)
+      next: resp => {
+        console.log('Caja abierta/cerrada correctamente', resp);
+
+        console.log('Grabando registros:', this.registros, 'Total:', this.total);
+
+        const payload: DenominacionPayload = {
+          todoONada: true,
+          items: this.registros.map(registro => ({
+            idCaja: this.cajaSeleccionada,
+            idCajero: this.idPersona,
+            idResponsableOperacion: this.idPersona,
+            idOperacion: resp.id,
+            estadoOperacion: 1,
+            tipoOperacion: 1,
+            tipoDinero: registro.tipoDinero,
+            denominacion: registro.valor,
+            cantidad: registro.cantidad,
+            total: registro.cantidad * registro.valor,
+            estado: 'A',
+            idPersonaCrea: Number(localStorage.getItem('idPersona') || 0),
+            ipCrea: '192.168.1.1',
+            equipoCrea: 'PC-JAIME'
+          }))
+        };
+
+        console.log('payload', payload);
+
+        this.recaudacionService.putDenominacion(payload).subscribe({
+          next: resp => {
+            this.recaudacionService.getActualizarEstadoCaja(this.cajaSeleccionada, this.cajaAbierta.toString()).subscribe(resp => {
+              console.log('Caja actualizada', resp);
+            });
+            console.log('Registros insertados correctamente', resp); // ← sin coma
+          },
+          error: err => console.error('Error al insertar registros', err)
+        });
+      },
+      error: err => console.error('Error al abrir/cerrar caja', err)
     });
 
-
-    console.log('Grabando registros:', this.registros, 'Total:', this.total);
-
-    const payload: DenominacionPayload = {
-      todoONada: true,
-      items: this.registros.map(registro => ({
-        idCaja: this.cajaSeleccionada,
-        idCajero: idPersona,
-        idResponsableOperacion: idPersona,
-        idOperacion: 2,
-        estadoOperacion: 1,
-        tipoOperacion: 1,
-        tipoDinero: registro.tipoDinero,
-        denominacion: registro.valor,
-        cantidad: registro.cantidad,
-        total: registro.cantidad * registro.valor,
-        estado: 'A',
-        idPersonaCrea: Number(localStorage.getItem('idPersona') || 0),
-        ipCrea: '192.168.1.1',
-        equipoCrea: 'PC-JAIME'
-      }))
-    };
-
-    console.log('payload', payload);
-
-    this.recaudacionService.putDenominacion(payload).subscribe({
-      next: resp => console.log('Insertado correctamente', resp),
-      error: err => console.error('Error al insertar', err)
-    });
   }
 
   cancelar() {
