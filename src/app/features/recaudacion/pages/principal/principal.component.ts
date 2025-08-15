@@ -1,17 +1,18 @@
 import { Component } from '@angular/core';
 import { BreadcrumbItem } from '../../../../shared/components/breadcrums/breadcrumbItem.model';
-import {MatDialog} from "@angular/material/dialog";
-import {ToastrService} from "ngx-toastr";
-import {FormBuilder, FormControl, FormGroup} from "@angular/forms";
-import {AuxCatalogByFatherMnemonic} from "../../../../shared/interfaces/aux-catalog-by-father-mnemonic";
-import {startWith} from "rxjs";
-import {CatalogoAuxiliarService} from "../../../../shared/services/catalogo-auxiliar.service";
-import {environment} from "../../../../../environments/environment";
-import {PageEvent} from "@angular/material/paginator";
-import {RecaudacionService} from "../../../../shared/services/recaudacion.service";
-import {ReporteAgendamiento} from "../../../../shared/interfaces/reporte-agendamiento"
-import {FormPruebaComponent} from "../../components/forms/form-prueba/form-prueba.component";
+import { MatDialog } from "@angular/material/dialog";
+import { ToastrService } from "ngx-toastr";
+import { FormBuilder, FormControl, FormGroup } from "@angular/forms";
+import { AuxCatalogByFatherMnemonic } from "../../../../shared/interfaces/aux-catalog-by-father-mnemonic";
+import { startWith } from "rxjs";
+import { CatalogoAuxiliarService } from "../../../../shared/services/catalogo-auxiliar.service";
+import { environment } from "../../../../../environments/environment";
+import { PageEvent } from "@angular/material/paginator";
+import { RecaudacionService } from "../../../../shared/services/recaudacion.service";
+import { ReporteAgendamiento } from "../../../../shared/interfaces/reporte-agendamiento"
+import { FormPruebaComponent } from "../../components/forms/form-prueba/form-prueba.component";
 import { ModalPagoSolicitudComponent } from '../../components/modals/modal-pago-solicitud/modal-pago-solicitud.component';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-principal',
@@ -44,7 +45,7 @@ export class PrincipalComponent {
 
   // --- Paginación/orden ---
   pageSize = 4;
-  pageIndex =  1;
+  pageIndex = 1;
   pageSizeOptions = [4, 8, 16];
   totalRegistros = 0;
   columnasPorFila = 3;
@@ -58,6 +59,7 @@ export class PrincipalComponent {
     private fb: FormBuilder,
     private catalogoAuxiliarService: CatalogoAuxiliarService,
     private recaudacionService: RecaudacionService,
+    private route: ActivatedRoute
   ) {
     this.form = this.fb.group({
       fechaEmision: [null],
@@ -71,6 +73,13 @@ export class PrincipalComponent {
 
 
   ngOnInit(): void {
+    this.route.queryParams.subscribe(params => {
+      console.log('Total:', params['total']);
+      console.log('idCaja:', params['caja']);
+      console.log('idNotaria:', params['notaria']);
+    });
+
+
     this.cargarEstadosCobro();
 
     const userRaw = localStorage.getItem('userSelected');

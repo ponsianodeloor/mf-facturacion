@@ -4,6 +4,8 @@ import { RecaudacionService } from '../../../../shared/services/recaudacion.serv
 import { CatalogoAuxiliarService } from '../../../../shared/services/catalogo-auxiliar.service';
 import { DenominacionPayload } from '../../../../shared/interfaces/cajaDenominacionInterface';
 import { CajaAperturaCierre } from '../../../../shared/interfaces/cajaAperturaCierre';
+import { Router } from '@angular/router';
+import { BreadcrumbItem } from '../../../../shared/components/breadcrums/breadcrumbItem.model';
 
 @Component({
   selector: 'app-apertura-caja',
@@ -26,11 +28,18 @@ export class AperturaCajaComponent {
   constructor(
     private recaudacionService: RecaudacionService,
     private catalogoAuxiliarService: CatalogoAuxiliarService,
+    private router: Router,
+
 
 
   ) {
 
   }
+
+  itemBreadCrum: BreadcrumbItem[] = [
+    { name: 'Home', active: false },
+    { name: 'Recaudaciones', active: true }
+  ];
 
   ngOnInit(): void {
     this.idPersona = localStorage.getItem("idPersona");
@@ -38,18 +47,25 @@ export class AperturaCajaComponent {
 
     this.catalogoAuxiliarService.getCatalogoAuxiliar('ESTADO_CAJA').subscribe({
       next: (data) => {
-        console.log('Data= ', data);
-
         this.cajaAbierta = data.find((x: any) => x.nemonico === 'CAJA_ABIERTA')?.id || 0;
         this.cajaPausada = data.find((x: any) => x.nemonico === 'CAJA_PAUSADA')?.id || 0;
         this.cajaCerrada = data.find((x: any) => x.nemonico === 'CAJA_CERRADA')?.id || 0;
-        console.log('Caja Cerrada= ', this.cajaCerrada);
 
         this.recaudacionService.getCajasParametros(Number(this.idNotaria), this.cajaCerrada).subscribe({
           next: (data) => {
-            this.cajas = data.data;
-            console.log('Cajas recibidas Parametros:', data);
-
+            const num = data.data.length;
+            if (num === 0) {
+              Swal.fire({
+                icon: 'warning',
+                title: 'No hay cajas disponibles',
+                text: 'Todas las cajas están abiertas.',
+                confirmButtonText: 'Aceptar'
+              });
+              return; 
+            }
+            else {
+              this.cajas = data.data;
+            }
           },
           error: (err) => {
             console.error('Error al obtener cajas:', err);
@@ -61,13 +77,6 @@ export class AperturaCajaComponent {
         console.error('Error al obtener cajas:', err);
       }
     });
-
-   
-
-
-
-
-
   }
 
   registros = [
@@ -134,44 +143,69 @@ export class AperturaCajaComponent {
       equipoCrea: 'srv-caja-01'
     };
 
-
     this.recaudacionService.postCajaAperturaCierre(payloadApertura).subscribe({
       next: resp => {
-        console.log('Caja abierta/cerrada correctamente', resp);
+        Swal.fire({
+          title: '¿Está seguro?',
+          text: `Desea abrir la caja seleccionada con valor ${this.total.toFixed(2)}?`,
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonText: 'Sí, abrir',
+          cancelButtonText: 'No'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            const payload: DenominacionPayload = {
+              todoONada: true,
+              items: this.registros.map(registro => ({
+                idCaja: this.cajaSeleccionada,
+                idCajero: this.idPersona,
+                idResponsableOperacion: this.idPersona,
+                idOperacion: resp.id,
+                estadoOperacion: 1,
+                tipoOperacion: 1,
+                tipoDinero: registro.tipoDinero,
+                denominacion: registro.valor,
+                cantidad: registro.cantidad,
+                total: registro.cantidad * registro.valor,
+                estado: 'A',
+                idPersonaCrea: Number(localStorage.getItem('idPersona') || 0),
+                ipCrea: '192.168.1.1',
+                equipoCrea: 'PC'
+              }))
+            };
 
-        console.log('Grabando registros:', this.registros, 'Total:', this.total);
+            console.log('payload', payload);
 
-        const payload: DenominacionPayload = {
-          todoONada: true,
-          items: this.registros.map(registro => ({
-            idCaja: this.cajaSeleccionada,
-            idCajero: this.idPersona,
-            idResponsableOperacion: this.idPersona,
-            idOperacion: resp.id,
-            estadoOperacion: 1,
-            tipoOperacion: 1,
-            tipoDinero: registro.tipoDinero,
-            denominacion: registro.valor,
-            cantidad: registro.cantidad,
-            total: registro.cantidad * registro.valor,
-            estado: 'A',
-            idPersonaCrea: Number(localStorage.getItem('idPersona') || 0),
-            ipCrea: '192.168.1.1',
-            equipoCrea: 'PC-JAIME'
-          }))
-        };
+            // Grabar denominaciones
+            this.recaudacionService.putDenominacion(payload).subscribe({
+              next: resp => {
+                // Actualizar estado de la caja
+                this.recaudacionService.getActualizarEstadoCaja(this.cajaSeleccionada, this.cajaAbierta.toString())
+                  .subscribe(resp => {
+                    console.log('Caja actualizada', resp);
+                  });
 
-        console.log('payload', payload);
+                // Mostrar mensaje de éxito y redirigir
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Caja abierta correctamente',
+                  showConfirmButton: false,
+                  timer: 1500
+                }).then(() => {
+                  this.router.navigate(['/facturacion/recaudacion'], {
+                    queryParams: { total: this.total.toFixed(2), caja: this.cajaSeleccionada, notaria: this.idNotaria }
+                  });
+                });
 
-        this.recaudacionService.putDenominacion(payload).subscribe({
-          next: resp => {
-            this.recaudacionService.getActualizarEstadoCaja(this.cajaSeleccionada, this.cajaAbierta.toString()).subscribe(resp => {
-              console.log('Caja actualizada', resp);
+              },
+              error: err => console.error('Error al insertar registros', err)
             });
-            console.log('Registros insertados correctamente', resp); // ← sin coma
-          },
-          error: err => console.error('Error al insertar registros', err)
+
+          } else {
+            console.log('El usuario canceló la apertura de la caja');
+          }
         });
+
       },
       error: err => console.error('Error al abrir/cerrar caja', err)
     });

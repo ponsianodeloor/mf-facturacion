@@ -68,7 +68,7 @@ export class RecaudacionService {
       .set('idNotaria', idNotaria)
       .set('estadosCaja', estadosCaja);
 
-    return this.http.get(`${this.apiDashboard}${this.msActualizarEstadoCaja}`, { params });
+    return this.http.get(`${this.apiDashboard}${this.msActualizarEstadoCaja}?where[idNotaria]`, { params });
   }
 
   putDenominacion(payload: DenominacionPayload): Observable<any> {
