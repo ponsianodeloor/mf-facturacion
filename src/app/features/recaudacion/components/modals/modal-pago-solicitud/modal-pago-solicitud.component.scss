@@ -1,3 +1,5 @@
+// Cleaned styles for modal-pago-solicitud.component
+// Kept only rules referenced from the component HTML; duplicates removed.
 .modal-container {
   padding: 0;
   min-width: 800px;
@@ -34,10 +36,9 @@
     padding: 20px;
     background-color: #fff;
     position: relative;
-    //border: 2px solid #ff4444; /* Cuadrante rojo */
   }
 
-  // Customer Info Styles
+  /* Customer Info */
   .customer-info {
     margin-bottom: 30px;
 
@@ -67,39 +68,81 @@
       font-size: 16px;
     }
 
-    .customer-text {
-      flex: 1;
+    .customer-info-block {
+      flex: 1 1 0%;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      gap: 6px;
+    }
 
-      h4 {
-        margin: 0 0 5px 0;
-        font-size: 18px;
-        font-weight: 600;
-        color: #333;
-      }
+    .customer-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      margin-bottom: 2px;
+    }
 
-      p {
-        margin: 0;
-        color: #666;
-        font-size: 14px;
-      }
+    .customer-row-nombre {
+      justify-content: flex-start;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #222;
+    }
+
+    .customer-row-dos-columnas {
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    /* class used in HTML: customer-col-solicitud */
+    .customer-col-solicitud {
+      flex: 1 1 0%;
+      font-size: 0.8rem;
+      color: #444;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .customer-col-fecha {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      font-size: 0.8rem;
+      color: #888;
+      gap: 0;
+    }
+
+    .customer-row-acto {
+      justify-content: flex-start;
+    }
+
+    .customer-acto {
+      font-size: 1.1rem;
+      color: #888;
+      letter-spacing: 1px;
+      font-weight: 400;
+      word-break: break-word;
+    }
+
+    .customer-names {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 0;
+      word-break: break-word;
+      letter-spacing: 2px;
     }
 
     .date-info {
-      text-align: right;
-
-      p {
-        margin: 0;
-        color: #666;
-        font-size: 14px;
-
-        &:first-child {
-          font-weight: 500;
-        }
-      }
+      color: #888;
     }
   }
 
-  // Transaction Details Styles
+  /* Transaction details */
   .transaction-details {
     h3 {
       font-size: 16px;
@@ -118,51 +161,51 @@
       align-items: center;
       padding: 10px 0;
       border-bottom: 1px solid #eee;
+    }
 
-      .item-info {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
+    .item-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
 
-        .item-name {
-          font-weight: 500;
-          color: #333;
-          margin-bottom: 5px;
-        }
+    .item-name {
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 5px;
+    }
 
-        .item-price {
-          color: #666;
-          font-size: 14px;
-        }
-      }
+    .item-price {
+      color: #666;
+      font-size: 14px;
+    }
 
-      .item-quantity {
-        font-weight: 500;
-        color: #333;
-      }
+    .item-quantity {
+      font-weight: 500;
+      color: #333;
     }
 
     .totals {
       border-top: 1px solid #ddd;
       padding-top: 15px;
+    }
 
-      .total-row {
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: 10px;
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
 
-        &.final-total {
-          font-size: 18px;
-          font-weight: 600;
-          margin-top: 10px;
-          padding-top: 10px;
-          border-top: 1px solid #ddd;
-        }
-      }
+    .total-row.final-total {
+      font-size: 18px;
+      font-weight: 600;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #ddd;
     }
   }
 
-  // Payment Method Styles
+  /* Payment method column */
   .payment-method-section {
     h3 {
       font-size: 16px;
@@ -184,65 +227,10 @@
       }
     }
 
-    .payment-methods {
-      mat-selection-list {
-        .payment-option {
-          border: 1px solid #e0e0e0;
-          border-radius: 8px;
-          margin-bottom: 10px;
-          cursor: pointer;
-          transition: all 0.3s ease;
-
-          &:hover {
-            background-color: #f5f5f5;
-            border-color: #2196f3;
-          }
-
-          mat-icon {
-            color: #2196f3;
-          }
-        }
-      }
-    }
+  /* .payment-method-dropdown removed (unused empty wrapper) */
 
     .payment-form-section {
       position: relative;
-
-      .form-placeholder {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        min-height: 200px;
-        background-color: #fafafa;
-        border: 2px dashed #ddd;
-        border-radius: 12px;
-        margin-bottom: 20px;
-
-        .amount-display {
-          display: flex;
-          align-items: baseline;
-          margin-bottom: 20px;
-
-          .currency {
-            font-size: 24px;
-            color: #666;
-            margin-right: 5px;
-          }
-
-          .amount {
-            font-size: 48px;
-            font-weight: bold;
-            color: #333;
-          }
-        }
-
-        p {
-          color: #666;
-          font-size: 16px;
-          margin: 0;
-        }
-      }
 
       .pay-now-button {
         width: 100%;

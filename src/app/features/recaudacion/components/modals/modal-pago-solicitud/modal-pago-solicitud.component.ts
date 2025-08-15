@@ -50,7 +50,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
   dataSolicitud: ReporteAgendamiento;
   ivaRate: number = 0;
   catalogoBancos: any[] = [];
-  savedFormData: any[] = []; // Array para almacenar los datos de los formularios
+  dataSource: any[] = []; // Array para almacenar los datos de los formularios
 
   //Parametros para la tabla
   //======================================================================================
@@ -69,7 +69,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
 
   constructor(
     public dialogRef: MatDialogRef<ModalPagoSolicitudComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: { dataSolicitud: ReporteAgendamiento },
+    @Inject(MAT_DIALOG_DATA) public data: any,
     private catalogoService: CatalogoAuxiliarService,
     private recaudacionService: RecaudacionService,
     private toastr: ToastrService
@@ -86,19 +86,19 @@ export class ModalPagoSolicitudComponent implements OnInit {
     this.selectedOption = 'Efectivo';
     // Limpiar datos anteriores cuando cambie el método de pago
     console.log('Limpiando datos anteriores...');
-    this.savedFormData = [];
-
-  //Parametros para la tabla
-  //======================================================================================
+    this.dataSource = [];
     this.solicitudActoDetalles = [
       { id: 1, idSolicitudActos: 100, idActoNotarial: 10, nombreActoNotarial: 'Escritura Pública', cantidad: 2, estado: 'Pendiente', fechaCrea: new Date('2025-08-14T09:00:00Z'), valorUnitario: 50, iva: 6, subtotalSinIva: 100, total: 112 },
       { id: 2, idSolicitudActos: 101, idActoNotarial: 11, nombreActoNotarial: 'Testamento', cantidad: 1, estado: 'Pagado', fechaCrea: new Date('2025-08-14T10:00:00Z'), valorUnitario: 80, iva: 9.6, subtotalSinIva: 80, total: 89.6 },
       { id: 3, idSolicitudActos: 102, idActoNotarial: 12, nombreActoNotarial: 'Poder Especial', cantidad: 3, estado: 'Anulado', fechaCrea: new Date('2025-08-14T11:00:00Z'), valorUnitario: 30, iva: 10.8, subtotalSinIva: 90, total: 100.8 }
     ];
 
+
+      //Parametros para la tabla
+  //======================================================================================
     this.tableParams = {
       page: 1,
-      pageSize: 100,
+      pageSize: 2,
       searchQuery: {},
       sortBy: 'tipoPago',
       sortDirection: 'desc',
@@ -216,13 +216,10 @@ export class ModalPagoSolicitudComponent implements OnInit {
   // Método para manejar los datos del formulario
   onFormDataSaved(formData: any): void {
     // Agregar el nuevo registro al array
-    this.savedFormData.push(formData);
-    console.log('=== NUEVO REGISTRO AGREGADO ===');
-/*     console.log('Tipo de pago:', formData.tipoPago);
-    console.log('Nuevo registro:', formData);
-    console.log('Total de registros guardados:', this.savedFormData.length); */
-    console.log('Todos los registros:', this.savedFormData);
+    console.log('Datos del formulario guardados:', formData);
     console.log('===============================');
+    this.dataSource = [...this.dataSource, formData];
+    console.log('Todos los registros:', this.dataSource);
   }
 
 
