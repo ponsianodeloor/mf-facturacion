@@ -181,10 +181,10 @@ export class PrincipalComponent {
 
 
   openPagar(solicitud: ReporteAgendamiento): void {
-    if (this.esPagado(solicitud?.descripcionCatalogoEstadoCobrado)) {
+/*     if (this.esPagado(solicitud?.descripcionCatalogoEstadoCobrado)) {
       this.toastr.warning('Esta solicitud ya fue pagada.');
       return;
-    }
+    } */
 
     const dialogRef = this.dialog.open(ModalPagoSolicitudComponent, {
       width: '60%',

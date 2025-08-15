@@ -88,7 +88,8 @@
               [data]="{
                 solicitud: dataSolicitud,
                 total: getTotal()
-              }">
+              }"
+              (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-efectivo>
 
             <!-- Formulario de Pago con Tarjeta -->
@@ -97,7 +98,8 @@
               [data]="{
                 solicitud: dataSolicitud,
                 total: getTotal()
-              }">
+              }"
+              (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-tarjeta>
 
             <!-- Formulario de Transferencia -->
@@ -106,7 +108,8 @@
               [data]="{
                 solicitud: dataSolicitud,
                 total: getTotal()
-              }">
+              }"
+              (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-transferencia>
 
             <!-- Botón Pagar Ahora dentro del cuadrante rojo -->

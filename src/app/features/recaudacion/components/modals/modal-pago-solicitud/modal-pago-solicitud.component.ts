@@ -45,6 +45,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
   solicitudActoDetalles: SolicitudActoDetalle[] = [];
   dataSolicitud: ReporteAgendamiento;
   ivaRate: number = 0;
+  savedFormData: any[] = []; // Array para almacenar los datos de los formularios
 
 
 
@@ -107,7 +108,21 @@ export class ModalPagoSolicitudComponent implements OnInit {
 
   onOptionSelected(option: any): void {
     this.selectedOption = option;
+    // Limpiar datos anteriores cuando cambie el método de pago
+    this.savedFormData = [];
     console.log('Opción seleccionada:', option);
+  }
+
+  // Método para manejar los datos del formulario
+  onFormDataSaved(formData: any): void {
+    // Agregar el nuevo registro al array
+    this.savedFormData.push(formData);
+    console.log('=== NUEVO REGISTRO AGREGADO ===');
+    console.log('Tipo de pago:', formData.tipoPago);
+    console.log('Nuevo registro:', formData);
+    console.log('Total de registros guardados:', this.savedFormData.length);
+    console.log('Todos los registros:', this.savedFormData);
+    console.log('===============================');
   }
 
   getSubtotal(): number {

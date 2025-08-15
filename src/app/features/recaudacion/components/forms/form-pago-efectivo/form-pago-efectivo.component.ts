@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -17,6 +17,7 @@ import { MoneyDirective } from '../../../../../shared/directives/money.directive
 })
 export class FormPagoEfectivoComponent {
   @Input() data: any;
+  @Output() formDataSaved = new EventEmitter<any>();
 
   form: FormGroup;
 
@@ -36,7 +37,13 @@ export class FormPagoEfectivoComponent {
 
   onSubmit(): void {
     if (this.form.valid) {
-      console.log('Formulario válido:', this.form.value);
+      const formData = {
+        ...this.form.value,
+        tipoPago: 'Efectivo',
+        timestamp: new Date()
+      };
+      console.log('Formulario Efectivo válido:', formData);
+      this.formDataSaved.emit(formData);
     } else {
       console.log('Formulario inválido');
     }

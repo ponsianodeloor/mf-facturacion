@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -21,6 +21,7 @@ import { MatOption } from "@angular/material/core";
 })
 export class FormPagoTarjetaComponent {
   @Input() data: any;
+  @Output() formDataSaved = new EventEmitter<any>();
   form: FormGroup;
   isLoading = false;
   catalogoBancos: any[] = [];
@@ -42,7 +43,13 @@ export class FormPagoTarjetaComponent {
 
   onSubmit(): void {
     if (this.form.valid) {
-      console.log('Formulario válido:', this.form.value);
+      const formData = {
+        ...this.form.value,
+        tipoPago: 'Tarjeta',
+        timestamp: new Date()
+      };
+      console.log('Formulario Tarjeta válido:', formData);
+      this.formDataSaved.emit(formData);
     } else {
       console.log('Formulario inválido');
     }
