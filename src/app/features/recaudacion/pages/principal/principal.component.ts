@@ -62,6 +62,7 @@ export class PrincipalComponent {
     private route: ActivatedRoute
   ) {
     this.form = this.fb.group({
+      identificacion: [null],
       fechaEmision: [null],
       estadoCobrado: [null]
     });
@@ -144,7 +145,7 @@ export class PrincipalComponent {
       : undefined;
 
     const fechaEmision: Date | undefined = this.form.get('fechaEmision')?.value || undefined;
-    const identificacion = (this.searchText || '').trim() || undefined;
+    const identificacion = (this.form.get('identificacion')?.value || '').trim() || undefined;
 
     this.recaudacionService.obtenerReporteAgendamiento(
       this.idNotaria,

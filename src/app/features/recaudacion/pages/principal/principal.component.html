@@ -9,15 +9,41 @@
 
 <div class="layout-recaudaciones">
   <!-- Columna izquierda -->
-  <div class="filtros"><br>
+  <div class="filtros">
     <form [formGroup]="form" (ngSubmit)="cargarSolicitudes()">
+
+      <!-- Identificación -->
+      <mat-form-field appearance="outline" class="w-100 mb-3">
+        <mat-label>Identificación del Ciudadano</mat-label>
+        <input matInput type="text" formControlName="identificacion" appCedulaInput />
+        <button *ngIf="form?.get('identificacion')?.value"
+                mat-icon-button matSuffix type="button" tabindex="-1"
+                (click)="form?.get('identificacion')?.setValue(null)">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-form-field>
+
+
+      <!-- Fecha Evento -->
       <mat-form-field appearance="outline" class="w-100 mb-3">
         <mat-label>Fecha Evento</mat-label>
-        <input matInput
-          [matDatepicker]="picker" formControlName="fechaEmision" placeholder="Selecciona fecha"
-               (click)="picker.open()" readonly/>
-        <button *ngIf="form?.get('fechaEmision')?.value" mat-icon-button
-          matSuffix type="button" tabindex="-1" (click)="limpiarFecha($event)" aria-label="Limpiar fecha">
+        <input
+          matInput
+          [matDatepicker]="picker"
+          formControlName="fechaEmision"
+          placeholder="Selecciona fecha"
+          (click)="picker.open()"
+          readonly
+        />
+        <button
+          *ngIf="form?.get('fechaEmision')?.value"
+          mat-icon-button
+          matSuffix
+          type="button"
+          tabindex="-1"
+          (click)="limpiarFecha($event)"
+          aria-label="Limpiar fecha"
+        >
           <mat-icon>close</mat-icon>
         </button>
         <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
@@ -31,34 +57,38 @@
           <ngx-mat-select-search
             [formControl]="estadoCobroSearchCtrl"
             placeholderLabel="Buscar estado..."
-            noEntriesFoundLabel="No se encontraron coincidencias">
+            noEntriesFoundLabel="No se encontraron coincidencias"
+          >
           </ngx-mat-select-search>
           <mat-option *ngFor="let est of estosCobroFiltrados" [value]="est.id">
             {{ est.nombre }}
           </mat-option>
         </mat-select>
-        <button *ngIf="form?.get('estadoCobrado')?.value"
-                mat-icon-button matSuffix type="button" tabindex="-1"
-                (click)="form?.get('estadoCobrado')?.setValue(null)">
+        <button
+          *ngIf="form?.get('estadoCobrado')?.value"
+          mat-icon-button
+          matSuffix
+          type="button"
+          tabindex="-1"
+          (click)="form?.get('estadoCobrado')?.setValue(null)"
+        >
           <mat-icon>close</mat-icon>
         </button>
       </mat-form-field>
 
+      <!-- Botón Consultar -->
       <div style="text-align: right;">
         <button mat-raised-button color="primary" type="submit">
           Consultar
         </button>
       </div>
+
     </form>
   </div>
 
+
   <!-- Columna derecha -->
   <div >
-    <div class="search-bar">
-      <input type="text" class="search-input" placeholder="Identifición del Ciudadano"
-        appCedulaInput [(ngModel)]="searchText" (keyup.enter)="onSearchTextChange()"/>
-      <button mat-raised-button color="primary"(click)="onSearchTextChange()">Buscar</button>
-    </div>
 
     <div class="mb-4">
       <div class="content-body">
@@ -70,22 +100,37 @@
           <div class="col-lg-6 col-md-6 mb-6" *ngFor="let solicitud of fila">
             <div class="card-body-custom">
               <div class="d-flex justify-content-between align-items-start">
-                <div>
-                  <h5 class="mb-0 fw-bold">{{ solicitud.nombreActo }}</h5> <br>
-                  <p class="data"> <b>No. Solicitud:</b> &nbsp; {{ solicitud.id }}</p>
-                  <p class="data"><b>No. Cédula del Solicitante:</b> &nbsp;{{ solicitud.identificacion }}</p>
-                  <p class="data"><b>Solicitante:</b>&nbsp; {{ solicitud.apellidosNombres }}</p>
+                <!-- Columna izquierda (nombre, datos) -->
+                <div class="flex-grow-1 me-3">
+                  <h6 class="mb-0 fw-bold">{{ solicitud.apellidosNombres }}</h6> <br>
+                  <p class="data"><b>Solicitud:</b>&nbsp; {{ solicitud.nombreActo }}</p>
+                  <p class="data"><b>No. Solicitud:</b>&nbsp; {{ solicitud.id }}</p>
+                  <p class="data"><b>No. Cédula del Solicitante:</b>&nbsp; {{ solicitud.identificacion }}</p>
                 </div>
 
-                <div class="rec-status"
-                     [ngClass]="{
-                   'rec-status--warn': (solicitud.descripcionCatalogoEstadoCobrado || '').toUpperCase() === 'PAGADO',
-                   'rec-status--ok ': (solicitud.descripcionCatalogoEstadoCobrado || '').toUpperCase() !== 'PAGADO'
-                 }">
-                  <span class="rec-status__dot"></span>
-                  {{ solicitud.descripcionCatalogoEstadoCobrado || '—' }}
+                <!-- Columna derecha (carrito + estado) -->
+                <div class="d-flex align-items-center">
+                  <button mat-icon-button color="black"
+                          (click)="openPagar(solicitud)"
+                          aria-label="Pagar"
+                          matTooltip="Recaudar"
+                          matTooltipPosition="above"
+                          class="me-2">
+                    <mat-icon>shopping_cart</mat-icon>
+                  </button>
+
+                  <div class="rec-status d-flex align-items-center"
+                       [ngClass]="{
+           'rec-status--warn': (solicitud.descripcionCatalogoEstadoCobrado || '').toUpperCase() === 'PAGADO',
+           'rec-status--ok': (solicitud.descripcionCatalogoEstadoCobrado || '').toUpperCase() !== 'PAGADO'
+         }">
+                    <span class="rec-status__dot"></span>
+                    <span class="ms-1">{{ solicitud.descripcionCatalogoEstadoCobrado || '—' }}</span>
+                  </div>
                 </div>
               </div>
+
+
 
               <mat-divider class="my-2"></mat-divider>
 
@@ -116,9 +161,7 @@
                   <b>Total:</b>
                   <span>{{ solicitud.total | currency:'USD':'symbol':'1.2-2' }}</span>
                 </div> <br>
-                <div style="text-align: right;">
-                  <button mat-raised-button class="btn-info" (click)="openPagar(solicitud)">Pagar</button>
-              </div>
+
             </div>
           </div>
         </div>
