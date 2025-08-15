@@ -30,6 +30,7 @@ import { MatButtonModule }     from '@angular/material/button';
 import {MatDivider} from "@angular/material/divider";
 import {MatPaginator} from "@angular/material/paginator";
 import {CedulaInputDirective} from "../../core/validator/input-directives";
+import {MatTooltip} from "@angular/material/tooltip";
 
 
 @NgModule({
@@ -38,41 +39,41 @@ import {CedulaInputDirective} from "../../core/validator/input-directives";
     CerrarCajaComponent,
     PrincipalComponent
   ],
-    imports: [
-        CommonModule,
-        RecaudacionRoutingModule,
-        BreadcrumsComponent,
-        FormPruebaComponent,
-        FormsModule,
-        TablaSearchComponent,
-        MatIcon,
-        MatButton,
-        MatFormField,
-        ReactiveFormsModule,
-        MatDatepickerInput,
-        MatInput,
-        MatDatepickerToggle,
-        MatDatepicker,
-        MatSelect,
-        MatSelectSearchComponent,
-        MatOption,
-        MatIconButton,
-        MatLabel,
-        MatNativeDateModule,
-        MatIconModule,
-        MatDatepickerModule,
-        MatInputModule,
-        MatFormFieldModule,
-        MatSelectModule,
-        MatButtonModule,
-        CommonModule,
-        RecaudacionRoutingModule,
-        FormsModule, MatFormFieldModule, MatSelectModule, MatInputModule, MatButtonModule,
-        MatDivider,
-        MatIcon, MatPaginator, CedulaInputDirective
+  imports: [
+    CommonModule,
+    RecaudacionRoutingModule,
+    BreadcrumsComponent,
+    FormPruebaComponent,
+    FormsModule,
+    TablaSearchComponent,
+    MatIcon,
+    MatButton,
+    MatFormField,
+    ReactiveFormsModule,
+    MatDatepickerInput,
+    MatInput,
+    MatDatepickerToggle,
+    MatDatepicker,
+    MatSelect,
+    MatSelectSearchComponent,
+    MatOption,
+    MatIconButton,
+    MatLabel,
+    MatNativeDateModule,
+    MatIconModule,
+    MatDatepickerModule,
+    MatInputModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    MatButtonModule,
+    CommonModule,
+    RecaudacionRoutingModule,
+    FormsModule, MatFormFieldModule, MatSelectModule, MatInputModule, MatButtonModule,
+    MatDivider,
+    MatIcon, MatPaginator, CedulaInputDirective, MatTooltip
 
 
-    ],
+  ],
   providers: [
     { provide: MAT_DATE_LOCALE, useValue: 'es-EC' },
   ],
