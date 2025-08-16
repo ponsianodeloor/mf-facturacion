@@ -5,13 +5,26 @@
   min-width: 800px;
   max-width: 1000px;
 
-  h2 {
+/*   h2 {
     margin: 0;
     padding: 5px;
     border-bottom: 1px solid #e0e0e0;
     color: #333;
     font-size: 24px;
     font-weight: 500;
+  } */
+
+  h2[mat-dialog-title] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e0e0e0;
+    font-size: 24px;
+    font-weight: 500;
+    padding-top: 5px;
+    .close-button {
+      margin-left: auto;
+    }
   }
 
   mat-dialog-content {
