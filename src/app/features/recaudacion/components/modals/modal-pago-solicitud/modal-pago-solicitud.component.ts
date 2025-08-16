@@ -55,10 +55,10 @@ export class ModalPagoSolicitudComponent implements OnInit {
   //Parametros para la tabla
   //======================================================================================
   displayedColumns: ColumnDefinition[] = [
-      { name: 'tipoPago', type: 'string', header: 'Tipo de Pago' },
-      { name: 'idBanco', type: 'number', header: 'ID Banco' },
-      { name: 'refTransferencia', type: 'string', header: 'Referencia de Transferencia' },
-      { name: 'valorPago', type: 'currency', header: 'Valor de Pago' },
+      { name: 'tipoPago', type: 'string', header: 'Tipo' },
+      { name: 'nombreBanco', type: 'string', header: 'Banco' },
+      { name: 'refTransferencia', type: 'string', header: 'Referencia' },
+      { name: 'valorPago', type: 'currency', header: 'Valor' },
     ];
   tableParams!: TableSearchPaginated;
 

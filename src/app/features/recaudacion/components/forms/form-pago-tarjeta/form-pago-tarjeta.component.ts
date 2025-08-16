@@ -45,7 +45,8 @@ export class FormPagoTarjetaComponent {
     if (this.form.valid) {
       const formData = {
         ...this.form.value,
-        tipoPago: 'Transferencia'
+        tipoPago: 'Transferencia',
+        nombreBanco: this.catalogoBancos.find(banco => banco.id === this.form.value.idCatalogoBanco)?.nombre || null
       };
       //console.log('Formulario Transferencia válido:', formData);
       this.formDataSaved.emit(formData);

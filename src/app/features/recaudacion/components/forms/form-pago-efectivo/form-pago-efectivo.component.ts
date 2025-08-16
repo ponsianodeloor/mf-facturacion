@@ -39,7 +39,8 @@ export class FormPagoEfectivoComponent {
     if (this.form.valid) {
       const formData = {
         ...this.form.value,
-        tipoPago: 'Efectivo'
+        tipoPago: 'Efectivo',
+        nombreBanco: null
       };
       //console.log('Formulario Efectivo válido:', formData);
       this.formDataSaved.emit(formData);

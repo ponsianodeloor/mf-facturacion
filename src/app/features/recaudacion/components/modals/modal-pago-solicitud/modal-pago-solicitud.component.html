@@ -83,8 +83,8 @@
           </div>
 
           <!-- Lista desplegable de métodos de pago -->
-          <div *ngIf="!isLoading" class="payment-method-dropdown">
-            <mat-form-field appearance="fill">
+          <div *ngIf="!isLoading">
+            <mat-form-field appearance="fill"  class="w-100">
               <mat-label>Método de Pago</mat-label>
               <mat-select [(value)]="selectedOption" (selectionChange)="onOptionSelected($event.value)">
                 <mat-option *ngFor="let item of catalogoItems" [value]="item.nombre">
@@ -135,7 +135,6 @@
               [displayedColumns]="displayedColumns"
               [noPaginated]="!dataSource"
               [tableParams]="tableParams">
-            >
             </app-tabla>
 
             <!-- Botón Recaudar dentro del cuadrante rojo -->
