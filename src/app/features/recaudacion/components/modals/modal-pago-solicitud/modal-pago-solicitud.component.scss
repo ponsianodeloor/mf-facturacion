@@ -2,8 +2,8 @@
 // Kept only rules referenced from the component HTML; duplicates removed.
 .modal-container {
   padding: 0;
-  min-width: 800px;
-  max-width: 1000px;
+/*   min-width: 800px;
+  max-width: 1000px; */
 
 /*   h2 {
     margin: 0;
@@ -255,6 +255,7 @@
           background-color: #ffb300;
         }
       }
+
     }
   }
 
@@ -262,8 +263,18 @@
     padding: 20px;
     border-top: 1px solid #e0e0e0;
 
-    button {
+/*     button {
       margin-left: 10px;
-    }
+      padding-top: 10px;
+    } */
   }
+
+  .result-table {
+    max-height: 200px;
+    overflow-y: auto;
+  }
+}
+
+.button-container {
+  padding-top: 20px;
 }

@@ -51,6 +51,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
   ivaRate: number = 0;
   catalogoBancos: any[] = [];
   dataSource: any[] = []; // Array para almacenar los datos de los formularios
+  totalAcumulado: number = 0;
 
   //Parametros para la tabla
   //======================================================================================
@@ -110,6 +111,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
       to: 0,
     };
   //======================================================================================
+
   }
 
   loadCatalogo(): void {
@@ -220,6 +222,11 @@ export class ModalPagoSolicitudComponent implements OnInit {
     console.log('===============================');
     this.dataSource = [...this.dataSource, formData];
     console.log('Todos los registros:', this.dataSource);
+    this.calculateTotalAcumulado();
+  }
+
+  calculateTotalAcumulado(): void {
+    this.totalAcumulado = this.dataSource.reduce((sum, item) => sum + (parseFloat(item.valorPago) || 0), 0);
   }
 
 

@@ -137,17 +137,26 @@
               (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-transferencia>
 
-            <app-tabla
-              [data]="dataSource"
-              [displayedColumns]="displayedColumns"
-              [noPaginated]="!dataSource"
-              [tableParams]="tableParams">
-            </app-tabla>
+            <div class="result-table">
+              <app-tabla
+                [data]="dataSource"
+                [displayedColumns]="displayedColumns"
+                [noPaginated]="false"
+                [tableParams]="tableParams">
+              </app-tabla>
+            </div>
+
+            <!-- Mostrar el total acumulado de valorPago -->
+            <div class="total-acumulado">
+              Total acumulado: ${{ totalAcumulado | number:'1.2-2' }}
+            </div>
 
             <!-- Botón Recaudar dentro del cuadrante rojo -->
-            <button mat-raised-button color="warn" class="pay-now-button" (click)="onConfirm()">
-              Recaudar
-            </button>
+            <div class="button-container">
+              <button mat-raised-button color="warn" class="pay-now-button" (click)="onConfirm()">
+                Recaudar
+              </button>
+            </div>
           </div>
         </div>
 
