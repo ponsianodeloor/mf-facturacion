@@ -4,7 +4,7 @@ import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { DenominacionPayload } from '../../shared/interfaces/cajaDenominacionInterface';
 import { CajaAperturaCierre } from '../../shared/interfaces/cajaAperturaCierre';
-import { Iva } from '../interfaces/pago-solicitud.interface';
+import { Iva, SolicitudActoDetalle } from '../interfaces/pago-solicitud.interface';
 
 @Injectable({
   providedIn: 'root'
@@ -21,8 +21,10 @@ export class RecaudacionService {
   private msCajaDenominacion = environment.MS_DENOMINACION;
   private msAperturaCierre = environment.MS_APERTURACIERRA;
   private msActualizarEstadoCaja = environment.MS_ACTUALIZARESTADOCAJA;
+  private msSolicitudActoDetalle = environment.MS_SOLICITUD_ACTO_DETALLE;
 
  private endpointGetIva = environment.ENDPOINT_GET_IVA;
+ private endpointGetSolicitudActoDetalle = environment.ENDPOINT_GET_SOLICITUD_ACTO_DETALLE;
 
   constructor(private http: HttpClient) { }
 
@@ -89,6 +91,20 @@ export class RecaudacionService {
     return this.http.get<Iva>(
         `${this.apitelematico}${this.msParametrosSistemaPesnot}${this.endpointGetIva}`
     );
+  }
+
+  getSolicitudActoDetalle(idSolicitudActos: number, page: number,size: number,sortBy: string,sortDirection: string,): Observable<SolicitudActoDetalle[]> {
+
+    let params = new HttpParams()
+      .set('idSolicitudActos', idSolicitudActos.toString())
+      .set('page', page.toString())
+      .set('size', size.toString())
+      .set('sortBy', sortBy)
+      .set('sortDirection', sortDirection);
+
+    const url = `${this.apitelematico}${this.msSolicitudActoDetalle}${this.endpointGetSolicitudActoDetalle}`;
+
+    return this.http.get<SolicitudActoDetalle[]>(url, { params });
   }
 
 

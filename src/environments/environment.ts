@@ -19,6 +19,7 @@ export const environment = {
   MS_PESNOT_SERVICE: '/PESNOT-SERVICE/api',
   MS_GESTION_NOTARIAS_SERVIVCE: '/gestion-notarias-service/api',
   MS_PARAMETROS_SISTEMA_PESNOT: '/pesnot-resumen-service/api/parametros-sistema-pesnot',
+  MS_SOLICITUD_ACTO_DETALLE: '/pesnot-resumen-service/api/solicitud-actos-detalle-recaudacion',
 
   //endpoints for PARAMETROS_SISTEMA_PESNOT
   ENDPOINT_GET_IVA: '/valor-by-codigo/Tarifas del Iva/descripcion/4',
@@ -29,6 +30,9 @@ export const environment = {
 
   //ENDPOINTS
   ENDPOINT_REPORTE_AGENDAMIENTO: '/reporte-agendamiento-recaudacion',
+
+  //endpoints for MS_SOLICITUD_ACTO_DETALLE
+  ENDPOINT_GET_SOLICITUD_ACTO_DETALLE: '/indexPaginated',
 
   //VARIABLE O CONSTANTE
   V_TIPO_DEPOSITO: 'TIPO-DEPOSITO',

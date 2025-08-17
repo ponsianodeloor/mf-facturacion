@@ -82,17 +82,19 @@ export class ModalPagoSolicitudComponent implements OnInit {
     this.loadCatalogo();
     this.loadIvaRate();
     this.loadCatalogoBancos();
+    this.loadSolicitudActoDetalle();
     //console.log('Data received in modal dataSolicitud:', this.dataSolicitud);
     //console.log('apellidosNombres:', this.dataSolicitud?.apellidosNombres);
     this.selectedOption = 'Efectivo';
     // Limpiar datos anteriores cuando cambie el método de pago
     console.log('Limpiando datos anteriores...');
     this.dataSource = [];
-    this.solicitudActoDetalles = [
+    this.loadSolicitudActoDetalle();
+/*     this.solicitudActoDetalles = [
       { id: 1, idSolicitudActos: 100, idActoNotarial: 10, nombreActoNotarial: 'Escritura Pública', cantidad: 2, estado: 'Pendiente', fechaCrea: new Date('2025-08-14T09:00:00Z'), valorUnitario: 50, iva: 6, subtotalSinIva: 100, total: 112 },
       { id: 2, idSolicitudActos: 101, idActoNotarial: 11, nombreActoNotarial: 'Testamento', cantidad: 1, estado: 'Pagado', fechaCrea: new Date('2025-08-14T10:00:00Z'), valorUnitario: 80, iva: 9.6, subtotalSinIva: 80, total: 89.6 },
       { id: 3, idSolicitudActos: 102, idActoNotarial: 12, nombreActoNotarial: 'Poder Especial', cantidad: 3, estado: 'Anulado', fechaCrea: new Date('2025-08-14T11:00:00Z'), valorUnitario: 30, iva: 10.8, subtotalSinIva: 90, total: 100.8 }
-    ];
+    ]; */
 
 
       //Parametros para la tabla
@@ -158,6 +160,25 @@ export class ModalPagoSolicitudComponent implements OnInit {
       error: (error) => {
         console.error('Error al cargar el IVA:', error);
         this.ivaRate = 0; // Valor por defecto
+      }
+    });
+  }
+
+  loadSolicitudActoDetalle(): void {
+    const solicitudId = this.dataSolicitud?.id || 0; // Example parameter
+    const page = 1; // Default page
+    const size = 10; // Default size
+    const sortBy = 'id'; // Example sorting field
+    const sortDirection = 'desc'; // Example sorting direction
+
+    this.recaudacionService.getSolicitudActoDetalle(solicitudId, page, size, sortBy, sortDirection).subscribe({
+      next: (response: any) => {
+        //this.solicitudActoDetalles = response;
+        console.log('Solicitud Acto Detalle loaded:', response.data);
+        this.solicitudActoDetalles = response.data;
+      },
+      error: (error) => {
+        console.error('Error al cargar Solicitud Acto Detalle:', error);
       }
     });
   }
@@ -255,6 +276,8 @@ export class ModalPagoSolicitudComponent implements OnInit {
   }
 
 //======================================================================================
+
+
 
 
 
