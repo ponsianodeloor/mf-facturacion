@@ -83,19 +83,16 @@ export class ModalPagoSolicitudComponent implements OnInit {
     this.loadIvaRate();
     this.loadCatalogoBancos();
     this.loadSolicitudActoDetalle();
-    //console.log('Data received in modal dataSolicitud:', this.dataSolicitud);
-    //console.log('apellidosNombres:', this.dataSolicitud?.apellidosNombres);
+
+    console.log('Data received in modal:', this.data);
+    console.log('Estados de cobro:', this.data.estadosCobro);
+
     this.selectedOption = 'Efectivo';
     // Limpiar datos anteriores cuando cambie el método de pago
     console.log('Limpiando datos anteriores...');
     this.dataSource = [];
     this.loadSolicitudActoDetalle();
-/*     this.solicitudActoDetalles = [
-      { id: 1, idSolicitudActos: 100, idActoNotarial: 10, nombreActoNotarial: 'Escritura Pública', cantidad: 2, estado: 'Pendiente', fechaCrea: new Date('2025-08-14T09:00:00Z'), valorUnitario: 50, iva: 6, subtotalSinIva: 100, total: 112 },
-      { id: 2, idSolicitudActos: 101, idActoNotarial: 11, nombreActoNotarial: 'Testamento', cantidad: 1, estado: 'Pagado', fechaCrea: new Date('2025-08-14T10:00:00Z'), valorUnitario: 80, iva: 9.6, subtotalSinIva: 80, total: 89.6 },
-      { id: 3, idSolicitudActos: 102, idActoNotarial: 12, nombreActoNotarial: 'Poder Especial', cantidad: 3, estado: 'Anulado', fechaCrea: new Date('2025-08-14T11:00:00Z'), valorUnitario: 30, iva: 10.8, subtotalSinIva: 90, total: 100.8 }
-    ]; */
-
+    this.updateSolicitudActaEstadoCobradoProceso();
 
       //Parametros para la tabla
   //======================================================================================
@@ -277,6 +274,36 @@ export class ModalPagoSolicitudComponent implements OnInit {
 
 //======================================================================================
 
+executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): void {
+    this.recaudacionService.postUpdateSolicitudActaEstadoCobrado(idSolicitudActos, estadoCobrado).subscribe({
+      next: (response) => {
+        console.log('Estado cobrado actualizado exitosamente:', response);
+        this.toastr.success('Estado cobrado actualizado exitosamente.');
+      },
+      error: (error) => {
+        console.error('Error al actualizar estado cobrado:', error);
+        this.toastr.error('Error al actualizar estado cobrado.');
+      }
+    });
+  }
+
+  updateSolicitudActaEstadoCobradoProceso(): void {
+    const idSolicitudActos = this.dataSolicitud?.id || 0; // Obtener el ID de la solicitud desde los datos
+
+    // Buscar el estado cobrado correspondiente en this.data.estadosCobro
+    const estadoCobradoItem = this.data.estadosCobro.find(
+      (estado: any) => estado.nombre === environment.ESTADO_EN_PROCESO
+    );
+
+    const estadoCobrado = estadoCobradoItem?.id || 0; // Obtener el ID del estado cobrado
+
+    if (idSolicitudActos && estadoCobrado) {
+      this.executeUpdateEstadoCobrado(idSolicitudActos, estadoCobrado);
+    } else {
+      console.error('ID de solicitud o estado cobrado no válido:', { idSolicitudActos, estadoCobrado });
+      this.toastr.error('ID de solicitud o estado cobrado no válido.');
+    }
+  }
 
 
 

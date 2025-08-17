@@ -101,6 +101,7 @@ export class PrincipalComponent {
       .subscribe((lista) => {
         this.estadosCobro = lista ?? [];
         this.filtrarEstados(this.estadoCobroSearchCtrl.value ?? '');
+        console.log('Estados de cobro cargados:', this.estadosCobro);
       });
   }
 
@@ -199,7 +200,10 @@ export class PrincipalComponent {
       width: '60%',
       height: '80%',
       disableClose: true,
-      data: { dataSolicitud: solicitud }
+      data: { 
+        dataSolicitud: solicitud,
+        estadosCobro: this.estadosCobro
+      }
     });
 
     dialogRef.afterClosed().subscribe(resultado => {

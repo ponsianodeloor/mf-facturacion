@@ -22,9 +22,11 @@ export class RecaudacionService {
   private msAperturaCierre = environment.MS_APERTURACIERRA;
   private msActualizarEstadoCaja = environment.MS_ACTUALIZARESTADOCAJA;
   private msSolicitudActoDetalle = environment.MS_SOLICITUD_ACTO_DETALLE;
+  private msGestionSolicitudActo = environment.MS_GESTION_NOTARIAS_SOLICITUD_ACTOS;
 
  private endpointGetIva = environment.ENDPOINT_GET_IVA;
  private endpointGetSolicitudActoDetalle = environment.ENDPOINT_GET_SOLICITUD_ACTO_DETALLE;
+ private endpointPostSolicitudActoEstado = environment.ENDPOINT_POST_SOLICITUD_ACTO_ESTADO;
 
   constructor(private http: HttpClient) { }
 
@@ -106,6 +108,12 @@ export class RecaudacionService {
 
     return this.http.get<SolicitudActoDetalle[]>(url, { params });
   }
+
+  postUpdateSolicitudActaEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): Observable<any> {
+    const url = `${this.apitelematico}${this.msGestionSolicitudActo}${this.endpointPostSolicitudActoEstado}/${idSolicitudActos}/estado-cobrado/${estadoCobrado}`;
+    return this.http.post(url, {});
+  }
+
 
 
 }

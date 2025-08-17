@@ -20,6 +20,7 @@ export const environment = {
   MS_GESTION_NOTARIAS_SERVIVCE: '/gestion-notarias-service/api',
   MS_PARAMETROS_SISTEMA_PESNOT: '/pesnot-resumen-service/api/parametros-sistema-pesnot',
   MS_SOLICITUD_ACTO_DETALLE: '/pesnot-resumen-service/api/solicitud-actos-detalle-recaudacion',
+  MS_GESTION_NOTARIAS_SOLICITUD_ACTOS: '/gestion-notarias-service/api/solicitud_actos',
 
   //endpoints for PARAMETROS_SISTEMA_PESNOT
   ENDPOINT_GET_IVA: '/valor-by-codigo/Tarifas del Iva/descripcion/4',
@@ -31,6 +32,10 @@ export const environment = {
   //ENDPOINTS
   ENDPOINT_REPORTE_AGENDAMIENTO: '/reporte-agendamiento-recaudacion',
 
+
+  //endpoints for MS_SOLICITUD_ACTO
+  ENDPOINT_POST_SOLICITUD_ACTO_ESTADO: '/update-solicitud',
+
   //endpoints for MS_SOLICITUD_ACTO_DETALLE
   ENDPOINT_GET_SOLICITUD_ACTO_DETALLE: '/indexPaginated',
 
@@ -39,5 +44,12 @@ export const environment = {
   V_BANCO: 'BANCOS',
   V_ESTADOS_COBRO:'ESTADO_RECAUDACION',
   NEMONICO_MEDIOS_PAGO: 'MEDIO-PAGO-SOLICITUD-ACTAS',
+
+//ESTADO COBRO NEMONICO
+  ESTADO_POR_COBRAR: 'POR COBRAR',
+  ESTADO_PAGADO: 'PAGADO-E',
+  ESTADO_EN_PROCESO: 'EN PROCESO',
+
+
 };
 
