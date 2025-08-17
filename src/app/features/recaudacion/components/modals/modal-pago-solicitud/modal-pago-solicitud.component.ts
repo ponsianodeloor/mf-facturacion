@@ -92,7 +92,11 @@ export class ModalPagoSolicitudComponent implements OnInit {
     console.log('Limpiando datos anteriores...');
     this.dataSource = [];
     this.loadSolicitudActoDetalle();
-    this.updateSolicitudActaEstadoCobradoProceso();
+
+    const estadoCobradoItem = this.data.estadosCobro.find(
+      (estado: any) => estado.nemonico === environment.ESTADO_EN_PROCESO
+    );
+    this.updateSolicitudActaEstadoCobrado(estadoCobradoItem?.id);
 
       //Parametros para la tabla
   //======================================================================================
@@ -223,6 +227,11 @@ export class ModalPagoSolicitudComponent implements OnInit {
   }
 
   onClose(): void {
+    const estadoCobradoItem = this.data.estadosCobro.find(
+      (estado: any) => estado.nemonico === environment.ESTADO_POR_COBRAR
+    );
+
+    this.updateSolicitudActaEstadoCobrado(estadoCobradoItem?.id);
     this.dialogRef.close();
   }
 
@@ -287,15 +296,10 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
     });
   }
 
-  updateSolicitudActaEstadoCobradoProceso(): void {
+  updateSolicitudActaEstadoCobrado(estadoCobrado: number): void {
     const idSolicitudActos = this.dataSolicitud?.id || 0; // Obtener el ID de la solicitud desde los datos
 
     // Buscar el estado cobrado correspondiente en this.data.estadosCobro
-    const estadoCobradoItem = this.data.estadosCobro.find(
-      (estado: any) => estado.nombre === environment.ESTADO_EN_PROCESO
-    );
-
-    const estadoCobrado = estadoCobradoItem?.id || 0; // Obtener el ID del estado cobrado
 
     if (idSolicitudActos && estadoCobrado) {
       this.executeUpdateEstadoCobrado(idSolicitudActos, estadoCobrado);
