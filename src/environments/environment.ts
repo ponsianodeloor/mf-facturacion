@@ -35,6 +35,7 @@ export const environment = {
 
   //endpoints for MS_SOLICITUD_ACTO
   ENDPOINT_POST_SOLICITUD_ACTO_ESTADO: '/update-solicitud',
+  ENDPOINT_POST_SAVE_SOLICITUD_ACTO_RECAUDACION: '/store-recaudacion',
 
   //endpoints for MS_SOLICITUD_ACTO_DETALLE
   ENDPOINT_GET_SOLICITUD_ACTO_DETALLE: '/indexPaginated',

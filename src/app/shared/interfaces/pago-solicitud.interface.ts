@@ -1,12 +1,13 @@
-export interface PagoSolicitudActaInterface {
-  idSolicitud: number;
+export interface PagoSolicitudActaRequest {
+  id: number;
   estadoCobrado: number;
+  idCaja: number;
   Detalle: DetalleValoresPagados[];
 }
 
 
 export interface DetalleValoresPagados {
-  valorPago: number;
+  valorPagado: number;
   idCatalogoMedioPago: number;
   idCatalogoBanco: number;
   refTransferencia: string;

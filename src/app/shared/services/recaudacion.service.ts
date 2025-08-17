@@ -4,7 +4,7 @@ import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { DenominacionPayload } from '../../shared/interfaces/cajaDenominacionInterface';
 import { CajaAperturaCierre } from '../../shared/interfaces/cajaAperturaCierre';
-import { Iva, SolicitudActoDetalle } from '../interfaces/pago-solicitud.interface';
+import { Iva, PagoSolicitudActaRequest, SolicitudActoDetalle } from '../interfaces/pago-solicitud.interface';
 
 @Injectable({
   providedIn: 'root'
@@ -24,9 +24,10 @@ export class RecaudacionService {
   private msSolicitudActoDetalle = environment.MS_SOLICITUD_ACTO_DETALLE;
   private msGestionSolicitudActo = environment.MS_GESTION_NOTARIAS_SOLICITUD_ACTOS;
 
- private endpointGetIva = environment.ENDPOINT_GET_IVA;
- private endpointGetSolicitudActoDetalle = environment.ENDPOINT_GET_SOLICITUD_ACTO_DETALLE;
- private endpointPostSolicitudActoEstado = environment.ENDPOINT_POST_SOLICITUD_ACTO_ESTADO;
+  private endpointGetIva = environment.ENDPOINT_GET_IVA;
+  private endpointGetSolicitudActoDetalle = environment.ENDPOINT_GET_SOLICITUD_ACTO_DETALLE;
+  private endpointPostSolicitudActoEstado = environment.ENDPOINT_POST_SOLICITUD_ACTO_ESTADO;
+  private endpointPostSaveSolicitudActoRecaudacion = environment.ENDPOINT_POST_SAVE_SOLICITUD_ACTO_RECAUDACION;
 
   constructor(private http: HttpClient) { }
 
@@ -112,6 +113,12 @@ export class RecaudacionService {
   postUpdateSolicitudActaEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): Observable<any> {
     const url = `${this.apitelematico}${this.msGestionSolicitudActo}${this.endpointPostSolicitudActoEstado}/${idSolicitudActos}/estado-cobrado/${estadoCobrado}`;
     return this.http.post(url, {});
+  }
+
+
+  postSaveRecaudacion(data:PagoSolicitudActaRequest): Observable<any> {
+    const url = `${this.apitelematico}${this.msGestionSolicitudActo}${this.endpointPostSaveSolicitudActoRecaudacion}`;
+    return this.http.post(url, data);
   }
 
 

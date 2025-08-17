@@ -9,7 +9,7 @@ import { CatalogoAuxiliarService } from '../../../../../shared/services/catalogo
 import { RecaudacionService } from '../../../../../shared/services/recaudacion.service';
 import { FormPagoEfectivoComponent } from '../../forms/form-pago-efectivo/form-pago-efectivo.component';
 import { environment } from '../../../../../../environments/environment';
-import { Iva, SolicitudActoDetalle } from '../../../../../shared/interfaces/pago-solicitud.interface';
+import { Iva, SolicitudActoDetalle, PagoSolicitudActaRequest } from '../../../../../shared/interfaces/pago-solicitud.interface';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatOptionModule } from '@angular/material/core';
@@ -96,7 +96,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
     const estadoCobradoItem = this.data.estadosCobro.find(
       (estado: any) => estado.nemonico === environment.ESTADO_EN_PROCESO
     );
-    this.updateSolicitudActaEstadoCobrado(estadoCobradoItem?.id);
+    this.updateSolicitudActaEstadoCobrado(this.dataSolicitud?.id || 0,estadoCobradoItem?.id);
 
       //Parametros para la tabla
   //======================================================================================
@@ -231,11 +231,14 @@ export class ModalPagoSolicitudComponent implements OnInit {
       (estado: any) => estado.nemonico === environment.ESTADO_POR_COBRAR
     );
 
-    this.updateSolicitudActaEstadoCobrado(estadoCobradoItem?.id);
+    this.updateSolicitudActaEstadoCobrado(this.dataSolicitud?.id || 0,estadoCobradoItem?.id);
     this.dialogRef.close();
   }
 
   onConfirm(): void {
+
+    this.saveRecaudacion();
+
     this.dialogRef.close({
       confirmed: true,
       selectedOption: this.selectedOption
@@ -296,10 +299,8 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
     });
   }
 
-  updateSolicitudActaEstadoCobrado(estadoCobrado: number): void {
-    const idSolicitudActos = this.dataSolicitud?.id || 0; // Obtener el ID de la solicitud desde los datos
-
-    // Buscar el estado cobrado correspondiente en this.data.estadosCobro
+  updateSolicitudActaEstadoCobrado(idSolicitudActos:number,estadoCobrado: number): void {
+    //const idSolicitudActos = this.dataSolicitud?.id || 0; // Obtener el ID de la solicitud desde los datos
 
     if (idSolicitudActos && estadoCobrado) {
       this.executeUpdateEstadoCobrado(idSolicitudActos, estadoCobrado);
@@ -309,6 +310,46 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
     }
   }
 
+  executeSaveRecaudacion(payload: PagoSolicitudActaRequest): void {
+    this.recaudacionService.postSaveRecaudacion(payload).subscribe({
+      next: (response) => {
+        console.log('Recaudación guardada exitosamente:', response);
+        this.toastr.success('Recaudación guardada exitosamente.');
+      },
+      error: (error) => {
+        console.error('Error al guardar recaudación:', error);
+        this.toastr.error('Error al guardar recaudación.');
+      }
+    });
+  }
+
+  saveRecaudacion(): void {
+    const id = this.dataSolicitud?.id || 0; // Obtener el ID de la solicitud desde los datos
+    const estadoCobradoItem = this.data.estadosCobro.find(
+      (estado: any) => estado.nemonico === environment.ESTADO_PAGADO
+    );
+    const estadoCobrado = estadoCobradoItem?.id || 0; // Obtener el ID del estado cobrado
+
+    const payload: PagoSolicitudActaRequest = {
+      id,
+      estadoCobrado,
+      idCaja: 1, // Ejemplo de ID de caja, ajustar según sea necesario
+      Detalle: this.dataSource.map(item => ({
+        valorPagado: item.valorPago,
+        idCatalogoMedioPago: item.idCatalogoMedioPago,
+        idCatalogoBanco: item.idCatalogoBanco,
+        refTransferencia: item.refTransferencia
+      }))
+    };
+
+    if (id && estadoCobrado && payload.Detalle.length > 0) {
+      console.log('Recaudación a guardar:', payload);
+      this.executeSaveRecaudacion(payload);
+    } else {
+      console.error('Datos de recaudación no válidos:', payload);
+      this.toastr.error('Datos de recaudación no válidos.');
+    }
+  }
 
 
 
