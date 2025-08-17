@@ -62,16 +62,16 @@
           <div class="totals">
             <div class="total-row">
               <span>Items ({{ solicitudActoDetalles.length }})</span>
-              <span>${{ getSubtotal() | number:'1.2-2' }}</span>
+              <span>${{ dataSolicitudSubtotal | number:'1.2-2' }}</span>
             </div>
             <div class="total-row">
               <!-- <span>IVA ({{ (getIvaTotal() / getSubtotal() * 100) | number:'1.0-0' }}%)</span> -->
               <span>IVA ({{ ivaRate | number:'1.0-0' }}%)</span>
-              <span>${{ getIvaTotal() | number:'1.2-2' }}</span>
+              <span>${{ dataSolicitudIva | number:'1.2-2' }}</span>
             </div>
             <div class="total-row final-total">
               <strong>Total</strong>
-              <strong>${{ getTotal() | number:'1.2-2' }}</strong>
+              <strong>${{ dataSolicitudTotal | number:'1.2-2' }}</strong>
             </div>
           </div>
         </div>

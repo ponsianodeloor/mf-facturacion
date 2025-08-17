@@ -47,11 +47,17 @@ export class ModalPagoSolicitudComponent implements OnInit {
   isLoading = false;
   selectedOption: string | null = null;
   solicitudActoDetalles: SolicitudActoDetalle[] = [];
-  dataSolicitud: ReporteAgendamiento;
   ivaRate: number = 0;
   catalogoBancos: any[] = [];
   dataSource: any[] = []; // Array para almacenar los datos de los formularios
   totalAcomulado: number = 0;
+  totalFactura: number = 0;
+  dataSolicitud: ReporteAgendamiento;
+  dataSolicitudSubtotal: number = 0;
+  dataSolicitudIva: number = 0;
+  dataSolicitudTotal: number = 0;
+  dataSolicitudVerificacion: ReporteAgendamiento;
+
 
   //Parametros para la tabla
   //======================================================================================
@@ -76,13 +82,16 @@ export class ModalPagoSolicitudComponent implements OnInit {
     private toastr: ToastrService
   ) {
     this.dataSolicitud = this.data.dataSolicitud;
+    this.dataSolicitudSubtotal = this.data.dataSolicitud.subtotal;
+    this.dataSolicitudIva = this.data.dataSolicitud.iva;
+    this.dataSolicitudTotal = this.data.dataSolicitud.total;
   }
 
   ngOnInit(): void {
+
     this.loadCatalogo();
     this.loadIvaRate();
     this.loadCatalogoBancos();
-    this.loadSolicitudActoDetalle();
 
     //console.log('Data received in modal:', this.data);
     //console.log('Estados de cobro:', this.data.estadosCobro);
@@ -97,6 +106,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
       (estado: any) => estado.nemonico === environment.ESTADO_EN_PROCESO
     );
     this.updateSolicitudActaEstadoCobrado(this.dataSolicitud?.id || 0,estadoCobradoItem?.id);
+
 
       //Parametros para la tabla
   //======================================================================================
@@ -198,7 +208,10 @@ export class ModalPagoSolicitudComponent implements OnInit {
   }
 
   getTotal(): number {
-    return this.solicitudActoDetalles.reduce((sum, item) => sum + item.total, 0);
+    this.totalFactura = this.solicitudActoDetalles.reduce((sum, item) => sum + item.total, 0);
+    //this.totalFactura=200;
+    console.log('Total Factura:', this.totalFactura);
+    return this.totalFactura;
   }
 
   formatDateToSpanish(dateString: string): string {
@@ -350,6 +363,35 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
       this.toastr.error('Datos de recaudación no válidos.');
     }
   }
+
+  executeGetReporteAgendamientoSolicitudActoID(id: number): void {
+    this.recaudacionService.getReporteAgendamientoSolicitudActoID(id).subscribe({
+      next: (response) => {
+        console.log('Reporte Agendamiento obtenido:', response.data);
+      },
+      error: (error) => {
+        console.error('Error al obtener Reporte Agendamiento:', error);
+      }
+    });
+  }
+
+  executeGetFirstReporteAgendamientoSolicitudActoID(id: number): void {
+    this.recaudacionService.getReporteAgendamientoSolicitudActoID(id).subscribe({
+      next: (response) => {
+        this.dataSolicitudVerificacion = response.data?.[0];
+        console.log('Primer registro del reporte:', this.dataSolicitudVerificacion);
+      },
+      error: (error) => {
+        console.error('Error al obtener el primer registro del reporte:', error);
+      }
+    });
+  }
+
+  async getReporteAgendamientoSolicitudActa(): Promise<void> {
+    const id = this.dataSolicitud?.id || 0; // Obtener el ID de la solicitud desde los datos
+    await this.executeGetFirstReporteAgendamientoSolicitudActoID(id);
+  }
+
 
 
 

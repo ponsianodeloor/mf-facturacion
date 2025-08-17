@@ -11,6 +11,7 @@ import { CommonModule } from '@angular/common';
 import { MoneyDirective } from '../../../../../shared/directives/money.directive';
 import { environment } from '../../../../../../environments/environment';
 import { CatalogoAuxiliarService } from '../../../../../shared/services/catalogo-auxiliar.service';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-form-pago-tarjeta',
@@ -25,8 +26,10 @@ export class FormPagoTarjetaComponent {
   form: FormGroup;
   isLoading = false;
   catalogoBancos: any[] = [];
+  cantAcomulada: number = 0;
+  cantTotal: number = 0;
 
-  constructor(private fb: FormBuilder, private catalogoService: CatalogoAuxiliarService) {
+  constructor(private fb: FormBuilder, private catalogoService: CatalogoAuxiliarService,private toastr: ToastrService) {
     this.form = this.fb.group({
       valorPago: [null, [Validators.required, Validators.min(0)]],
       idCatalogoMedioPago: [null],
@@ -38,10 +41,23 @@ export class FormPagoTarjetaComponent {
     ngOnInit(): void {
     this.catalogoBancos = this.data.catalogoBancos;
     //console.log('Catalogo Bancos recibidos:', this.catalogoBancos);
-    console.log('Input data recibida Formulario transferencia:', this.data);
+    //console.log('Input data recibida Formulario transferencia:', this.data);
+    console.log('Datos recibidos del formulario padre:', this.data);
+    console.log('Cantidad Acomulada:', this.data.acomulado);
+    this.cantAcomulada = this.data.acomulado;
+    this.cantTotal = isNaN(Number(this.data.total)) ? 0 : Number(this.data.total);
   }
 
   onSubmit(): void {
+    this.cantAcomulada= isNaN(Number(this.data.acomulado)) ? 0 : Number(this.data.acomulado)  +  (isNaN(Number(this.form.value.valorPago)) ? 0 : Number(this.form.value.valorPago));
+    console.log('Cantidad Acomulada actualizada:', this.cantAcomulada);
+
+    if (this.cantAcomulada > this.cantTotal) {
+      console.warn('La cantidad ingresada excede el total.');
+      this.toastr.error('La cantidad ingresada excede el total.');
+      return;
+    }
+
     if (this.form.valid) {
       const formData = {
         ...this.form.value,

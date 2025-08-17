@@ -121,6 +121,12 @@ export class RecaudacionService {
     return this.http.post(url, data);
   }
 
+  getReporteAgendamientoSolicitudActoID(id: number): Observable<any> {
+    let params = new HttpParams()
+      .set('id', id.toString());
 
+    const url = `${this.apitelematico}${this.msgestionnotariasservivce}${this.endpointreporteagendamiento}`;
+    return this.http.get(url, { params });
+  }
 
 }
