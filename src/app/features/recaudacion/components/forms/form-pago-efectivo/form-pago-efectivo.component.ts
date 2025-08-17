@@ -39,7 +39,7 @@ export class FormPagoEfectivoComponent {
     console.log('Cantidad Acomulada:', this.data.acomulado);
     console.log('Cantidad Total:', this.data.total);
     this.cantAcomulada = this.data.acomulado;
-    this.cantTotal = isNaN(Number(this.data.total)) ? 0 : Number(this.data.total);
+    this.cantTotal = Number(this.data.total);
   }
 
   onSubmit(): void {

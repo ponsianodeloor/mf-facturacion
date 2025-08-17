@@ -249,13 +249,18 @@ export class ModalPagoSolicitudComponent implements OnInit {
   }
 
   onConfirm(): void {
+    if (this.dataSolicitudTotal === this.totalAcomulado) {
+      this.saveRecaudacion();
 
-    this.saveRecaudacion();
-
-    this.dialogRef.close({
-      confirmed: true,
-      selectedOption: this.selectedOption
-    });
+      this.dialogRef.close({
+        confirmed: true,
+        selectedOption: this.selectedOption
+      });
+    }
+    else{
+      this.toastr.error('El pago total debe ser igual a la suma de los pagos realizados.');
+      return;
+    }
   }
 
   // Método para manejar los datos del formulario

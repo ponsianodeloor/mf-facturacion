@@ -45,7 +45,7 @@ export class FormPagoTarjetaComponent {
     console.log('Datos recibidos del formulario padre:', this.data);
     console.log('Cantidad Acomulada:', this.data.acomulado);
     this.cantAcomulada = this.data.acomulado;
-    this.cantTotal = isNaN(Number(this.data.total)) ? 0 : Number(this.data.total);
+    this.cantTotal = Number(this.data.total);
   }
 
   onSubmit(): void {
