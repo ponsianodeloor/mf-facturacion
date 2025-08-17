@@ -32,7 +32,7 @@ export class FormPagoEfectivoComponent {
   }
 
   ngOnInit(): void {
-    //console.log('Datos recibidos del formulario padre:', this.data);
+    console.log('Datos recibidos del formulario padre:', this.data);
   }
 
   onSubmit(): void {

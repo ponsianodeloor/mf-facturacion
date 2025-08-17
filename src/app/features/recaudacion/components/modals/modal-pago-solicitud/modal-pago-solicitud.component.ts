@@ -51,7 +51,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
   ivaRate: number = 0;
   catalogoBancos: any[] = [];
   dataSource: any[] = []; // Array para almacenar los datos de los formularios
-  totalAcumulado: number = 0;
+  totalAcomulado: number = 0;
 
   //Parametros para la tabla
   //======================================================================================
@@ -84,12 +84,12 @@ export class ModalPagoSolicitudComponent implements OnInit {
     this.loadCatalogoBancos();
     this.loadSolicitudActoDetalle();
 
-    console.log('Data received in modal:', this.data);
-    console.log('Estados de cobro:', this.data.estadosCobro);
+    //console.log('Data received in modal:', this.data);
+    //console.log('Estados de cobro:', this.data.estadosCobro);
 
     this.selectedOption = 'Efectivo';
     // Limpiar datos anteriores cuando cambie el método de pago
-    console.log('Limpiando datos anteriores...');
+    //console.log('Limpiando datos anteriores...');
     this.dataSource = [];
     this.loadSolicitudActoDetalle();
 
@@ -143,7 +143,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
       next: (response) => {
         this.catalogoBancos = response;
         this.isLoading = false;
-        console.log('Catalogo Bancos loaded:', this.catalogoBancos);
+        //console.log('Catalogo Bancos loaded:', this.catalogoBancos);
       },
       error: (error) => {
         console.error('Error al cargar el catálogo:', error);
@@ -175,7 +175,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
     this.recaudacionService.getSolicitudActoDetalle(solicitudId, page, size, sortBy, sortDirection).subscribe({
       next: (response: any) => {
         //this.solicitudActoDetalles = response;
-        console.log('Solicitud Acto Detalle loaded:', response.data);
+        //console.log('Solicitud Acto Detalle loaded:', response.data);
         this.solicitudActoDetalles = response.data;
       },
       error: (error) => {
@@ -186,7 +186,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
 
   onOptionSelected(option: any): void {
     this.selectedOption = option;
-    console.log('Opción seleccionada:', option);
+    //console.log('Opción seleccionada:', option);
   }
 
   getSubtotal(): number {
@@ -248,15 +248,15 @@ export class ModalPagoSolicitudComponent implements OnInit {
   // Método para manejar los datos del formulario
   onFormDataSaved(formData: any): void {
     // Agregar el nuevo registro al array
-    console.log('Datos del formulario guardados:', formData);
-    console.log('===============================');
+    //console.log('Datos del formulario guardados:', formData);
+    //console.log('===============================');
     this.dataSource = [...this.dataSource, formData];
-    console.log('Todos los registros:', this.dataSource);
-    this.calculateTotalAcumulado();
+    //console.log('Todos los registros:', this.dataSource);
+    this.calculateTotalAcomulado();
   }
 
-  calculateTotalAcumulado(): void {
-    this.totalAcumulado = this.dataSource.reduce((sum, item) => sum + (parseFloat(item.valorPago) || 0), 0);
+  calculateTotalAcomulado(): void {
+    this.totalAcomulado = this.dataSource.reduce((sum, item) => sum + (parseFloat(item.valorPago) || 0), 0);
   }
 
 
@@ -289,7 +289,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
 executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): void {
     this.recaudacionService.postUpdateSolicitudActaEstadoCobrado(idSolicitudActos, estadoCobrado).subscribe({
       next: (response) => {
-        console.log('Estado cobrado actualizado exitosamente:', response);
+        //console.log('Estado cobrado actualizado exitosamente:', response);
         this.toastr.success('Estado cobrado actualizado exitosamente.');
       },
       error: (error) => {
@@ -313,7 +313,7 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
   executeSaveRecaudacion(payload: PagoSolicitudActaRequest): void {
     this.recaudacionService.postSaveRecaudacion(payload).subscribe({
       next: (response) => {
-        console.log('Recaudación guardada exitosamente:', response);
+        //console.log('Recaudación guardada exitosamente:', response);
         this.toastr.success('Recaudación guardada exitosamente.');
       },
       error: (error) => {
@@ -343,7 +343,7 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
     };
 
     if (id && estadoCobrado && payload.Detalle.length > 0) {
-      console.log('Recaudación a guardar:', payload);
+      //console.log('Recaudación a guardar:', payload);
       this.executeSaveRecaudacion(payload);
     } else {
       console.error('Datos de recaudación no válidos:', payload);

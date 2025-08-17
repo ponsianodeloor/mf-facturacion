@@ -36,7 +36,7 @@ export class FormPagoTransferenciaComponent {
 
     ngOnInit(): void {
     this.catalogoBancos = this.data.catalogoBancos;
-    console.log('Catalogo Bancos recibidos:', this.catalogoBancos);
+    //console.log('Catalogo Bancos recibidos:', this.catalogoBancos);
     console.log('Input data recibida Formulario transferencia:', this.data);
   }
 

@@ -110,7 +110,9 @@
               *ngIf="selectedOption === 'Efectivo'"
               [data]="{
                 solicitud: dataSolicitud,
-                total: getTotal()
+                total: getTotal(),
+                catalogoBancos: catalogoBancos,
+                acomulado: totalAcomulado
               }"
               (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-efectivo>
@@ -121,7 +123,8 @@
               [data]="{
                 solicitud: dataSolicitud,
                 total: getTotal(),
-                catalogoBancos: catalogoBancos
+                catalogoBancos: catalogoBancos,
+                acomulado: totalAcomulado
               }"
               (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-tarjeta>
@@ -132,7 +135,8 @@
               [data]="{
                 solicitud: dataSolicitud,
                 total: getTotal(),
-                catalogoBancos: catalogoBancos
+                catalogoBancos: catalogoBancos,
+                acomulado: totalAcomulado
               }"
               (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-transferencia>
@@ -146,9 +150,9 @@
               </app-tabla>
             </div>
 
-            <!-- Mostrar el total acumulado de valorPago -->
-            <div class="total-acumulado">
-              Total acumulado: ${{ totalAcumulado | number:'1.2-2' }}
+            <!-- Mostrar el total acomulado de valorPago -->
+            <div class="total-acomulado">
+              Total acomulado: ${{ totalAcomulado | number:'1.2-2' }}
             </div>
 
             <!-- Botón Recaudar dentro del cuadrante rojo -->
