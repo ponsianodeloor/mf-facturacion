@@ -32,7 +32,6 @@ export const environment = {
   //ENDPOINTS
   ENDPOINT_REPORTE_AGENDAMIENTO: '/reporte-agendamiento-recaudacion',
 
-
   //endpoints for MS_SOLICITUD_ACTO
   ENDPOINT_POST_SOLICITUD_ACTO_ESTADO: '/update-solicitud',
   ENDPOINT_POST_SAVE_SOLICITUD_ACTO_RECAUDACION: '/store-recaudacion',
@@ -50,7 +49,4 @@ export const environment = {
   ESTADO_POR_COBRAR: 'POR COBRAR',
   ESTADO_PAGADO: 'PAGADO-E',
   ESTADO_EN_PROCESO: 'EN PROCESO',
-
-
 };
-
