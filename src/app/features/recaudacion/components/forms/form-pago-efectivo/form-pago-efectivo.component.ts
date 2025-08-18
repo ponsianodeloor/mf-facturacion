@@ -8,6 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { CommonModule } from '@angular/common';
 import { MoneyDirective } from '../../../../../shared/directives/money.directive';
 import { ToastrService } from 'ngx-toastr';
+import { environment } from '../../../../../../environments/environment';
 
 @Component({
   selector: 'app-form-pago-efectivo',
@@ -40,6 +41,10 @@ export class FormPagoEfectivoComponent {
     console.log('Cantidad Total:', this.data.total);
     this.cantAcomulada = this.data.acomulado;
     this.cantTotal = Number(this.data.total);
+
+    // Set default value for idCatalogoMedioPago
+    const defaultMedioPago = this.data.tipoPago.find((tipo: any) => tipo.nemonico === environment.PAGO_EFECTIVO)?.id;
+    this.form.patchValue({ idCatalogoMedioPago: defaultMedioPago });
   }
 
   onSubmit(): void {

@@ -87,14 +87,13 @@ export class ModalPagoSolicitudComponent implements OnInit {
     this.dataSolicitudTotal = this.data.dataSolicitud.total;
   }
 
-  ngOnInit(): void {
-
-    this.loadCatalogo();
+  async ngOnInit(): Promise<void> {
+    console.log('Iniciando ModalPagoSolicitudComponent', this.data);
+    console.log('Iniciando ModalPagoSolicitudComponent Caja', this.data.idCaja);
+    await this.loadCatalogo();
     this.loadIvaRate();
     this.loadCatalogoBancos();
-
-    //console.log('Data received in modal:', this.data);
-    //console.log('Estados de cobro:', this.data.estadosCobro);
+    await this.getReporteAgendamientoSolicitudActa();
 
     this.selectedOption = 'Efectivo';
     // Limpiar datos anteriores cuando cambie el método de pago
@@ -105,7 +104,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
     const estadoCobradoItem = this.data.estadosCobro.find(
       (estado: any) => estado.nemonico === environment.ESTADO_EN_PROCESO
     );
-    this.updateSolicitudActaEstadoCobrado(this.dataSolicitud?.id || 0,estadoCobradoItem?.id);
+    this.updateSolicitudActaEstadoCobrado(this.dataSolicitud?.id || 0, estadoCobradoItem?.id);
 
 
       //Parametros para la tabla
@@ -127,22 +126,18 @@ export class ModalPagoSolicitudComponent implements OnInit {
 
   }
 
-  loadCatalogo(): void {
+  async loadCatalogo(): Promise<void> {
     this.isLoading = true;
     const nemonico = environment.NEMONICO_MEDIOS_PAGO; // Ejemplo de nemónico
 
-    this.catalogoService.getCatalogoAuxiliar(nemonico).subscribe({
-      next: (response) => {
-        this.catalogoItems = response;
-        this.isLoading = false;
-        //console.log('Catalogo loaded:', response);
-      },
-      error: (error) => {
-        console.error('Error al cargar el catálogo:', error);
-        this.isLoading = false;
-      }
-    });
-
+    try {
+      const response = await this.catalogoService.getCatalogoAuxiliar(nemonico).toPromise();
+      this.catalogoItems = response;
+    } catch (error) {
+      console.error('Error al cargar el catálogo:', error);
+    } finally {
+      this.isLoading = false;
+    }
   }
 
     loadCatalogoBancos(): void {
@@ -251,6 +246,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
   onConfirm(): void {
     if (this.dataSolicitudTotal === this.totalAcomulado) {
       this.saveRecaudacion();
+      //this.recaudacionService.generateComprobantePagoPdf(this.dataSolicitud?.id);
 
       this.dialogRef.close({
         confirmed: true,
@@ -342,6 +338,7 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
   }
 
   saveRecaudacion(): void {
+    console.log('Guardando recaudación...', this.dataSource);
     const id = this.dataSolicitud?.id || 0; // Obtener el ID de la solicitud desde los datos
     const estadoCobradoItem = this.data.estadosCobro.find(
       (estado: any) => estado.nemonico === environment.ESTADO_PAGADO
@@ -351,8 +348,8 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
     const payload: PagoSolicitudActaRequest = {
       id,
       estadoCobrado,
-      idCaja: 1, // Ejemplo de ID de caja, ajustar según sea necesario
-      Detalle: this.dataSource.map(item => ({
+      idCaja: this.data.idCaja || 1, // Si viene undefined se pone 1
+      pagos: this.dataSource.map(item => ({
         valorPagado: item.valorPago,
         idCatalogoMedioPago: item.idCatalogoMedioPago,
         idCatalogoBanco: item.idCatalogoBanco,
@@ -360,7 +357,7 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
       }))
     };
 
-    if (id && estadoCobrado && payload.Detalle.length > 0) {
+    if (id && estadoCobrado && payload.pagos.length > 0) {
       //console.log('Recaudación a guardar:', payload);
       this.executeSaveRecaudacion(payload);
     } else {
@@ -369,7 +366,7 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
     }
   }
 
-  executeGetReporteAgendamientoSolicitudActoID(id: number): void {
+/*   executeGetReporteAgendamientoSolicitudActoID(id: number): void {
     this.recaudacionService.getReporteAgendamientoSolicitudActoID(id).subscribe({
       next: (response) => {
         console.log('Reporte Agendamiento obtenido:', response.data);
@@ -378,12 +375,13 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
         console.error('Error al obtener Reporte Agendamiento:', error);
       }
     });
-  }
+  } */
 
-  executeGetFirstReporteAgendamientoSolicitudActoID(id: number): void {
+  executeGetReporteAgendamientoSolicitudActoID(id: number): void {
+    console.log('Consultando Solicitud Acto Actual');
     this.recaudacionService.getReporteAgendamientoSolicitudActoID(id).subscribe({
       next: (response) => {
-        this.dataSolicitudVerificacion = response.data?.[0];
+        this.dataSolicitudVerificacion = response;
         console.log('Primer registro del reporte:', this.dataSolicitudVerificacion);
       },
       error: (error) => {
@@ -394,10 +392,7 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
 
   async getReporteAgendamientoSolicitudActa(): Promise<void> {
     const id = this.dataSolicitud?.id || 0; // Obtener el ID de la solicitud desde los datos
-    await this.executeGetFirstReporteAgendamientoSolicitudActoID(id);
+    await this.executeGetReporteAgendamientoSolicitudActoID(id);
   }
-
-
-
 
 }
