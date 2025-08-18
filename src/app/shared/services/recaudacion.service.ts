@@ -73,7 +73,7 @@ export class RecaudacionService {
       .set('idNotaria', idNotaria)
       .set('estadosCaja', estadosCaja);
 
-    return this.http.get(`${this.apiDashboard}${this.msActualizarEstadoCaja}?where[idNotaria]`, { params });
+    return this.http.get(`${this.apiDashboard}${this.msActualizarEstadoCaja}?where?`, { params });
   }
 
   getCajasIdNotaria(idNotaria: number): Observable<any> {
@@ -100,11 +100,11 @@ export class RecaudacionService {
   }
   getIvaRate(): Observable<Iva> {
     return this.http.get<Iva>(
-        `${this.apitelematico}${this.msParametrosSistemaPesnot}${this.endpointGetIva}`
+      `${this.apitelematico}${this.msParametrosSistemaPesnot}${this.endpointGetIva}`
     );
   }
 
-  getSolicitudActoDetalle(idSolicitudActos: number, page: number,size: number,sortBy: string,sortDirection: string,): Observable<SolicitudActoDetalle[]> {
+  getSolicitudActoDetalle(idSolicitudActos: number, page: number, size: number, sortBy: string, sortDirection: string,): Observable<SolicitudActoDetalle[]> {
 
     let params = new HttpParams()
       .set('idSolicitudActos', idSolicitudActos.toString())
@@ -124,7 +124,7 @@ export class RecaudacionService {
   }
 
 
-  postSaveRecaudacion(data:PagoSolicitudActaRequest): Observable<any> {
+  postSaveRecaudacion(data: PagoSolicitudActaRequest): Observable<any> {
     const url = `${this.apitelematico}${this.msGestionSolicitudActo}${this.endpointPostSaveSolicitudActoRecaudacion}`;
     return this.http.post(url, data);
   }

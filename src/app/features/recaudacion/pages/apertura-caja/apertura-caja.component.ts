@@ -43,7 +43,15 @@ export class AperturaCajaComponent {
 
   ngOnInit(): void {
     this.idPersona = localStorage.getItem("idPersona");
-    this.idNotaria = localStorage.getItem("idNotaria");
+    const usuarioData = localStorage.getItem("userSelected");
+    if (usuarioData) {
+      const usuario = JSON.parse(usuarioData);
+      this.idNotaria = usuario.idNotaria;
+    } else {
+      console.warn("No se encontró el usuario en localStorage");
+    }
+
+    console.log(' this.idNotaria=', this.idNotaria);
 
     this.catalogoAuxiliarService.getCatalogoAuxiliar('ESTADO_CAJA').subscribe({
       next: (data) => {
@@ -197,7 +205,8 @@ export class AperturaCajaComponent {
                       total: this.total.toFixed(2),
                       caja: Number(this.cajaSeleccionada ?? 0),
                       notaria: Number(this.idNotaria)
-                    }  });
+                    }
+                  });
                 });
 
               },
