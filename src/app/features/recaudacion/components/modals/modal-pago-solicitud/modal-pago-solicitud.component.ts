@@ -353,7 +353,7 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
       id,
       estadoCobrado,
       idCaja: 1, // Ejemplo de ID de caja, ajustar según sea necesario
-      Detalle: this.dataSource.map(item => ({
+      pagos: this.dataSource.map(item => ({
         valorPagado: item.valorPago,
         idCatalogoMedioPago: item.idCatalogoMedioPago,
         idCatalogoBanco: item.idCatalogoBanco,
@@ -361,7 +361,7 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
       }))
     };
 
-    if (id && estadoCobrado && payload.Detalle.length > 0) {
+    if (id && estadoCobrado && payload.pagos.length > 0) {
       //console.log('Recaudación a guardar:', payload);
       this.executeSaveRecaudacion(payload);
     } else {
