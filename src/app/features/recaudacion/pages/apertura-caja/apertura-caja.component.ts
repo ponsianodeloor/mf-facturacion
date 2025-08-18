@@ -20,6 +20,7 @@ export class AperturaCajaComponent {
   cajaAbierta: number;
   cajaPausada: number;
   cajaCerrada: number;
+  idOperacion: number;
   tieneCajaAbierta: boolean = false;
 
   cajas = [];
@@ -230,6 +231,7 @@ export class AperturaCajaComponent {
                 // Actualizar estado de la caja
                 this.recaudacionService.getActualizarEstadoCaja(this.cajaSeleccionada, this.cajaAbierta.toString())
                   .subscribe(resp => {
+
                     console.log('Caja actualizada', resp);
                   });
 
@@ -244,7 +246,8 @@ export class AperturaCajaComponent {
                     state: {
                       total: this.total.toFixed(2),
                       caja: Number(this.cajaSeleccionada ?? 0),
-                      notaria: Number(this.idNotaria)
+                      notaria: Number(this.idNotaria),
+                      idOperacion: this.idOperacion ?? 1
                     }
                   });
                 });
