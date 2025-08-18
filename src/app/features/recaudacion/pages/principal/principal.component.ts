@@ -12,7 +12,6 @@ import { RecaudacionService } from "../../../../shared/services/recaudacion.serv
 import { ReporteAgendamiento } from "../../../../shared/interfaces/reporte-agendamiento"
 import { ModalPagoSolicitudComponent } from '../../components/modals/modal-pago-solicitud/modal-pago-solicitud.component';
 import { ActivatedRoute } from '@angular/router';
-import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
 import {response} from "express";
 
@@ -65,8 +64,7 @@ export class PrincipalComponent {
     private fb: FormBuilder,
     private catalogoAuxiliarService: CatalogoAuxiliarService,
     private recaudacionService: RecaudacionService,
-    private route: ActivatedRoute,
-    private router: Router
+    private route: ActivatedRoute
   ) {
     this.form = this.fb.group({
       identificacion: [null],
@@ -80,20 +78,12 @@ export class PrincipalComponent {
   }
 
   ngOnInit(): void {
-    const navigation = this.router.getCurrentNavigation();
-    const state = navigation?.extras.state as {
-      total: string;
-      caja: number;
-      notaria: number;
-    };
-
-    if (state) {
-      console.log('Total:', state.total);
-      console.log('Caja:', state.caja);
-      console.log('Notaria:', state.notaria);
-    } else {
-      console.warn('No llegaron datos');
-    }
+    this.route.queryParams.subscribe(params => {
+      console.log({
+        total: ('total'),
+        caja: ('caja'),
+        notaria: ('notaria')
+      });
 
       const qpTotal = params['total'];
       const qpCaja = params['caja'];

@@ -1,120 +1,25 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import Swal from 'sweetalert2';
-import { RecaudacionService } from '../../../../shared/services/recaudacion.service';
-import { CatalogoAuxiliarService } from '../../../../shared/services/catalogo-auxiliar.service';
-import { Router } from '@angular/router';
-
 
 @Component({
   selector: 'app-cerrar-caja',
   templateUrl: './cerrar-caja.component.html',
   styleUrl: './cerrar-caja.component.scss',
 })
-export class CerrarCajaComponent implements OnInit {
+export class CerrarCajaComponent {
   tipoOperacion: string = "Cerrar";
-  totalApertura: number;
-  idPersona: string;
-  idNotaria: string;
-  cajaAbierta: number;
-  cajaPausada: number;
-  cajaCerrada: number;
-
-  valoresPermitidosMoneda = [1, 5, 10, 25, 50];
-  valoresPermitidosBillete = [1, 2, 5, 10, 20, 50, 100];
-
-  cajas = [];
+  cajas = [
+    { id: 1, nombre: 'Caja 1' },
+    { id: 2, nombre: 'Caja 2' }
+  ];
   cajaSeleccionada: number | null = null;
-
-  registroInicial: any[] = [];
-  registrosCobros: any[] = [];
-  displayedColumns: string[] = ['caja', 'idOperacion', 'total'];
-
 
   registros = [
     { tipoDinero: 'M', cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }
   ];
 
-  constructor(
-    private recaudacionService: RecaudacionService,
-    private catalogoAuxiliarService: CatalogoAuxiliarService,
-    private router: Router,
-  ) {
-    this.registroInicial = [
-      { idCaja: 301, idOperacion: 1001, valor: 200.50 },
-
-    ];
-
-    this.registrosCobros = [
-      { idCaja: 301, idOperacion: 1001, valor: 200.50 },
-
-    ];
-  }
-
   get total() {
-    let sumaSubtotales = this.registros.reduce((sum, r) => sum + (r.subtotal || 0), 0);
-    let sumaValores = this.registros.reduce((sum, r) => sum + (r.valor || 0), 0);
-    let sumaCantidades = this.registros.reduce((sum, r) => sum + (r.cantidad || 0), 0);
-
-
-    let totalFinal = sumaSubtotales + sumaValores + sumaCantidades;
-
-    return totalFinal;
-  }
-
-
-  totalValor(): number {
-    return this.registroInicial.reduce((sum, r) => sum + r.valor, 0);
-  }
-
-  ngOnInit(): void {
-    this.idPersona = localStorage.getItem("idPersona");
-    const usuarioData = localStorage.getItem("userSelected");
-    if (usuarioData) {
-      const usuario = JSON.parse(usuarioData);
-      this.idNotaria = usuario.idNotaria;
-    } else {
-      console.warn("No se encontró el usuario en localStorage");
-    }
-    console.log('this.idPersona= ', this.idPersona);
-    console.log('this.idNotaria= ', this.idNotaria);
-
-    this.catalogoAuxiliarService.getCatalogoAuxiliar('ESTADO_CAJA').subscribe({
-      next: (data) => {
-        this.cajaAbierta = data.find((x: any) => x.nemonico === 'CAJA_ABIERTA')?.id || 0;
-        this.cajaPausada = data.find((x: any) => x.nemonico === 'CAJA_PAUSADA')?.id || 0;
-        this.cajaCerrada = data.find((x: any) => x.nemonico === 'CAJA_CERRADA')?.id || 0;
-        console.log('this.cajaAbierta= ', this.cajaAbierta);
-
-        this.recaudacionService.getCajasParametros(Number(this.idNotaria), this.cajaAbierta).subscribe({
-          next: (data) => {
-            const num = data.data.length;
-            console.log('data= ', data);
-            if (num === 0) {
-              Swal.fire({
-                icon: 'warning',
-                title: 'No hay cajas disponibles',
-                text: 'Todas las cajas están abiertas.',
-                confirmButtonText: 'Aceptar'
-              });
-              return;
-            }
-            else {
-
-
-              this.cajas = data.data;
-              console.log('this.cajas= ', this.cajas);
-            }
-          },
-          error: (err) => {
-            console.error('Error al obtener cajas:', err);
-          }
-        });
-
-      },
-      error: (err) => {
-        console.error('Error al obtener cajas:', err);
-      }
-    });
+    return this.registros.reduce((sum, r) => sum + (r.subtotal || 0), 0);
   }
 
   onCajaChange() {
@@ -154,6 +59,23 @@ export class CerrarCajaComponent implements OnInit {
     this.cajaSeleccionada = null;
   }
 
+  crearCaja() {
+    Swal.fire({
+      title: '¿Está seguro que desea crear una nueva caja?',
+      text: '¿Caja?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Aceptar',
+      cancelButtonText: 'Cancelar'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        console.log('Caja creada');
+        // Aquí agregar la lógica real para crear la caja
+        Swal.fire('Correcto', 'La caja ha sido creada correctamente', 'success');
+      }
+    });
+  }
+
   validarCantidad(i: number) {
     let valor = this.registros[i].cantidad;
 
@@ -170,6 +92,9 @@ export class CerrarCajaComponent implements OnInit {
 
     this.calcularSubtotal(i);
   }
+
+  valoresPermitidosMoneda = [1, 5, 10, 25, 50];
+  valoresPermitidosBillete = [1, 2, 5, 10, 20, 50, 100];
 
   aproximarValor(index: number) {
     const r = this.registros[index];
@@ -201,5 +126,8 @@ export class CerrarCajaComponent implements OnInit {
 
     this.calcularSubtotal(index);
   }
+
+
+
 }
 
