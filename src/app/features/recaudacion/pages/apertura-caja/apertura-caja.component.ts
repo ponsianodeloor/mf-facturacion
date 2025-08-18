@@ -16,7 +16,7 @@ export class AperturaCajaComponent {
   tipoOperacion: string = "Abrir";
   totalApertura: number;
   idPersona: string;
-  idNotaria: string;
+  idNotaria: number;
   cajaAbierta: number;
   cajaPausada: number;
   cajaCerrada: number;
@@ -48,7 +48,7 @@ export class AperturaCajaComponent {
     const usuarioData = localStorage.getItem("userSelected");
     if (usuarioData) {
       const usuario = JSON.parse(usuarioData);
-      this.idNotaria = usuario.idNotaria;
+      this.idNotaria = Number(usuario.idNotaria);
     } else {
       console.warn("No se encontró el usuario en localStorage");
     }
@@ -172,6 +172,8 @@ export class AperturaCajaComponent {
     this.calcularSubtotal(index);
   }
 
+
+
   grabar() {
     this.totalApertura = this.calcularTotal();
 
@@ -185,8 +187,8 @@ export class AperturaCajaComponent {
       saldo: this.totalApertura,
       estado: 'A',
       idPersonaCrea: Number(localStorage.getItem('idPersona') || 0),
-      ipCrea: '10.1.23.63',
-      equipoCrea: 'srv-caja-01'
+      //ipCrea: '10.1.23.63',
+      //equipoCrea: 'srv-caja-01'
     };
 
     this.recaudacionService.postCajaAperturaCierre(payloadApertura).subscribe({
@@ -215,8 +217,8 @@ export class AperturaCajaComponent {
                 total: registro.cantidad * registro.valor,
                 estado: 'A',
                 idPersonaCrea: Number(localStorage.getItem('idPersona') || 0),
-                ipCrea: '192.168.1.1',
-                equipoCrea: 'PC'
+                //ipCrea: '192.168.1.1',
+                //equipoCrea: 'PC'
               }))
             };
 

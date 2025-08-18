@@ -1,5 +1,11 @@
 import { Component } from '@angular/core';
 import Swal from 'sweetalert2';
+import { CatalogoAuxiliarService } from '../../../../shared/services/catalogo-auxiliar.service';
+import { DenominacionPayload } from '../../../../shared/interfaces/cajaDenominacionInterface';
+import { CajaAperturaCierre } from '../../../../shared/interfaces/cajaAperturaCierre';
+import { Router } from '@angular/router';
+import { BreadcrumbItem } from '../../../../shared/components/breadcrums/breadcrumbItem.model';
+import { RecaudacionService } from '../../../../shared/services/recaudacion.service';
 
 @Component({
   selector: 'app-cerrar-caja',
@@ -8,18 +14,57 @@ import Swal from 'sweetalert2';
 })
 export class CerrarCajaComponent {
   tipoOperacion: string = "Cerrar";
-  cajas = [
-    { id: 1, nombre: 'Caja 1' },
-    { id: 2, nombre: 'Caja 2' }
-  ];
+  idCaja: number;
+  idPersona: string;
+  idNotaria: number;
+  cajaAbierta: number;
+  cajaPausada: number;
+  cajaCerrada: number;
+  cajas = [];
   cajaSeleccionada: number | null = null;
 
   registros = [
     { tipoDinero: 'M', cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }
   ];
 
+  tabla1 = { col1: 'Dato 1', col2: 'Dato 2' };
+  tabla2 = { campoA: 'Valor A', campoB: 'Valor B' };
+
+  constructor(
+    private recaudacionService: RecaudacionService,
+    private catalogoAuxiliarService: CatalogoAuxiliarService,
+    private router: Router,
+
+
+
+  ) {
+
+  }
+
   get total() {
     return this.registros.reduce((sum, r) => sum + (r.subtotal || 0), 0);
+  }
+
+
+  ngOnInit(): void {
+    this.idPersona = localStorage.getItem("idPersona");
+    const usuarioData = localStorage.getItem("userSelected");
+
+    if (usuarioData) {
+      const usuario = JSON.parse(usuarioData);
+      this.idNotaria = Number(usuario.idNotaria);
+    } else {
+      console.warn("No se encontró el usuario en localStorage");
+    }
+
+    this.catalogoAuxiliarService.getCatalogoAuxiliar('ESTADO_CAJA').subscribe({
+      next: (data) => {
+        this.cajaAbierta = data.find((x: any) => x.nemonico === 'CAJA_ABIERTA')?.id || 0;
+        this.cajaPausada = data.find((x: any) => x.nemonico === 'CAJA_PAUSADA')?.id || 0;
+        this.cajaCerrada = data.find((x: any) => x.nemonico === 'CAJA_CERRADA')?.id || 0;
+      }
+    });
+
   }
 
   onCajaChange() {

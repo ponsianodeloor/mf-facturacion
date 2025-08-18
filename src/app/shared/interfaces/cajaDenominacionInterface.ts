@@ -11,8 +11,8 @@ export interface DenominacionItem {
   total: number;
   estado: string;
   idPersonaCrea: number;
-  ipCrea: string;
-  equipoCrea: string;
+  //ipCrea: string;
+  //equipoCrea: string;
 }
 
 export interface DenominacionPayload {
