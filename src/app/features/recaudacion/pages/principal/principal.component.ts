@@ -1,17 +1,19 @@
 import { Component } from '@angular/core';
 import { BreadcrumbItem } from '../../../../shared/components/breadcrums/breadcrumbItem.model';
-import {MatDialog} from "@angular/material/dialog";
-import {ToastrService} from "ngx-toastr";
-import {FormBuilder, FormControl, FormGroup} from "@angular/forms";
-import {AuxCatalogByFatherMnemonic} from "../../../../shared/interfaces/aux-catalog-by-father-mnemonic";
-import {startWith} from "rxjs";
-import {CatalogoAuxiliarService} from "../../../../shared/services/catalogo-auxiliar.service";
-import {environment} from "../../../../../environments/environment";
-import {PageEvent} from "@angular/material/paginator";
-import {RecaudacionService} from "../../../../shared/services/recaudacion.service";
-import {ReporteAgendamiento} from "../../../../shared/interfaces/reporte-agendamiento"
-import {FormPruebaComponent} from "../../components/forms/form-prueba/form-prueba.component";
+import { MatDialog } from "@angular/material/dialog";
+import { ToastrService } from "ngx-toastr";
+import { FormBuilder, FormControl, FormGroup } from "@angular/forms";
+import { AuxCatalogByFatherMnemonic } from "../../../../shared/interfaces/aux-catalog-by-father-mnemonic";
+import { startWith } from "rxjs";
+import { CatalogoAuxiliarService } from "../../../../shared/services/catalogo-auxiliar.service";
+import { environment } from "../../../../../environments/environment";
+import { PageEvent } from "@angular/material/paginator";
+import { RecaudacionService } from "../../../../shared/services/recaudacion.service";
+import { ReporteAgendamiento } from "../../../../shared/interfaces/reporte-agendamiento"
+import { FormPruebaComponent } from "../../components/forms/form-prueba/form-prueba.component";
 import { ModalPagoSolicitudComponent } from '../../components/modals/modal-pago-solicitud/modal-pago-solicitud.component';
+import { ActivatedRoute } from '@angular/router';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-principal',
@@ -44,7 +46,7 @@ export class PrincipalComponent {
 
   // --- Paginación/orden ---
   pageSize = 4;
-  pageIndex =  1;
+  pageIndex = 1;
   pageSizeOptions = [4, 8, 16];
   totalRegistros = 0;
   columnasPorFila = 3;
@@ -58,8 +60,10 @@ export class PrincipalComponent {
     private fb: FormBuilder,
     private catalogoAuxiliarService: CatalogoAuxiliarService,
     private recaudacionService: RecaudacionService,
+    private route: ActivatedRoute
   ) {
     this.form = this.fb.group({
+      identificacion: [null],
       fechaEmision: [null],
       estadoCobrado: [null]
     });
@@ -71,6 +75,13 @@ export class PrincipalComponent {
 
 
   ngOnInit(): void {
+    this.route.queryParams.subscribe(params => {
+      console.log('Total:', params['total']);
+      console.log('idCaja:', params['caja']);
+      console.log('idNotaria:', params['notaria']);
+    });
+
+
     this.cargarEstadosCobro();
 
     const userRaw = localStorage.getItem('userSelected');
@@ -135,7 +146,7 @@ export class PrincipalComponent {
       : undefined;
 
     const fechaEmision: Date | undefined = this.form.get('fechaEmision')?.value || undefined;
-    const identificacion = (this.searchText || '').trim() || undefined;
+    const identificacion = (this.form.get('identificacion')?.value || '').trim() || undefined;
 
     this.recaudacionService.obtenerReporteAgendamiento(
       this.idNotaria,
@@ -178,26 +189,72 @@ export class PrincipalComponent {
     return (valor ?? '').toUpperCase() === 'PAGADO';
   }
 
+  async openPagar(solicitud: ReporteAgendamiento): Promise<void> {
+    console.log('Estados inicial:', this.estadosCobro);
+    console.log('Estado Cobrado:', solicitud.estadoCobrado);
 
-  openPagar(solicitud: ReporteAgendamiento): void {
-    if (this.esPagado(solicitud?.descripcionCatalogoEstadoCobrado)) {
-      this.toastr.warning('Esta solicitud ya fue pagada.');
-      return;
-    }
+    const estadoCobradoItem = this.estadosCobro.find(
+      (estado) => estado.id === solicitud.estadoCobrado // Ensure type compatibility
+    );
+    console.log('Estado Cobrado Item:', estadoCobradoItem);
 
-    const dialogRef = this.dialog.open(ModalPagoSolicitudComponent, {
-      width: '60%',
-      height: '80%',
-      disableClose: true,
-      data: { dataSolicitud: solicitud }
-    });
+    if (estadoCobradoItem?.nemonico === environment.ESTADO_POR_COBRAR) {
+      // Open the modal
+      const dialogRef = this.dialog.open(ModalPagoSolicitudComponent, {
+        width: '60%',
+        height: '80%',
+        disableClose: true,
+        data: {
+          dataSolicitud: solicitud,
+          estadosCobro: this.estadosCobro
+        }
+      });
 
-    dialogRef.afterClosed().subscribe(resultado => {
-      if (resultado === 'pagado') {
-        this.toastr.success('Pago realizado con éxito.');
-        this.cargarSolicitudes();
+      dialogRef.afterClosed().subscribe((resultado) => {
+        if (resultado === 'pagado') {
+          this.toastr.success('Pago realizado con éxito.');
+          this.cargarSolicitudes();
+        }
+      });
+    } else if (estadoCobradoItem?.nemonico === environment.ESTADO_EN_PROCESO) {
+      // Show warning message and prevent opening the modal
+
+      // Mostrar confirmación con SweetAlert2
+      const result = await Swal.fire({
+        title: '¿Está seguro?',
+        text: `La solicitud está en proceso de pago. ¿Desea continuar?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, continuar',
+        cancelButtonText: 'Cancelar'
+      });
+
+      if (result.isConfirmed) {
+        const dialogRef = this.dialog.open(ModalPagoSolicitudComponent, {
+          width: '60%',
+          height: '80%',
+          disableClose: true,
+          data: {
+            dataSolicitud: solicitud,
+            estadosCobro: this.estadosCobro
+          }
+        });
+
+        dialogRef.afterClosed().subscribe((resultado) => {
+          if (resultado === 'pagado') {
+            this.toastr.success('Pago realizado con éxito.');
+            this.cargarSolicitudes();
+          }
+        });
+      } else {
+        this.toastr.info('Operación cancelada por el usuario.');
       }
-    });
+    } else if (estadoCobradoItem?.nemonico === environment.ESTADO_PAGADO) {
+      // Show warning message and ask for confirmation
+      this.toastr.warning('Esta solicitud ya fue pagada.');
+    } else {
+      this.toastr.error('Estado desconocido. No se puede abrir el modal.');
+    }
   }
 
 }

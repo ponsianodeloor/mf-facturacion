@@ -4,6 +4,8 @@ import { RecaudacionService } from '../../../../shared/services/recaudacion.serv
 import { CatalogoAuxiliarService } from '../../../../shared/services/catalogo-auxiliar.service';
 import { DenominacionPayload } from '../../../../shared/interfaces/cajaDenominacionInterface';
 import { CajaAperturaCierre } from '../../../../shared/interfaces/cajaAperturaCierre';
+import { Router } from '@angular/router';
+import { BreadcrumbItem } from '../../../../shared/components/breadcrums/breadcrumbItem.model';
 
 @Component({
   selector: 'app-apertura-caja',
@@ -13,48 +15,68 @@ import { CajaAperturaCierre } from '../../../../shared/interfaces/cajaAperturaCi
 export class AperturaCajaComponent {
   tipoOperacion: string = "Abrir";
   totalApertura: number;
+  idPersona: string;
+  idNotaria: string;
+  cajaAbierta: number;
+  cajaPausada: number;
+  cajaCerrada: number;
 
-  cajas = [
-    { id: 1, nombre: 'Caja 1' },
-    { id: 2, nombre: 'Caja 2' }
-  ];
+  cajas = [];
 
   cajaSeleccionada: number | null = null;
 
   constructor(
     private recaudacionService: RecaudacionService,
     private catalogoAuxiliarService: CatalogoAuxiliarService,
+    private router: Router,
+
 
 
   ) {
 
   }
 
+  itemBreadCrum: BreadcrumbItem[] = [
+    { name: 'Home', active: false },
+    { name: 'Recaudaciones', active: true }
+  ];
+
   ngOnInit(): void {
-    this.recaudacionService.getCajas().subscribe({
+    this.idPersona = localStorage.getItem("idPersona");
+    this.idNotaria = localStorage.getItem("idNotaria");
+
+    this.catalogoAuxiliarService.getCatalogoAuxiliar('ESTADO_CAJA').subscribe({
       next: (data) => {
-        //this.cajas = data;
-        console.log('Cajas recibidas:', data);
-        // Aquí puedes asignar data a una propiedad de tu componente
-        // this.cajas = data;
+        this.cajaAbierta = data.find((x: any) => x.nemonico === 'CAJA_ABIERTA')?.id || 0;
+        this.cajaPausada = data.find((x: any) => x.nemonico === 'CAJA_PAUSADA')?.id || 0;
+        this.cajaCerrada = data.find((x: any) => x.nemonico === 'CAJA_CERRADA')?.id || 0;
+
+        this.recaudacionService.getCajasParametros(Number(this.idNotaria), this.cajaCerrada).subscribe({
+          next: (data) => {
+            const num = data.data.length;
+            if (num === 0) {
+              Swal.fire({
+                icon: 'warning',
+                title: 'No hay cajas disponibles',
+                text: 'Todas las cajas están abiertas.',
+                confirmButtonText: 'Aceptar'
+              });
+              return; 
+            }
+            else {
+              this.cajas = data.data;
+            }
+          },
+          error: (err) => {
+            console.error('Error al obtener cajas:', err);
+          }
+        });
+
       },
       error: (err) => {
         console.error('Error al obtener cajas:', err);
       }
     });
-
-    this.catalogoAuxiliarService.getCatalogoAuxiliar('ESTADO_RECAUDACION').subscribe({
-      next: (data) => {
-        this.cajas = data;
-        console.log('Cajas recibidas:', this.cajas);
-        // Aquí puedes asignar data a una propiedad de tu componente
-        // this.cajas = data;
-      },
-      error: (err) => {
-        console.error('Error al obtener cajas:', err);
-      }
-    });
-
   }
 
   registros = [
@@ -107,15 +129,14 @@ export class AperturaCajaComponent {
 
   grabar() {
     this.totalApertura = this.calcularTotal();
-    const idPersona = localStorage.getItem("idPersona");
 
     const payloadApertura: CajaAperturaCierre = {
       idCaja: this.cajaSeleccionada,
-      idCajero: idPersona,
-      idResponsableOperacion: idPersona,
+      idCajero: this.idPersona,
+      idResponsableOperacion: this.idPersona,
       estadoOperacion: 1,
       tipoOperacion: 1,
-      saldo:  this.totalApertura,
+      saldo: this.totalApertura,
       estado: 'A',
       idPersonaCrea: Number(localStorage.getItem('idPersona') || 0),
       ipCrea: '10.1.23.63',
@@ -123,39 +144,72 @@ export class AperturaCajaComponent {
     };
 
     this.recaudacionService.postCajaAperturaCierre(payloadApertura).subscribe({
-      next: resp => console.log('Insertado correctamente', resp),
-      error: err => console.error('Error al insertar', err)
+      next: resp => {
+        Swal.fire({
+          title: '¿Está seguro?',
+          text: `Desea abrir la caja seleccionada con valor ${this.total.toFixed(2)}?`,
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonText: 'Sí, abrir',
+          cancelButtonText: 'No'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            const payload: DenominacionPayload = {
+              todoONada: true,
+              items: this.registros.map(registro => ({
+                idCaja: this.cajaSeleccionada,
+                idCajero: this.idPersona,
+                idResponsableOperacion: this.idPersona,
+                idOperacion: resp.id,
+                estadoOperacion: 1,
+                tipoOperacion: 1,
+                tipoDinero: registro.tipoDinero,
+                denominacion: registro.valor,
+                cantidad: registro.cantidad,
+                total: registro.cantidad * registro.valor,
+                estado: 'A',
+                idPersonaCrea: Number(localStorage.getItem('idPersona') || 0),
+                ipCrea: '192.168.1.1',
+                equipoCrea: 'PC'
+              }))
+            };
+
+            console.log('payload', payload);
+
+            // Grabar denominaciones
+            this.recaudacionService.putDenominacion(payload).subscribe({
+              next: resp => {
+                // Actualizar estado de la caja
+                this.recaudacionService.getActualizarEstadoCaja(this.cajaSeleccionada, this.cajaAbierta.toString())
+                  .subscribe(resp => {
+                    console.log('Caja actualizada', resp);
+                  });
+
+                // Mostrar mensaje de éxito y redirigir
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Caja abierta correctamente',
+                  showConfirmButton: false,
+                  timer: 1500
+                }).then(() => {
+                  this.router.navigate(['/facturacion/recaudacion'], {
+                    queryParams: { total: this.total.toFixed(2), caja: this.cajaSeleccionada, notaria: this.idNotaria }
+                  });
+                });
+
+              },
+              error: err => console.error('Error al insertar registros', err)
+            });
+
+          } else {
+            console.log('El usuario canceló la apertura de la caja');
+          }
+        });
+
+      },
+      error: err => console.error('Error al abrir/cerrar caja', err)
     });
 
-
-    console.log('Grabando registros:', this.registros, 'Total:', this.total);
-
-    const payload: DenominacionPayload = {
-      todoONada: true,
-      items: this.registros.map(registro => ({
-        idCaja: this.cajaSeleccionada,
-        idCajero: idPersona,
-        idResponsableOperacion: idPersona,
-        idOperacion: 2,
-        estadoOperacion: 1,
-        tipoOperacion: 1,
-        tipoDinero: registro.tipoDinero,
-        denominacion: registro.valor,
-        cantidad: registro.cantidad,
-        total: registro.cantidad * registro.valor,
-        estado: 'A',
-        idPersonaCrea: Number(localStorage.getItem('idPersona') || 0),
-        ipCrea: '192.168.1.1',
-        equipoCrea: 'PC-JAIME'
-      }))
-    };
-
-    console.log('payload', payload);
-
-    this.recaudacionService.putDenominacion(payload).subscribe({
-      next: resp => console.log('Insertado correctamente', resp),
-      error: err => console.error('Error al insertar', err)
-    });
   }
 
   cancelar() {
@@ -228,7 +282,12 @@ export class AperturaCajaComponent {
       r.unidad = null;
     }
 
+    // Ajustar la unidad automáticamente según tipoDinero
+    this.onTipoDineroChange(r, index);
+
+    // Recalcular subtotal
     this.calcularSubtotal(index);
+
   }
 
   calcularTotal(): number {

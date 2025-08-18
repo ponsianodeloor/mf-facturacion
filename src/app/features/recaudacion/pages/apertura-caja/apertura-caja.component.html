@@ -1,3 +1,7 @@
+<div class="breadrum">
+    <app-breadcrums [breadcrumbItems]="itemBreadCrum"></app-breadcrums>
+</div>
+
 <div class="container">
 
     <h2>{{tipoOperacion}} la caja</h2>
@@ -8,12 +12,12 @@
         <mat-select [(ngModel)]="cajaSeleccionada" (selectionChange)="onCajaChange()">
             <mat-option [value]="null">-- Seleccione --</mat-option>
             <mat-option *ngFor="let caja of cajas" [value]="caja.id">
-                {{ caja.id }}
+                {{ caja.idCaja }}
             </mat-option>
         </mat-select>
     </mat-form-field>
 
-    <button mat-raised-button color="primary" (click)="crearCaja()">Crear Caja</button>
+    <!-- <button mat-raised-button color="primary" (click)="crearCaja()">Crear Caja</button> -->
 
     <mat-divider></mat-divider>
 
@@ -44,7 +48,8 @@
             <!-- Valor -->
             <mat-form-field appearance="outline" class="tiny-field">
                 <mat-label>Valor</mat-label>
-                <input matInput type="number" step="1" [(ngModel)]="registro.valor" (blur)="aproximarValor(i)">
+                <input matInput type="number" step="1" [(ngModel)]="registro.valor"
+                    (selectionChange)="onTipoDineroChange(registro, i)" (blur)="aproximarValor(i)">
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="small-field">

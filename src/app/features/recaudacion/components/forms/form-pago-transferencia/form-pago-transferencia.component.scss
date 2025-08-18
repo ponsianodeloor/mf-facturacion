@@ -1,25 +1,45 @@
 @import '../../../../../../styles.scss';
 
 .form-pago-transferencia {
-  max-width: 600px;
+  max-width: 500px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 5px;
 
   mat-card {
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     border-radius: 12px;
 
     mat-card-header {
-      padding-bottom: 16px;
+      padding-bottom: 5px;
     }
 
     mat-card-content {
-      padding: 15px;
+      padding: 5px;
 
       form {
         display: flex;
         flex-direction: column;
         gap: 20px;
+
+        .form-row {
+          display: flex;
+          gap: 15px;
+          width: 100%;
+
+          &.centered {
+            justify-content: center;
+
+            mat-form-field {
+              max-width: 300px;
+            }
+          }
+
+          &.two-columns {
+            mat-form-field {
+              flex: 1;
+            }
+          }
+        }
 
         mat-form-field {
           width: 100%;
@@ -39,7 +59,6 @@
         .form-actions {
           display: flex;
           justify-content: center;
-          margin-top: 10px;
         }
       }
     }

@@ -4,9 +4,8 @@ import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { DenominacionPayload } from '../../shared/interfaces/cajaDenominacionInterface';
 import { CajaAperturaCierre } from '../../shared/interfaces/cajaAperturaCierre';
-import { Iva } from '../interfaces/pago-solicitud.interface';
+import { Iva, PagoSolicitudActaRequest, SolicitudActoDetalle } from '../interfaces/pago-solicitud.interface';
 import {ValoresPagadosResponse} from '../../features/reporte-recaudacion/api/valores-pagados'
-
 @Injectable({
   providedIn: 'root'
 })
@@ -21,8 +20,14 @@ export class RecaudacionService {
   private apiDashboard = environment.API_DASHBOARD;
   private msCajaDenominacion = environment.MS_DENOMINACION;
   private msAperturaCierre = environment.MS_APERTURACIERRA;
+  private msActualizarEstadoCaja = environment.MS_ACTUALIZARESTADOCAJA;
+  private msSolicitudActoDetalle = environment.MS_SOLICITUD_ACTO_DETALLE;
+  private msGestionSolicitudActo = environment.MS_GESTION_NOTARIAS_SOLICITUD_ACTOS;
 
- private endpointGetIva = environment.ENDPOINT_GET_IVA;
+  private endpointGetIva = environment.ENDPOINT_GET_IVA;
+  private endpointGetSolicitudActoDetalle = environment.ENDPOINT_GET_SOLICITUD_ACTO_DETALLE;
+  private endpointPostSolicitudActoEstado = environment.ENDPOINT_POST_SOLICITUD_ACTO_ESTADO;
+  private endpointPostSaveSolicitudActoRecaudacion = environment.ENDPOINT_POST_SAVE_SOLICITUD_ACTO_RECAUDACION;
 
   constructor(private http: HttpClient) { }
 
@@ -59,13 +64,19 @@ export class RecaudacionService {
   }
 
   getCajas(): Observable<any> {
-    console.log('Res= ', this.http.get(`${this.apiUrl}/catalogo-pesnot`));
+    return this.http.get(`${this.apiDashboard}${this.msActualizarEstadoCaja}`);
+  }
 
-    return this.http.get(`${this.apiUrl}/catalogo-pesnot`);
+
+  getCajasParametros(idNotaria: number, estadosCaja: number): Observable<any> {
+    const params = new HttpParams()
+      .set('idNotaria', idNotaria)
+      .set('estadosCaja', estadosCaja);
+
+    return this.http.get(`${this.apiDashboard}${this.msActualizarEstadoCaja}?where[idNotaria]`, { params });
   }
 
   putDenominacion(payload: DenominacionPayload): Observable<any> {
-    console.log('Res= ', this.http.post(`${this.apiDashboard}${this.msCajaDenominacion}`, payload));
     return this.http.post(`${this.apiDashboard}${this.msCajaDenominacion}`, payload);
   }
 
@@ -73,14 +84,52 @@ export class RecaudacionService {
     return this.http.post(`${this.apiDashboard}${this.msAperturaCierre}`, payload);
   }
 
+  getActualizarEstadoCaja(idcaja: number, idEstado: string): Observable<any> {
+    return this.http.put(
+      `${this.apiDashboard}${this.msActualizarEstadoCaja}/${idcaja}`,
+      { estadoCaja: idEstado }
+    );
+  }
   getIvaRate(): Observable<Iva> {
     return this.http.get<Iva>(
         `${this.apitelematico}${this.msParametrosSistemaPesnot}${this.endpointGetIva}`
     );
   }
 
+  getSolicitudActoDetalle(idSolicitudActos: number, page: number,size: number,sortBy: string,sortDirection: string,): Observable<SolicitudActoDetalle[]> {
+
+    let params = new HttpParams()
+      .set('idSolicitudActos', idSolicitudActos.toString())
+      .set('page', page.toString())
+      .set('size', size.toString())
+      .set('sortBy', sortBy)
+      .set('sortDirection', sortDirection);
+
+    const url = `${this.apitelematico}${this.msSolicitudActoDetalle}${this.endpointGetSolicitudActoDetalle}`;
+
+    return this.http.get<SolicitudActoDetalle[]>(url, { params });
+  }
+
+  postUpdateSolicitudActaEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): Observable<any> {
+    const url = `${this.apitelematico}${this.msGestionSolicitudActo}${this.endpointPostSolicitudActoEstado}/${idSolicitudActos}/estado-cobrado/${estadoCobrado}`;
+    return this.http.post(url, {});
+  }
+
+
+  postSaveRecaudacion(data:PagoSolicitudActaRequest): Observable<any> {
+    const url = `${this.apitelematico}${this.msGestionSolicitudActo}${this.endpointPostSaveSolicitudActoRecaudacion}`;
+    return this.http.post(url, data);
+  }
+
+  getReporteAgendamientoSolicitudActoID(id: number): Observable<any> {
+    let params = new HttpParams()
+      .set('id', id.toString());
+
+    const url = `${this.apitelematico}${this.msgestionnotariasservivce}${this.endpointreporteagendamiento}`;
+    return this.http.get(url, { params });
+  }
+
   getAllValoresPagados(): Observable<ValoresPagadosResponse> {
     return this.http.get<ValoresPagadosResponse>(`${this.apitelematico}${this.msgestionnotariasservivce}/valores-pagados/all`);
   }
-
 }
