@@ -5,6 +5,7 @@ import { Observable } from "rxjs";
 import { DenominacionPayload } from '../../shared/interfaces/cajaDenominacionInterface';
 import { CajaAperturaCierre } from '../../shared/interfaces/cajaAperturaCierre';
 import { Iva } from '../interfaces/pago-solicitud.interface';
+import {ValoresPagadosResponse} from '../../features/reporte-recaudacion/api/valores-pagados'
 
 @Injectable({
   providedIn: 'root'
@@ -78,5 +79,8 @@ export class RecaudacionService {
     );
   }
 
+  getAllValoresPagados(): Observable<ValoresPagadosResponse> {
+    return this.http.get<ValoresPagadosResponse>(`${this.apitelematico}${this.msgestionnotariasservivce}/valores-pagados/all`);
+  }
 
 }

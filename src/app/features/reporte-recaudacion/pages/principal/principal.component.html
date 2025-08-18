@@ -1,0 +1,76 @@
+<div class="breadrum">
+    <app-breadcrums [breadcrumbItems]="itemBreadCrum"></app-breadcrums>
+</div>
+
+<div class="layout-recaudaciones">
+    <!-- Columna izquierda -->
+    <div class="filtros"><br>
+        <div class="col-md-12  p-2 ">
+            <h6>
+            Consultas
+            </h6>
+        </div>
+        <form [formGroup]="form" (ngSubmit)="cargarDatos()">
+            <!-- Filtro Fecha -->
+            <div class="col-md-12 col-md-12 mb-2 p-1">
+                <mat-form-field appearance="outline" class="w-100 mb-3">
+                    <mat-label>FECHA</mat-label>
+                    <input matInput [matDatepicker]="picker" formControlName="fechaConsulta" placeholder="Selecciona fecha"
+                        (click)="picker.open()" readonly/>
+                    <button *ngIf="form?.get('fechaConsulta')?.value" mat-icon-button
+                        matSuffix type="button" tabindex="-1" (click)="limpiarFecha($event)" aria-label="Limpiar fecha">
+                        <mat-icon>close</mat-icon>
+                    </button>
+                    <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                    <mat-datepicker #picker></mat-datepicker>
+                </mat-form-field>
+            </div>
+            <!-- Filtro Caja -->
+            <div class="col-md-12  mb-2">
+                <mat-form-field appearance="outline" class="w-100 mb-3">
+                    <mat-label>CAJA</mat-label>
+                    <mat-select formControlName="caja">
+                    <ngx-mat-select-search
+                        [formControl]="cajaSearchCtrl"
+                        placeholderLabel="Buscar caja..."
+                        noEntriesFoundLabel="No se encontraron coincidencias">
+                    </ngx-mat-select-search>
+                    <mat-option *ngFor="let est of cajasFiltrados" [value]="est.id">
+                        {{ est.nombre }}
+                    </mat-option>
+                    </mat-select>
+                    <button *ngIf="form?.get('caja')?.value"
+                            mat-icon-button matSuffix type="button" tabindex="-1"
+                            (click)="form?.get('caja')?.setValue(null)">
+                    <mat-icon>close</mat-icon>
+                    </button>
+                </mat-form-field>
+            </div>
+            <!-- Boton Consultar -->
+            <div style="text-align: right;">
+                <button mat-raised-button color="primary" class="btn btn-azul-estandar float-end" (click)="processData()"
+                    *ngIf="!cargando" [disabled]="isButtonDisabled()">
+                    <mat-icon>save</mat-icon> CONSULTAR
+                </button>
+            </div>
+        </form>
+    </div>
+    <!-- Columna derecha -->
+    <div>
+        <div class="mb-4">
+            <button mat-raised-button color="primary" class="btn btn-azul-estandar">
+                <mat-icon>download</mat-icon> Descargar en Excel
+            </button>
+        </div>
+        <div class="mb-4">
+            <div class="card">
+                <div class="card-header">
+                    Reporte Recaudación
+                </div>
+                <div class="card-body">
+                    <app-tabla [displayedColumns]="displayedColumns" [data]="data"></app-tabla>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
