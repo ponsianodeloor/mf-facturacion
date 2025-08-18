@@ -31,6 +31,8 @@ export class RecaudacionService {
   private endpointPostSolicitudActoEstado = environment.ENDPOINT_POST_SOLICITUD_ACTO_ESTADO;
   private endpointPostSaveSolicitudActoRecaudacion = environment.ENDPOINT_POST_SAVE_SOLICITUD_ACTO_RECAUDACION;
   private endpointGetReporteAgendamientoById = environment.ENDPOINT_GET_REPORTE_AGENDAMIENTO_BY_ID;
+  private endpoint_get_valores_pagados_all = environment.ENDPOINT_GET_VALORES_PAGADOS_ALL;
+  private endpoint_get_valores_pagados_filtros = environment.ENDPOINT_GET_VALORES_PAGADOS_FILTROS
 
   constructor(private http: HttpClient) { }
 
@@ -171,7 +173,7 @@ export class RecaudacionService {
   }
 
   getAllValoresPagados(): Observable<ValoresPagadosResponse[]> {
-    return this.http.get<ValoresPagadosResponse[]>(`${this.apitelematico}${this.msgestionnotariasservivce}/valores-pagados/all`);
+    return this.http.get<ValoresPagadosResponse[]>(`${this.apitelematico}${this.msgestionnotariasservivce}${this.endpoint_get_valores_pagados_all}`);
   }
 
   getCajasReporte(idNotaria: string): Observable<any> {
@@ -189,7 +191,7 @@ export class RecaudacionService {
       httpParams = httpParams.set(key, value);
     });
 
-    return this.http.get<any>(`${this.apitelematico}${this.msgestionnotariasservivce}/valores-pagados/recaudacion/paginated`, {
+    return this.http.get<any>(`${this.apitelematico}${this.msgestionnotariasservivce}${this.endpoint_get_valores_pagados_filtros}`, {
       params: httpParams
     });
   }
