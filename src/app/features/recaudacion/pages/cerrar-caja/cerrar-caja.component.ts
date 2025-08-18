@@ -19,9 +19,13 @@ export class CerrarCajaComponent implements OnInit {
   cajaPausada: number;
   cajaCerrada: number;
 
+  valoresPermitidosMoneda = [1, 5, 10, 25, 50];
+  valoresPermitidosBillete = [1, 2, 5, 10, 20, 50, 100];
+
   cajas = [];
   cajaSeleccionada: number | null = null;
 
+  registroInicial: any[] = [];
   registrosCobros: any[] = [];
   displayedColumns: string[] = ['caja', 'idOperacion', 'total'];
 
@@ -35,6 +39,11 @@ export class CerrarCajaComponent implements OnInit {
     private catalogoAuxiliarService: CatalogoAuxiliarService,
     private router: Router,
   ) {
+    this.registroInicial = [
+      { idCaja: 301, idOperacion: 1001, valor: 200.50 },
+
+    ];
+
     this.registrosCobros = [
       { idCaja: 301, idOperacion: 1001, valor: 200.50 },
 
@@ -42,11 +51,19 @@ export class CerrarCajaComponent implements OnInit {
   }
 
   get total() {
-    return this.registros.reduce((sum, r) => sum + ((r.valor || 0) * (r.cantidad || 0)), 0);
+    let sumaSubtotales = this.registros.reduce((sum, r) => sum + (r.subtotal || 0), 0);
+    let sumaValores = this.registros.reduce((sum, r) => sum + (r.valor || 0), 0);
+    let sumaCantidades = this.registros.reduce((sum, r) => sum + (r.cantidad || 0), 0);
+
+
+    let totalFinal = sumaSubtotales + sumaValores + sumaCantidades;
+
+    return totalFinal;
   }
 
+
   totalValor(): number {
-    return this.registrosCobros.reduce((sum, r) => sum + r.valor, 0);
+    return this.registroInicial.reduce((sum, r) => sum + r.valor, 0);
   }
 
   ngOnInit(): void {
@@ -137,23 +154,6 @@ export class CerrarCajaComponent implements OnInit {
     this.cajaSeleccionada = null;
   }
 
-  crearCaja() {
-    Swal.fire({
-      title: '¿Está seguro que desea crear una nueva caja?',
-      text: '¿Caja?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonText: 'Aceptar',
-      cancelButtonText: 'Cancelar'
-    }).then((result) => {
-      if (result.isConfirmed) {
-        console.log('Caja creada');
-        // Aquí agregar la lógica real para crear la caja
-        Swal.fire('Correcto', 'La caja ha sido creada correctamente', 'success');
-      }
-    });
-  }
-
   validarCantidad(i: number) {
     let valor = this.registros[i].cantidad;
 
@@ -170,9 +170,6 @@ export class CerrarCajaComponent implements OnInit {
 
     this.calcularSubtotal(i);
   }
-
-  valoresPermitidosMoneda = [1, 5, 10, 25, 50];
-  valoresPermitidosBillete = [1, 2, 5, 10, 20, 50, 100];
 
   aproximarValor(index: number) {
     const r = this.registros[index];
@@ -204,8 +201,5 @@ export class CerrarCajaComponent implements OnInit {
 
     this.calcularSubtotal(index);
   }
-
-
-
 }
 
