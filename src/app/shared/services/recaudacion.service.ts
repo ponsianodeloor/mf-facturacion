@@ -13,6 +13,7 @@ import { TableSearchPaginated } from '../../shared/components/tabla-search/table
 export class RecaudacionService {
 
   private apitelematico = environment.API_TELEMATICO;
+  private apiPesnot = environment.API_PESNOT;
   private msgestionnotariasservivce = environment.MS_GESTION_NOTARIAS_SERVIVCE;
   private msParametrosSistemaPesnot = environment.MS_PARAMETROS_SISTEMA_PESNOT;
   private endpointreporteagendamiento = environment.ENDPOINT_REPORTE_AGENDAMIENTO;
@@ -25,6 +26,7 @@ export class RecaudacionService {
   private msSolicitudActoDetalle = environment.MS_SOLICITUD_ACTO_DETALLE;
   private msGestionSolicitudActo = environment.MS_GESTION_NOTARIAS_SOLICITUD_ACTOS;
   private msGestionNotariasServiceReporteAgendamientoRecaudacion = environment.MS_GESTION_NOTARIAS_SERVICE_REPORTE_AGENDAMIENTO_RECAUDACION;
+  private msPesnotActoService = environment.MS_PESNOT_ACTO_SERVICE;
 
   private endpointGetIva = environment.ENDPOINT_GET_IVA;
   private endpointGetSolicitudActoDetalle = environment.ENDPOINT_GET_SOLICITUD_ACTO_DETALLE;
@@ -33,6 +35,7 @@ export class RecaudacionService {
   private endpointGetReporteAgendamientoById = environment.ENDPOINT_GET_REPORTE_AGENDAMIENTO_BY_ID;
   private endpoint_get_valores_pagados_all = environment.ENDPOINT_GET_VALORES_PAGADOS_ALL;
   private endpoint_get_valores_pagados_filtros = environment.ENDPOINT_GET_VALORES_PAGADOS_FILTROS
+  private endpointPostPesnotActoGeneratePdf = environment.ENDPOINT_POST_PESNOT_ACTO_GENERATE_PDF;
 
   constructor(private http: HttpClient) { }
 
@@ -158,8 +161,7 @@ export class RecaudacionService {
 
 
   generateComprobantePagoPdf(idSolicitud: number): void {
-    //const url = `${this.apiPesnot}${this.msPesnotService}${this.endpointGetGenerateListNotaryPdf}/${idSolicitud}`;
-    const url = `${this.apitelematico}${this.msGestionNotariasServiceReporteAgendamientoRecaudacion}${this.endpointGetReporteAgendamientoById}/${idSolicitud}`;
+    const url = `${this.apiPesnot}${this.msPesnotActoService}${this.endpointPostPesnotActoGeneratePdf}/${idSolicitud}`;
     this.http.get(url, { responseType: 'blob' }).subscribe((response: Blob) => {
       const blob = new Blob([response], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
