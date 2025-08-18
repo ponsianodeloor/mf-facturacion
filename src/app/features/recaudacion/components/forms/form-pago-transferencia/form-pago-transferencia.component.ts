@@ -45,6 +45,10 @@ export class FormPagoTransferenciaComponent {
     console.log('Cantidad Acomulada:', this.data.acomulado);
     this.cantAcomulada = this.data.acomulado;
     this.cantTotal = Number(this.data.total);
+
+    // Set default value for idCatalogoMedioPago
+    const defaultMedioPago = this.data.tipoPago.find((tipo: any) => tipo.nemonico === environment.PAGO_EFECTIVO)?.id;
+    this.form.patchValue({ idCatalogoMedioPago: defaultMedioPago });
   }
 
   onSubmit(): void {

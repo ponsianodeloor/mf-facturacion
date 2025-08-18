@@ -112,7 +112,8 @@
                 solicitud: dataSolicitud,
                 total: dataSolicitudTotal,
                 catalogoBancos: catalogoBancos,
-                acomulado: totalAcomulado
+                acomulado: totalAcomulado,
+                tipoPago: catalogoItems
               }"
               (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-efectivo>
@@ -124,7 +125,8 @@
                 solicitud: dataSolicitud,
                 total: dataSolicitudTotal,
                 catalogoBancos: catalogoBancos,
-                acomulado: totalAcomulado
+                acomulado: totalAcomulado,
+                tipoPago: catalogoItems
               }"
               (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-tarjeta>
@@ -136,7 +138,8 @@
                 solicitud: dataSolicitud,
                 total: dataSolicitudTotal,
                 catalogoBancos: catalogoBancos,
-                acomulado: totalAcomulado
+                acomulado: totalAcomulado,
+                tipoPago: catalogoItems
               }"
               (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-transferencia>

@@ -87,15 +87,12 @@ export class ModalPagoSolicitudComponent implements OnInit {
     this.dataSolicitudTotal = this.data.dataSolicitud.total;
   }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
 
-    this.loadCatalogo();
+    await this.loadCatalogo();
     this.loadIvaRate();
     this.loadCatalogoBancos();
-    this.getReporteAgendamientoSolicitudActa();
-
-    //console.log('Data received in modal:', this.data);
-    //console.log('Estados de cobro:', this.data.estadosCobro);
+    await this.getReporteAgendamientoSolicitudActa();
 
     this.selectedOption = 'Efectivo';
     // Limpiar datos anteriores cuando cambie el método de pago
@@ -106,7 +103,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
     const estadoCobradoItem = this.data.estadosCobro.find(
       (estado: any) => estado.nemonico === environment.ESTADO_EN_PROCESO
     );
-    this.updateSolicitudActaEstadoCobrado(this.dataSolicitud?.id || 0,estadoCobradoItem?.id);
+    this.updateSolicitudActaEstadoCobrado(this.dataSolicitud?.id || 0, estadoCobradoItem?.id);
 
 
       //Parametros para la tabla
@@ -128,22 +125,18 @@ export class ModalPagoSolicitudComponent implements OnInit {
 
   }
 
-  loadCatalogo(): void {
+  async loadCatalogo(): Promise<void> {
     this.isLoading = true;
     const nemonico = environment.NEMONICO_MEDIOS_PAGO; // Ejemplo de nemónico
 
-    this.catalogoService.getCatalogoAuxiliar(nemonico).subscribe({
-      next: (response) => {
-        this.catalogoItems = response;
-        this.isLoading = false;
-        //console.log('Catalogo loaded:', response);
-      },
-      error: (error) => {
-        console.error('Error al cargar el catálogo:', error);
-        this.isLoading = false;
-      }
-    });
-
+    try {
+      const response = await this.catalogoService.getCatalogoAuxiliar(nemonico).toPromise();
+      this.catalogoItems = response;
+    } catch (error) {
+      console.error('Error al cargar el catálogo:', error);
+    } finally {
+      this.isLoading = false;
+    }
   }
 
     loadCatalogoBancos(): void {
@@ -343,6 +336,7 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
   }
 
   saveRecaudacion(): void {
+    console.log('Guardando recaudación...', this.dataSource);
     const id = this.dataSolicitud?.id || 0; // Obtener el ID de la solicitud desde los datos
     const estadoCobradoItem = this.data.estadosCobro.find(
       (estado: any) => estado.nemonico === environment.ESTADO_PAGADO
