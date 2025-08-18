@@ -1,5 +1,12 @@
 <div class="modal-container">
-  <h2 mat-dialog-title>Pago de la Solicitud del Acta</h2>
+
+    <h2 mat-dialog-title>
+      Pago de la Solicitud del Acta
+      <button mat-icon-button class="close-button" (click)="onClose()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </h2>
+
 
   <mat-dialog-content>
     <div class="payment-layout">
@@ -8,19 +15,35 @@
         <!-- Información de la Transacción -->
         <div class="customer-info">
           <h3>Información de la Transacción</h3>
+
           <div class="customer-details">
             <div class="customer-avatar">
               <span>{{ (dataSolicitud.apellidosNombres || 'Cliente').substring(0, 2).toUpperCase() }}</span>
             </div>
-            <div class="customer-text">
-              <h4>{{ dataSolicitud?.apellidosNombres || 'Cliente' }}</h4>
-              <p>Orden #{{ dataSolicitud.id }} | {{ dataSolicitud.nombreActo || 'Acto Notarial' }}</p>
-            </div>
-            <div class="date-info">
-              <p>{{ formatDateToSpanish(dataSolicitud.fechaEmision) }}</p>
-              <p>{{ formatTimeToSpanish(dataSolicitud.fechaEmision) }}</p>
+            <div class="customer-info-block">
+              <!-- Primera fila: solo apellidosNombres -->
+              <div class="customer-row customer-row-nombre">
+                <div class="customer-names">{{ dataSolicitud?.apellidosNombres || 'Cliente' }}</div>
+              </div>
+
+              <!-- Segunda fila: dos columnas -->
+              <div class="customer-row customer-row-dos-columnas">
+                <div class="customer-col-solicitud">Solicitud # {{ dataSolicitud.id }} </div>
+                <div class="customer-col-fecha">
+                  <span class="date-info">{{ formatDateToSpanish(dataSolicitud.fechaEmision) }}</span>
+                  <span class="date-info">{{ formatTimeToSpanish(dataSolicitud.fechaEmision) }}</span>
+                </div>
+              </div>
+
+              <!-- Tercera fila: nombreActo -->
+              <div class="customer-row customer-row-acto">
+                <div class="customer-acto">{{ dataSolicitud.nombreActo || 'Acto Notarial' }}</div>
+              </div>
             </div>
           </div>
+
+
+
         </div>
 
         <!-- Detalle de la Transacción -->
@@ -39,16 +62,16 @@
           <div class="totals">
             <div class="total-row">
               <span>Items ({{ solicitudActoDetalles.length }})</span>
-              <span>${{ getSubtotal() | number:'1.2-2' }}</span>
+              <span>${{ dataSolicitudSubtotal | number:'1.2-2' }}</span>
             </div>
             <div class="total-row">
               <!-- <span>IVA ({{ (getIvaTotal() / getSubtotal() * 100) | number:'1.0-0' }}%)</span> -->
               <span>IVA ({{ ivaRate | number:'1.0-0' }}%)</span>
-              <span>${{ getIvaTotal() | number:'1.2-2' }}</span>
+              <span>${{ dataSolicitudIva | number:'1.2-2' }}</span>
             </div>
             <div class="total-row final-total">
               <strong>Total</strong>
-              <strong>${{ getTotal() | number:'1.2-2' }}</strong>
+              <strong>${{ dataSolicitudTotal | number:'1.2-2' }}</strong>
             </div>
           </div>
         </div>
@@ -67,8 +90,8 @@
           </div>
 
           <!-- Lista desplegable de métodos de pago -->
-          <div *ngIf="!isLoading" class="payment-method-dropdown">
-            <mat-form-field appearance="fill">
+          <div *ngIf="!isLoading">
+            <mat-form-field appearance="fill"  class="w-100">
               <mat-label>Método de Pago</mat-label>
               <mat-select [(value)]="selectedOption" (selectionChange)="onOptionSelected($event.value)">
                 <mat-option *ngFor="let item of catalogoItems" [value]="item.nombre">
@@ -87,8 +110,11 @@
               *ngIf="selectedOption === 'Efectivo'"
               [data]="{
                 solicitud: dataSolicitud,
-                total: getTotal()
-              }">
+                total: getTotal(),
+                catalogoBancos: catalogoBancos,
+                acomulado: totalAcomulado
+              }"
+              (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-efectivo>
 
             <!-- Formulario de Pago con Tarjeta -->
@@ -96,8 +122,11 @@
               *ngIf="selectedOption === 'Tarjeta'"
               [data]="{
                 solicitud: dataSolicitud,
-                total: getTotal()
-              }">
+                total: getTotal(),
+                catalogoBancos: catalogoBancos,
+                acomulado: totalAcomulado
+              }"
+              (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-tarjeta>
 
             <!-- Formulario de Transferencia -->
@@ -105,20 +134,43 @@
               *ngIf="selectedOption === 'Transferencia'"
               [data]="{
                 solicitud: dataSolicitud,
-                total: getTotal()
-              }">
+                total: getTotal(),
+                catalogoBancos: catalogoBancos,
+                acomulado: totalAcomulado
+              }"
+              (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-transferencia>
 
-            <!-- Botón Pagar Ahora dentro del cuadrante rojo -->
-            <button mat-raised-button color="warn" class="pay-now-button" (click)="onConfirm()">
-              Pagar Ahora
-            </button>
+            <div class="result-table">
+              <app-tabla
+                [data]="dataSource"
+                [displayedColumns]="displayedColumns"
+                [noPaginated]="false"
+                [tableParams]="tableParams">
+              </app-tabla>
+            </div>
+
+            <!-- Mostrar el total acomulado de valorPago -->
+            <div class="total-acomulado">
+              Total acomulado: ${{ totalAcomulado | number:'1.2-2' }}
+            </div>
+
+            <!-- Botón Recaudar dentro del cuadrante rojo -->
+            <div class="button-container">
+              <button mat-raised-button color="warn" class="pay-now-button" (click)="onConfirm()">
+                Recaudar
+              </button>
+            </div>
           </div>
         </div>
 
       </div>
     </div>
+
+
   </mat-dialog-content>
+
+
 
   <mat-dialog-actions align="end">
     <button mat-button (click)="onClose()">Cancelar</button>
