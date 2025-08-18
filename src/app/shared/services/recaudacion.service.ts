@@ -23,11 +23,13 @@ export class RecaudacionService {
   private msActualizarEstadoCaja = environment.MS_ACTUALIZARESTADOCAJA;
   private msSolicitudActoDetalle = environment.MS_SOLICITUD_ACTO_DETALLE;
   private msGestionSolicitudActo = environment.MS_GESTION_NOTARIAS_SOLICITUD_ACTOS;
+  private msGestionNotariasServiceReporteAgendamientoRecaudacion = environment.MS_GESTION_NOTARIAS_SERVICE_REPORTE_AGENDAMIENTO_RECAUDACION;
 
   private endpointGetIva = environment.ENDPOINT_GET_IVA;
   private endpointGetSolicitudActoDetalle = environment.ENDPOINT_GET_SOLICITUD_ACTO_DETALLE;
   private endpointPostSolicitudActoEstado = environment.ENDPOINT_POST_SOLICITUD_ACTO_ESTADO;
   private endpointPostSaveSolicitudActoRecaudacion = environment.ENDPOINT_POST_SAVE_SOLICITUD_ACTO_RECAUDACION;
+  private endpointGetReporteAgendamientoById = environment.ENDPOINT_GET_REPORTE_AGENDAMIENTO_BY_ID;
 
   constructor(private http: HttpClient) { }
 
@@ -130,11 +132,8 @@ export class RecaudacionService {
   }
 
   getReporteAgendamientoSolicitudActoID(id: number): Observable<any> {
-    let params = new HttpParams()
-      .set('id', id.toString());
-
-    const url = `${this.apitelematico}${this.msgestionnotariasservivce}${this.endpointreporteagendamiento}`;
-    return this.http.get(url, { params });
+    const url = `${this.apitelematico}${this.msGestionNotariasServiceReporteAgendamientoRecaudacion}${this.endpointGetReporteAgendamientoById}/${id}`;
+    return this.http.get(url);
   }
 
 }

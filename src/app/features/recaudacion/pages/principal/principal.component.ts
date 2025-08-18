@@ -41,7 +41,7 @@ export class PrincipalComponent {
   solicitudesPaginadas: ReporteAgendamiento[][] = [];
   estadosCobro: AuxCatalogByFatherMnemonic[] = [];
   estosCobroFiltrados: AuxCatalogByFatherMnemonic[] = [];
-
+  dataSolicitudVerificacion: ReporteAgendamiento;
   total?: number;
   idNotaria!: number;
   idCaja!: number;
@@ -226,18 +226,15 @@ export class PrincipalComponent {
     return res;
   }
 
-  private esPagado(valor: string | null | undefined): boolean {
-    return (valor ?? '').toUpperCase() === 'PAGADO';
-  }
-
   async openPagar(solicitud: ReporteAgendamiento): Promise<void> {
-    console.log('Estados inicial:', this.estadosCobro);
-    console.log('Estado Cobrado:', solicitud.estadoCobrado);
+    const estadoCobradoActual = await this.executeGetEstadoCobroSolicitudActo(solicitud?.id);
+    //console.log('Estado Cobrado Actualizado:', estadoCobradoActual);
+    //console.log('Solicitud recibida Actualizada:', this.dataSolicitudVerificacion);
 
     const estadoCobradoItem = this.estadosCobro.find(
-      (estado) => estado.id === solicitud.estadoCobrado // Ensure type compatibility
+      (estado) => estado.id === estadoCobradoActual
     );
-    console.log('Estado Cobrado Item:', estadoCobradoItem);
+    //console.log('Estado Cobrado Item:', estadoCobradoItem);
 
     if (estadoCobradoItem?.nemonico === environment.ESTADO_POR_COBRAR) {
       // Open the modal
@@ -250,17 +247,10 @@ export class PrincipalComponent {
           estadosCobro: this.estadosCobro
         }
       });
-
-
-      dialogRef.afterClosed().subscribe((resultado) => {
-        if (resultado === 'pagado') {
-          this.toastr.success('Pago realizado con éxito.');
-          this.cargarSolicitudes();
-        }
+      dialogRef.afterClosed().subscribe(() => {
+        this.cargarSolicitudes();
       });
     } else if (estadoCobradoItem?.nemonico === environment.ESTADO_EN_PROCESO) {
-      // Show warning message and prevent opening the modal
-      // Mostrar confirmación con SweetAlert2
       const result = await Swal.fire({
         title: '¿Está seguro?',
         text: `La solicitud está en proceso de pago. ¿Desea continuar?`,
@@ -280,12 +270,9 @@ export class PrincipalComponent {
             estadosCobro: this.estadosCobro
           }
         });
-        dialogRef.afterClosed().subscribe((resultado) => {
-          if (resultado === 'pagado') {
-            this.toastr.success('Pago realizado con éxito.');
-            this.cargarSolicitudes();
-          }
-        });
+      dialogRef.afterClosed().subscribe(() => {
+        this.cargarSolicitudes();
+      });
       } else {
         this.toastr.info('Operación cancelada por el usuario.');
       }
@@ -296,5 +283,19 @@ export class PrincipalComponent {
       this.toastr.error('Estado desconocido. No se puede abrir el modal.');
     }
 }
+
+
+  async executeGetEstadoCobroSolicitudActo(id: number): Promise<number | undefined> {
+    console.log('Consultando Solicitud Acto Actual');
+    try {
+        const response = await this.recaudacionService.getReporteAgendamientoSolicitudActoID(id).toPromise();
+        const estadoCobrado = response.estadoCobrado;
+        return estadoCobrado;
+    } catch (error) {
+        console.error('Error al obtener el estado cobrado del reporte:', error);
+        return undefined;
+    }
+  }
+
 
 }

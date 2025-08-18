@@ -92,6 +92,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
     this.loadCatalogo();
     this.loadIvaRate();
     this.loadCatalogoBancos();
+    this.getReporteAgendamientoSolicitudActa();
 
     //console.log('Data received in modal:', this.data);
     //console.log('Estados de cobro:', this.data.estadosCobro);
@@ -369,7 +370,7 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
     }
   }
 
-  executeGetReporteAgendamientoSolicitudActoID(id: number): void {
+/*   executeGetReporteAgendamientoSolicitudActoID(id: number): void {
     this.recaudacionService.getReporteAgendamientoSolicitudActoID(id).subscribe({
       next: (response) => {
         console.log('Reporte Agendamiento obtenido:', response.data);
@@ -378,12 +379,13 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
         console.error('Error al obtener Reporte Agendamiento:', error);
       }
     });
-  }
+  } */
 
-  executeGetFirstReporteAgendamientoSolicitudActoID(id: number): void {
+  executeGetReporteAgendamientoSolicitudActoID(id: number): void {
+    console.log('Consultando Solicitud Acto Actual');
     this.recaudacionService.getReporteAgendamientoSolicitudActoID(id).subscribe({
       next: (response) => {
-        this.dataSolicitudVerificacion = response.data?.[0];
+        this.dataSolicitudVerificacion = response;
         console.log('Primer registro del reporte:', this.dataSolicitudVerificacion);
       },
       error: (error) => {
@@ -394,10 +396,7 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
 
   async getReporteAgendamientoSolicitudActa(): Promise<void> {
     const id = this.dataSolicitud?.id || 0; // Obtener el ID de la solicitud desde los datos
-    await this.executeGetFirstReporteAgendamientoSolicitudActoID(id);
+    await this.executeGetReporteAgendamientoSolicitudActoID(id);
   }
-
-
-
 
 }
