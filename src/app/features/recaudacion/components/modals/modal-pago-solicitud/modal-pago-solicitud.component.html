@@ -110,9 +110,10 @@
               *ngIf="selectedOption === 'Efectivo'"
               [data]="{
                 solicitud: dataSolicitud,
-                total: getTotal(),
+                total: dataSolicitudTotal,
                 catalogoBancos: catalogoBancos,
-                acomulado: totalAcomulado
+                acomulado: totalAcomulado,
+                tipoPago: catalogoItems
               }"
               (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-efectivo>
@@ -122,9 +123,10 @@
               *ngIf="selectedOption === 'Tarjeta'"
               [data]="{
                 solicitud: dataSolicitud,
-                total: getTotal(),
+                total: dataSolicitudTotal,
                 catalogoBancos: catalogoBancos,
-                acomulado: totalAcomulado
+                acomulado: totalAcomulado,
+                tipoPago: catalogoItems
               }"
               (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-tarjeta>
@@ -134,9 +136,10 @@
               *ngIf="selectedOption === 'Transferencia'"
               [data]="{
                 solicitud: dataSolicitud,
-                total: getTotal(),
+                total: dataSolicitudTotal,
                 catalogoBancos: catalogoBancos,
-                acomulado: totalAcomulado
+                acomulado: totalAcomulado,
+                tipoPago: catalogoItems
               }"
               (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-transferencia>
@@ -145,7 +148,7 @@
               <app-tabla
                 [data]="dataSource"
                 [displayedColumns]="displayedColumns"
-                [noPaginated]="false"
+                [noPaginated]="true"
                 [tableParams]="tableParams">
               </app-tabla>
             </div>
@@ -172,7 +175,7 @@
 
 
 
-  <mat-dialog-actions align="end">
+  <mat-dialog-actions>
     <button mat-button (click)="onClose()">Cancelar</button>
   </mat-dialog-actions>
 </div>
