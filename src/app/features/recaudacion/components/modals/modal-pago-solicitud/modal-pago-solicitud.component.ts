@@ -9,13 +9,16 @@ import { CatalogoAuxiliarService } from '../../../../../shared/services/catalogo
 import { RecaudacionService } from '../../../../../shared/services/recaudacion.service';
 import { FormPagoEfectivoComponent } from '../../forms/form-pago-efectivo/form-pago-efectivo.component';
 import { environment } from '../../../../../../environments/environment';
-import { Iva, SolicitudActoDetalle, VsReporteAgendamientoRecaudacion } from '../../../../../shared/interfaces/pago-solicitud.interface';
+import { Iva, SolicitudActoDetalle, PagoSolicitudActaRequest } from '../../../../../shared/interfaces/pago-solicitud.interface';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatOptionModule } from '@angular/material/core';
+import { ReporteAgendamiento } from '../../../../../shared/interfaces/reporte-agendamiento';
 import { FormPagoTarjetaComponent } from "../../forms/form-pago-tarjeta/form-pago-tarjeta.component";
 import { FormPagoTransferenciaComponent } from "../../forms/form-pago-transferencia/form-pago-transferencia.component";
-import { ReporteAgendamiento } from '../../../../../shared/interfaces/reporte-agendamiento';
+import { ColumnDefinition, TableSearchPaginated } from '../../../../../shared/components/tabla-search/table';
+import { ToastrService } from 'ngx-toastr';
+import { TablaSearchComponent } from "../../../../../shared/components/tabla-search/tabla-search.component";
 
 @Component({
   selector: 'app-modal-pago-solicitud',
@@ -32,7 +35,8 @@ import { ReporteAgendamiento } from '../../../../../shared/interfaces/reporte-ag
     MatSelectModule,
     MatOptionModule,
     FormPagoTarjetaComponent,
-    FormPagoTransferenciaComponent
+    FormPagoTransferenciaComponent,
+    TablaSearchComponent
 ],
 
   templateUrl: './modal-pago-solicitud.component.html',
@@ -43,46 +47,95 @@ export class ModalPagoSolicitudComponent implements OnInit {
   isLoading = false;
   selectedOption: string | null = null;
   solicitudActoDetalles: SolicitudActoDetalle[] = [];
-  dataSolicitud: ReporteAgendamiento;
   ivaRate: number = 0;
+  catalogoBancos: any[] = [];
+  dataSource: any[] = []; // Array para almacenar los datos de los formularios
+  totalAcomulado: number = 0;
+  totalFactura: number = 0;
+  dataSolicitud: ReporteAgendamiento;
+  dataSolicitudSubtotal: number = 0;
+  dataSolicitudIva: number = 0;
+  dataSolicitudTotal: number = 0;
+  dataSolicitudVerificacion: ReporteAgendamiento;
 
 
+  //Parametros para la tabla
+  //======================================================================================
+  displayedColumns: ColumnDefinition[] = [
+      { name: 'tipoPago', type: 'string', header: 'Tipo' },
+      { name: 'nombreBanco', type: 'string', header: 'Banco' },
+      { name: 'refTransferencia', type: 'string', header: 'Referencia' },
+      { name: 'valorPago', type: 'currency', header: 'Valor' },
+    ];
+  tableParams!: TableSearchPaginated;
 
+/*   sorterableColumns: string[] = [
+    'numeroDeposito',
+  ] */
+//======================================================================================
 
   constructor(
     public dialogRef: MatDialogRef<ModalPagoSolicitudComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: { dataSolicitud: ReporteAgendamiento },
+    @Inject(MAT_DIALOG_DATA) public data: any,
     private catalogoService: CatalogoAuxiliarService,
-    private recaudacionService: RecaudacionService
+    private recaudacionService: RecaudacionService,
+    private toastr: ToastrService
   ) {
     this.dataSolicitud = this.data.dataSolicitud;
+    this.dataSolicitudSubtotal = this.data.dataSolicitud.subtotal;
+    this.dataSolicitudIva = this.data.dataSolicitud.iva;
+    this.dataSolicitudTotal = this.data.dataSolicitud.total;
   }
 
   ngOnInit(): void {
+
     this.loadCatalogo();
     this.loadIvaRate();
-    console.log('Data received in modal dataSolicitud:', this.dataSolicitud);
-    console.log('apellidosNombres:', this.dataSolicitud?.apellidosNombres);
-    this.selectedOption = 'Efectivo';
+    this.loadCatalogoBancos();
 
-    this.solicitudActoDetalles = [
-      { id: 1, idSolicitudActos: 100, idActoNotarial: 10, nombreActoNotarial: 'Escritura Pública', cantidad: 2, estado: 'Pendiente', fechaCrea: new Date('2025-08-14T09:00:00Z'), valorUnitario: 50, iva: 6, subtotalSinIva: 100, total: 112 },
-      { id: 2, idSolicitudActos: 101, idActoNotarial: 11, nombreActoNotarial: 'Testamento', cantidad: 1, estado: 'Pagado', fechaCrea: new Date('2025-08-14T10:00:00Z'), valorUnitario: 80, iva: 9.6, subtotalSinIva: 80, total: 89.6 },
-      { id: 3, idSolicitudActos: 102, idActoNotarial: 12, nombreActoNotarial: 'Poder Especial', cantidad: 3, estado: 'Anulado', fechaCrea: new Date('2025-08-14T11:00:00Z'), valorUnitario: 30, iva: 10.8, subtotalSinIva: 90, total: 100.8 }
-    ];
+    //console.log('Data received in modal:', this.data);
+    //console.log('Estados de cobro:', this.data.estadosCobro);
+
+    this.selectedOption = 'Efectivo';
+    // Limpiar datos anteriores cuando cambie el método de pago
+    //console.log('Limpiando datos anteriores...');
+    this.dataSource = [];
+    this.loadSolicitudActoDetalle();
+
+    const estadoCobradoItem = this.data.estadosCobro.find(
+      (estado: any) => estado.nemonico === environment.ESTADO_EN_PROCESO
+    );
+    this.updateSolicitudActaEstadoCobrado(this.dataSolicitud?.id || 0,estadoCobradoItem?.id);
+
+
+      //Parametros para la tabla
+  //======================================================================================
+    this.tableParams = {
+      page: 1,
+      pageSize: 2,
+      searchQuery: {},
+      sortBy: 'tipoPago',
+      sortDirection: 'desc',
+      filterOptions: [],
+      filterTableColumns: [],
+      totalElements: 0,
+      pageIndex: 0,
+      from: 0,
+      to: 0,
+    };
+  //======================================================================================
 
   }
 
   loadCatalogo(): void {
     this.isLoading = true;
-    // Aquí debes especificar el nemónico que necesitas
     const nemonico = environment.NEMONICO_MEDIOS_PAGO; // Ejemplo de nemónico
 
     this.catalogoService.getCatalogoAuxiliar(nemonico).subscribe({
       next: (response) => {
         this.catalogoItems = response;
         this.isLoading = false;
-        console.log('Catalogo loaded:', response);
+        //console.log('Catalogo loaded:', response);
       },
       error: (error) => {
         console.error('Error al cargar el catálogo:', error);
@@ -92,11 +145,28 @@ export class ModalPagoSolicitudComponent implements OnInit {
 
   }
 
+    loadCatalogoBancos(): void {
+    this.isLoading = true;
+    const nemonico = environment.V_BANCO; // Ejemplo de nemónico
+
+    this.catalogoService.getCatalogoAuxiliar(nemonico).subscribe({
+      next: (response) => {
+        this.catalogoBancos = response;
+        this.isLoading = false;
+        //console.log('Catalogo Bancos loaded:', this.catalogoBancos);
+      },
+      error: (error) => {
+        console.error('Error al cargar el catálogo:', error);
+        this.isLoading = false;
+      }
+    });
+
+  }
   loadIvaRate(): void {
     this.recaudacionService.getIvaRate().subscribe({
       next: (response: Iva) => {
         this.ivaRate = response.valor || 0;
-        console.log('IVA Rate loaded:', this.ivaRate);
+        //console.log('IVA Rate loaded:', this.ivaRate);
       },
       error: (error) => {
         console.error('Error al cargar el IVA:', error);
@@ -105,9 +175,28 @@ export class ModalPagoSolicitudComponent implements OnInit {
     });
   }
 
+  loadSolicitudActoDetalle(): void {
+    const solicitudId = this.dataSolicitud?.id || 0; // Example parameter
+    const page = 1; // Default page
+    const size = 10; // Default size
+    const sortBy = 'id'; // Example sorting field
+    const sortDirection = 'desc'; // Example sorting direction
+
+    this.recaudacionService.getSolicitudActoDetalle(solicitudId, page, size, sortBy, sortDirection).subscribe({
+      next: (response: any) => {
+        //this.solicitudActoDetalles = response;
+        //console.log('Solicitud Acto Detalle loaded:', response.data);
+        this.solicitudActoDetalles = response.data;
+      },
+      error: (error) => {
+        console.error('Error al cargar Solicitud Acto Detalle:', error);
+      }
+    });
+  }
+
   onOptionSelected(option: any): void {
     this.selectedOption = option;
-    console.log('Opción seleccionada:', option);
+    //console.log('Opción seleccionada:', option);
   }
 
   getSubtotal(): number {
@@ -119,7 +208,10 @@ export class ModalPagoSolicitudComponent implements OnInit {
   }
 
   getTotal(): number {
-    return this.solicitudActoDetalles.reduce((sum, item) => sum + item.total, 0);
+    this.totalFactura = this.solicitudActoDetalles.reduce((sum, item) => sum + item.total, 0);
+    //this.totalFactura=200;
+    console.log('Total Factura:', this.totalFactura);
+    return this.totalFactura;
   }
 
   formatDateToSpanish(dateString: string): string {
@@ -148,13 +240,164 @@ export class ModalPagoSolicitudComponent implements OnInit {
   }
 
   onClose(): void {
+    const estadoCobradoItem = this.data.estadosCobro.find(
+      (estado: any) => estado.nemonico === environment.ESTADO_POR_COBRAR
+    );
+
+    this.updateSolicitudActaEstadoCobrado(this.dataSolicitud?.id || 0,estadoCobradoItem?.id);
     this.dialogRef.close();
   }
 
   onConfirm(): void {
-    this.dialogRef.close({
-      confirmed: true,
-      selectedOption: this.selectedOption
+    if (this.dataSolicitudTotal === this.totalAcomulado) {
+      this.saveRecaudacion();
+
+      this.dialogRef.close({
+        confirmed: true,
+        selectedOption: this.selectedOption
+      });
+    }
+    else{
+      this.toastr.error('El pago total debe ser igual a la suma de los pagos realizados.');
+      return;
+    }
+  }
+
+  // Método para manejar los datos del formulario
+  onFormDataSaved(formData: any): void {
+    // Agregar el nuevo registro al array
+    //console.log('Datos del formulario guardados:', formData);
+    //console.log('===============================');
+    this.dataSource = [...this.dataSource, formData];
+    //console.log('Todos los registros:', this.dataSource);
+    this.calculateTotalAcomulado();
+  }
+
+  calculateTotalAcomulado(): void {
+    this.totalAcomulado = this.dataSource.reduce((sum, item) => sum + (parseFloat(item.valorPago) || 0), 0);
+  }
+
+
+
+  //Parametros para la tabla
+  //======================================================================================
+
+  onSelectRow(event: any) {
+    const fechaDeposito = new Date(event.row.fechaDeposito);
+    const hoy = new Date();
+    const unMesAtras = new Date();
+    unMesAtras.setMonth(hoy.getMonth() - 1);
+  }
+
+  onPageChange(newTableParams: TableSearchPaginated){
+    this.tableParams = {
+      ...newTableParams
+    }
+  }
+
+  onSortChange(newTableParams: TableSearchPaginated){
+    this.tableParams = {
+      ...newTableParams
+    }
+    //this.getData();
+  }
+
+//======================================================================================
+
+executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): void {
+    this.recaudacionService.postUpdateSolicitudActaEstadoCobrado(idSolicitudActos, estadoCobrado).subscribe({
+      next: (response) => {
+        //console.log('Estado cobrado actualizado exitosamente:', response);
+        this.toastr.success('Estado cobrado actualizado exitosamente.');
+      },
+      error: (error) => {
+        console.error('Error al actualizar estado cobrado:', error);
+        this.toastr.error('Error al actualizar estado cobrado.');
+      }
     });
   }
+
+  updateSolicitudActaEstadoCobrado(idSolicitudActos:number,estadoCobrado: number): void {
+    //const idSolicitudActos = this.dataSolicitud?.id || 0; // Obtener el ID de la solicitud desde los datos
+
+    if (idSolicitudActos && estadoCobrado) {
+      this.executeUpdateEstadoCobrado(idSolicitudActos, estadoCobrado);
+    } else {
+      console.error('ID de solicitud o estado cobrado no válido:', { idSolicitudActos, estadoCobrado });
+      this.toastr.error('ID de solicitud o estado cobrado no válido.');
+    }
+  }
+
+  executeSaveRecaudacion(payload: PagoSolicitudActaRequest): void {
+    this.recaudacionService.postSaveRecaudacion(payload).subscribe({
+      next: (response) => {
+        //console.log('Recaudación guardada exitosamente:', response);
+        this.toastr.success('Recaudación guardada exitosamente.');
+      },
+      error: (error) => {
+        console.error('Error al guardar recaudación:', error);
+        this.toastr.error('Error al guardar recaudación.');
+      }
+    });
+  }
+
+  saveRecaudacion(): void {
+    const id = this.dataSolicitud?.id || 0; // Obtener el ID de la solicitud desde los datos
+    const estadoCobradoItem = this.data.estadosCobro.find(
+      (estado: any) => estado.nemonico === environment.ESTADO_PAGADO
+    );
+    const estadoCobrado = estadoCobradoItem?.id || 0; // Obtener el ID del estado cobrado
+
+    const payload: PagoSolicitudActaRequest = {
+      id,
+      estadoCobrado,
+      idCaja: 1, // Ejemplo de ID de caja, ajustar según sea necesario
+      Detalle: this.dataSource.map(item => ({
+        valorPagado: item.valorPago,
+        idCatalogoMedioPago: item.idCatalogoMedioPago,
+        idCatalogoBanco: item.idCatalogoBanco,
+        refTransferencia: item.refTransferencia
+      }))
+    };
+
+    if (id && estadoCobrado && payload.Detalle.length > 0) {
+      //console.log('Recaudación a guardar:', payload);
+      this.executeSaveRecaudacion(payload);
+    } else {
+      console.error('Datos de recaudación no válidos:', payload);
+      this.toastr.error('Datos de recaudación no válidos.');
+    }
+  }
+
+  executeGetReporteAgendamientoSolicitudActoID(id: number): void {
+    this.recaudacionService.getReporteAgendamientoSolicitudActoID(id).subscribe({
+      next: (response) => {
+        console.log('Reporte Agendamiento obtenido:', response.data);
+      },
+      error: (error) => {
+        console.error('Error al obtener Reporte Agendamiento:', error);
+      }
+    });
+  }
+
+  executeGetFirstReporteAgendamientoSolicitudActoID(id: number): void {
+    this.recaudacionService.getReporteAgendamientoSolicitudActoID(id).subscribe({
+      next: (response) => {
+        this.dataSolicitudVerificacion = response.data?.[0];
+        console.log('Primer registro del reporte:', this.dataSolicitudVerificacion);
+      },
+      error: (error) => {
+        console.error('Error al obtener el primer registro del reporte:', error);
+      }
+    });
+  }
+
+  async getReporteAgendamientoSolicitudActa(): Promise<void> {
+    const id = this.dataSolicitud?.id || 0; // Obtener el ID de la solicitud desde los datos
+    await this.executeGetFirstReporteAgendamientoSolicitudActoID(id);
+  }
+
+
+
+
 }
