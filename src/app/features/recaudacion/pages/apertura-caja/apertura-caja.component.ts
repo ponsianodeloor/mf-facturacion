@@ -20,6 +20,7 @@ export class AperturaCajaComponent {
   cajaAbierta: number;
   cajaPausada: number;
   cajaCerrada: number;
+  tieneCajaAbierta: boolean = false;
 
   cajas = [];
 
@@ -42,6 +43,7 @@ export class AperturaCajaComponent {
   ];
 
   ngOnInit(): void {
+    this.tieneCajaAbierta = false;
     this.idPersona = localStorage.getItem("idPersona");
     const usuarioData = localStorage.getItem("userSelected");
     if (usuarioData) {
@@ -59,10 +61,17 @@ export class AperturaCajaComponent {
 
 
         //--*********************---------------//
-        this.recaudacionService.getCajasApertura(Number(this.idNotaria), this.cajaCerrada, this.idPersona).subscribe({
+        this.recaudacionService.getCajasApertura(Number(this.idNotaria), this.cajaAbierta, this.idPersona).subscribe({
           next: (data) => {
             const num = data.data.length;
             if (num > 0) {
+              this.tieneCajaAbierta = true;
+              Swal.fire({
+                icon: 'warning',
+                title: 'Ya tiene una caja abierta',
+                text: 'Ingresar.',
+                confirmButtonText: 'Aceptar'
+              });
               this.router.navigate(['/facturacion/recaudacion'], {
                 state: {
                   total: this.total.toFixed(2),
@@ -72,34 +81,40 @@ export class AperturaCajaComponent {
               });
               return;
             }
-           
-          },
-          error: (err) => {
-            console.error('Error al obtener cajas:', err);
-          }
-        });
-        //--*********************---------------//
-
-        this.recaudacionService.getCajasParametros(Number(this.idNotaria), this.cajaCerrada, this.idPersona).subscribe({
-          next: (data) => {
-            const num = data.data.length;
-            if (num === 0) {
-              Swal.fire({
-                icon: 'warning',
-                title: 'No hay cajas disponibles',
-                text: 'Todas las cajas están abiertas.',
-                confirmButtonText: 'Aceptar'
-              });
-              return;
-            }
             else {
-              this.cajas = data.data;
+              if (!this.tieneCajaAbierta) {
+                this.recaudacionService.getCajasParametros(Number(this.idNotaria), this.cajaCerrada, this.idPersona).subscribe({
+                  next: (data) => {
+                    const num = data.data.length;
+                    if (num === 0) {
+                      Swal.fire({
+                        icon: 'warning',
+                        title: 'No hay cajas disponibles',
+                        text: 'Todas las cajas están abiertas.',
+                        confirmButtonText: 'Aceptar'
+                      });
+                      return;
+                    }
+                    else {
+                      this.cajas = data.data;
+                    }
+                  },
+                  error: (err) => {
+                    console.error('Error al obtener cajas:', err);
+                  }
+                });
+              }
             }
+
           },
           error: (err) => {
             console.error('Error al obtener cajas:', err);
           }
         });
+
+        console.log('this.tieneCajaAbierta= ', this.tieneCajaAbierta);
+
+        //--*********************---------------//
 
       },
       error: (err) => {
