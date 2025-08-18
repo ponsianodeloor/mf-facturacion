@@ -13,6 +13,7 @@ import { ReporteAgendamiento } from "../../../../shared/interfaces/reporte-agend
 import { FormPruebaComponent } from "../../components/forms/form-prueba/form-prueba.component";
 import { ModalPagoSolicitudComponent } from '../../components/modals/modal-pago-solicitud/modal-pago-solicitud.component';
 import { ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-principal',
@@ -59,7 +60,8 @@ export class PrincipalComponent {
     private fb: FormBuilder,
     private catalogoAuxiliarService: CatalogoAuxiliarService,
     private recaudacionService: RecaudacionService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private router: Router
   ) {
     this.form = this.fb.group({
       identificacion: [null],
@@ -74,11 +76,20 @@ export class PrincipalComponent {
 
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe(params => {
-      console.log('Total:', params['total']);
-      console.log('idCaja:', params['caja']);
-      console.log('idNotaria:', params['notaria']);
-    });
+    const navigation = this.router.getCurrentNavigation();
+    const state = navigation?.extras.state as {
+      total: string;
+      caja: number;
+      notaria: number;
+    };
+
+    if (state) {
+      console.log('Total:', state.total);
+      console.log('Caja:', state.caja);
+      console.log('Notaria:', state.notaria);
+    } else {
+      console.warn('No llegaron datos');
+    }
 
 
     this.cargarEstadosCobro();

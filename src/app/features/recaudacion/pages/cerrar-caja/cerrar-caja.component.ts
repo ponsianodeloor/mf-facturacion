@@ -1,25 +1,103 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import Swal from 'sweetalert2';
+import { RecaudacionService } from '../../../../shared/services/recaudacion.service';
+import { CatalogoAuxiliarService } from '../../../../shared/services/catalogo-auxiliar.service';
+import { Router } from '@angular/router';
+
 
 @Component({
   selector: 'app-cerrar-caja',
   templateUrl: './cerrar-caja.component.html',
   styleUrl: './cerrar-caja.component.scss',
 })
-export class CerrarCajaComponent {
+export class CerrarCajaComponent implements OnInit {
   tipoOperacion: string = "Cerrar";
-  cajas = [
-    { id: 1, nombre: 'Caja 1' },
-    { id: 2, nombre: 'Caja 2' }
-  ];
+  totalApertura: number;
+  idPersona: string;
+  idNotaria: string;
+  cajaAbierta: number;
+  cajaPausada: number;
+  cajaCerrada: number;
+
+  cajas = [];
   cajaSeleccionada: number | null = null;
+
+  registrosCobros: any[] = [];
+  displayedColumns: string[] = ['caja', 'idOperacion', 'total'];
+
 
   registros = [
     { tipoDinero: 'M', cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }
   ];
 
+  constructor(
+    private recaudacionService: RecaudacionService,
+    private catalogoAuxiliarService: CatalogoAuxiliarService,
+    private router: Router,
+  ) {
+    this.registrosCobros = [
+      { idCaja: 301, idOperacion: 1001, valor: 200.50 },
+
+    ];
+  }
+
   get total() {
-    return this.registros.reduce((sum, r) => sum + (r.subtotal || 0), 0);
+    return this.registros.reduce((sum, r) => sum + ((r.valor || 0) * (r.cantidad || 0)), 0);
+  }
+
+  totalValor(): number {
+    return this.registrosCobros.reduce((sum, r) => sum + r.valor, 0);
+  }
+
+  ngOnInit(): void {
+    this.idPersona = localStorage.getItem("idPersona");
+    const usuarioData = localStorage.getItem("userSelected");
+    if (usuarioData) {
+      const usuario = JSON.parse(usuarioData);
+      this.idNotaria = usuario.idNotaria;
+    } else {
+      console.warn("No se encontró el usuario en localStorage");
+    }
+    console.log('this.idPersona= ', this.idPersona);
+    console.log('this.idNotaria= ', this.idNotaria);
+
+    this.catalogoAuxiliarService.getCatalogoAuxiliar('ESTADO_CAJA').subscribe({
+      next: (data) => {
+        this.cajaAbierta = data.find((x: any) => x.nemonico === 'CAJA_ABIERTA')?.id || 0;
+        this.cajaPausada = data.find((x: any) => x.nemonico === 'CAJA_PAUSADA')?.id || 0;
+        this.cajaCerrada = data.find((x: any) => x.nemonico === 'CAJA_CERRADA')?.id || 0;
+        console.log('this.cajaAbierta= ', this.cajaAbierta);
+
+        this.recaudacionService.getCajasParametros(Number(this.idNotaria), this.cajaAbierta).subscribe({
+          next: (data) => {
+            const num = data.data.length;
+            console.log('data= ', data);
+            if (num === 0) {
+              Swal.fire({
+                icon: 'warning',
+                title: 'No hay cajas disponibles',
+                text: 'Todas las cajas están abiertas.',
+                confirmButtonText: 'Aceptar'
+              });
+              return;
+            }
+            else {
+
+
+              this.cajas = data.data;
+              console.log('this.cajas= ', this.cajas);
+            }
+          },
+          error: (err) => {
+            console.error('Error al obtener cajas:', err);
+          }
+        });
+
+      },
+      error: (err) => {
+        console.error('Error al obtener cajas:', err);
+      }
+    });
   }
 
   onCajaChange() {

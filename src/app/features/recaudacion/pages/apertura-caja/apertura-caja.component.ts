@@ -29,12 +29,7 @@ export class AperturaCajaComponent {
     private recaudacionService: RecaudacionService,
     private catalogoAuxiliarService: CatalogoAuxiliarService,
     private router: Router,
-
-
-
-  ) {
-
-  }
+  ) { }
 
   itemBreadCrum: BreadcrumbItem[] = [
     { name: 'Home', active: false },
@@ -43,7 +38,13 @@ export class AperturaCajaComponent {
 
   ngOnInit(): void {
     this.idPersona = localStorage.getItem("idPersona");
-    this.idNotaria = localStorage.getItem("idNotaria");
+    const usuarioData = localStorage.getItem("userSelected");
+    if (usuarioData) {
+      const usuario = JSON.parse(usuarioData);
+      this.idNotaria = usuario.idNotaria;
+    } else {
+      console.warn("No se encontró el usuario en localStorage");
+    }
 
     this.catalogoAuxiliarService.getCatalogoAuxiliar('ESTADO_CAJA').subscribe({
       next: (data) => {
@@ -61,7 +62,7 @@ export class AperturaCajaComponent {
                 text: 'Todas las cajas están abiertas.',
                 confirmButtonText: 'Aceptar'
               });
-              return; 
+              return;
             }
             else {
               this.cajas = data.data;
@@ -97,7 +98,6 @@ export class AperturaCajaComponent {
     let valor = Number(r.valor) || 0;
     const cantidad = Number(r.cantidad) || 0;
 
-    // Si es moneda, valor = 1 y unidad = centavo, convertir a dólares
     if (r.tipoDinero === 1 && r.unidad === 'centavo') {
       valor = valor / 100;
     }
@@ -182,21 +182,24 @@ export class AperturaCajaComponent {
                 // Actualizar estado de la caja
                 this.recaudacionService.getActualizarEstadoCaja(this.cajaSeleccionada, this.cajaAbierta.toString())
                   .subscribe(resp => {
+                    // Mostrar mensaje de éxito y redirigir
+                    Swal.fire({
+                      icon: 'success',
+                      title: 'Caja abierta correctamente',
+                      showConfirmButton: false,
+                      timer: 1500
+                    }).then(() => {
+                      this.router.navigate(['/facturacion/recaudacion'], {
+                        state: {
+                          total: this.total.toFixed(2),
+                          caja: this.cajaSeleccionada,
+                          notaria: this.idNotaria
+                        }
+                      });
+                    });
+
                     console.log('Caja actualizada', resp);
                   });
-
-                // Mostrar mensaje de éxito y redirigir
-                Swal.fire({
-                  icon: 'success',
-                  title: 'Caja abierta correctamente',
-                  showConfirmButton: false,
-                  timer: 1500
-                }).then(() => {
-                  this.router.navigate(['/facturacion/recaudacion'], {
-                    queryParams: { total: this.total.toFixed(2), caja: this.cajaSeleccionada, notaria: this.idNotaria }
-                  });
-                });
-
               },
               error: err => console.error('Error al insertar registros', err)
             });
