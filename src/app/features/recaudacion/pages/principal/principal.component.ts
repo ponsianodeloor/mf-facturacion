@@ -102,7 +102,6 @@ export class PrincipalComponent {
       .subscribe((lista) => {
         this.estadosCobro = lista ?? [];
         this.filtrarEstados(this.estadoCobroSearchCtrl.value ?? '');
-        console.log('Estados de cobro cargados:', this.estadosCobro);
       });
   }
 
