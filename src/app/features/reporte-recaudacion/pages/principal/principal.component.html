@@ -26,7 +26,7 @@
                 </mat-form-field>
             </div>
             <!-- Filtro Caja -->
-            <div class="col-md-12  mb-2">
+            <div class="col-md-12 mb-2">
                 <mat-form-field appearance="outline" class="w-100 mb-3">
                     <mat-label>CAJA</mat-label>
                     <mat-select formControlName="caja">
@@ -36,7 +36,7 @@
                         noEntriesFoundLabel="No se encontraron coincidencias">
                     </ngx-mat-select-search>
                     <mat-option *ngFor="let est of cajasFiltrados" [value]="est.id">
-                        {{ est.nombre }}
+                        {{ est.idCaja }}
                     </mat-option>
                     </mat-select>
                     <button *ngIf="form?.get('caja')?.value"
@@ -58,8 +58,8 @@
     <!-- Columna derecha -->
     <div>
         <div class="mb-4">
-            <button mat-raised-button color="primary" class="btn btn-azul-estandar">
-                <mat-icon>download</mat-icon> Descargar en Excel
+            <button mat-raised-button color="primary" class="btn btn-azul-estandar" (click)="exportToExcel()">
+                <mat-icon>download</mat-icon> Descargar en Excel 
             </button>
         </div>
         <div class="mb-4">
@@ -68,7 +68,14 @@
                     Reporte Recaudación
                 </div>
                 <div class="card-body">
-                    <app-tabla [displayedColumns]="displayedColumns" [data]="data"></app-tabla>
+                    <app-tabla [displayedColumns]="displayedColumns" [data]="data">
+                    </app-tabla>
+                    <div class="total-container" *ngIf="data.length > 0">
+                        <div class="total-text">
+                            <strong>RECAUDACIÓN TOTAL: </strong>
+                            {{ calcularTotalPagado() | currency }}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

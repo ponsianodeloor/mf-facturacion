@@ -6,6 +6,7 @@ import { DenominacionPayload } from '../../shared/interfaces/cajaDenominacionInt
 import { CajaAperturaCierre } from '../../shared/interfaces/cajaAperturaCierre';
 import { Iva, PagoSolicitudActaRequest, SolicitudActoDetalle } from '../interfaces/pago-solicitud.interface';
 import {ValoresPagadosResponse} from '../../features/reporte-recaudacion/api/valores-pagados'
+import { TableSearchPaginated } from '../../shared/components/tabla-search/table'
 @Injectable({
   providedIn: 'root'
 })
@@ -131,5 +132,25 @@ export class RecaudacionService {
 
   getAllValoresPagados(): Observable<ValoresPagadosResponse[]> {
     return this.http.get<ValoresPagadosResponse[]>(`${this.apitelematico}${this.msgestionnotariasservivce}/valores-pagados/all`);
+  }
+
+  getCajasReporte(idNotaria: string): Observable<any> {
+    const params = new HttpParams()
+      .set('where[idNotaria]', idNotaria.toString());
+    return this.http.get(`${this.apiDashboard}${this.msActualizarEstadoCaja}`, { params });
+  }
+
+  getAllValoresPagadosFiltros(params: TableSearchPaginated): Observable<any> {
+    let httpParams = new HttpParams()
+      .set('page', params.page.toString())
+      .set('per_page', params.pageSize.toString());
+
+    Object.entries(params.searchQuery || {}).forEach(([key, value]) => {
+      httpParams = httpParams.set(key, value);
+    });
+
+    return this.http.get<any>(`${this.apitelematico}${this.msgestionnotariasservivce}/valores-pagados/recaudacion/paginated`, {
+      params: httpParams
+    });
   }
 }
