@@ -289,7 +289,7 @@ export class PrincipalComponent implements OnInit {
         width: '60%',
         height: '80%',
         disableClose: true,
-        data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro }
+        data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCaja: this.idCaja }
       });
       dialogRef.afterClosed().subscribe(() => {
         this.cargarSolicitudes();
@@ -310,7 +310,7 @@ export class PrincipalComponent implements OnInit {
           width: '60%',
           height: '80%',
           disableClose: true,
-          data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro }
+          data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCaja: this.idCaja }
         });
       dialogRef.afterClosed().subscribe(() => {
         this.cargarSolicitudes();

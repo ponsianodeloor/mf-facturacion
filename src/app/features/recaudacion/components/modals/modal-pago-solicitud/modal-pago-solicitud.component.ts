@@ -88,7 +88,8 @@ export class ModalPagoSolicitudComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
-
+    console.log('Iniciando ModalPagoSolicitudComponent', this.data);
+    console.log('Iniciando ModalPagoSolicitudComponent Caja', this.data.idCaja);
     await this.loadCatalogo();
     this.loadIvaRate();
     this.loadCatalogoBancos();
@@ -347,7 +348,7 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
     const payload: PagoSolicitudActaRequest = {
       id,
       estadoCobrado,
-      idCaja: 1, // Ejemplo de ID de caja, ajustar según sea necesario
+      idCaja: this.data.idCaja || 1, // Si viene undefined se pone 1
       pagos: this.dataSource.map(item => ({
         valorPagado: item.valorPago,
         idCatalogoMedioPago: item.idCatalogoMedioPago,
