@@ -3,9 +3,11 @@
 </div>
 
 <div class="descripcion-caja">
-  <h6 class="mb-0 fw-bold">NÚMERO DE LA CAJA: {{ idCaja }}</h6>
+  <h6 class="mb-0 fw-bold">NÚMERO DE LA CAJA: {{ id }}</h6>
   <h6 class="mb-0 fw-bold">FECHA DE APERTURA DE LA CAJA: {{ fechaCrea | date:'dd/MM/yyyy' }}</h6>
-</div> <br>
+</div>
+<br>
+
 
 
 <div class="layout-recaudaciones">
@@ -139,7 +141,7 @@
               <div class="descripcion">
                 <p class="data" ><b>Factura:</b> &nbsp;{{ solicitud.numeroFacturaCompleto }}</p>
                 <p class="data"><b>Fecha de la Factura:</b>&nbsp; {{ solicitud.fechaEmision | date: 'dd/MM/yyyy' }}</p>
-                <p class="data"><b>Facturador:</b>&nbsp;{{ solicitud.personaFacturadora }}</p>
+                <p class="data"><b>Matrizador:</b>&nbsp;{{ solicitud.personaFacturadora }}</p>
               </div>
 
               <mat-divider class="my-2"></mat-divider>
