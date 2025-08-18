@@ -10,10 +10,10 @@ import { environment } from "../../../../../environments/environment";
 import { PageEvent } from "@angular/material/paginator";
 import { RecaudacionService } from "../../../../shared/services/recaudacion.service";
 import { ReporteAgendamiento } from "../../../../shared/interfaces/reporte-agendamiento"
-import { FormPruebaComponent } from "../../components/forms/form-prueba/form-prueba.component";
 import { ModalPagoSolicitudComponent } from '../../components/modals/modal-pago-solicitud/modal-pago-solicitud.component';
 import { ActivatedRoute } from '@angular/router';
 import Swal from 'sweetalert2';
+import {response} from "express";
 
 @Component({
   selector: 'app-principal',
@@ -30,8 +30,6 @@ export class PrincipalComponent {
   ];
 
   // --- Filtros ---
-  idNotaria!: number;
-  searchText = '';
   form: FormGroup;
   estadoCobroSearchCtrl = new FormControl<string>('');
 
@@ -44,9 +42,15 @@ export class PrincipalComponent {
   estadosCobro: AuxCatalogByFatherMnemonic[] = [];
   estosCobroFiltrados: AuxCatalogByFatherMnemonic[] = [];
 
+  total?: number;
+  idNotaria!: number;
+  idCaja!: number;
+  fechaCrea!: string;
+
   // --- Paginación/orden ---
   pageSize = 4;
-  pageIndex = 1;
+  pageIndex = 0;
+  get page(): number { return this.pageIndex + 1; }
   pageSizeOptions = [4, 8, 16];
   totalRegistros = 0;
   columnasPorFila = 3;
@@ -73,29 +77,59 @@ export class PrincipalComponent {
       .subscribe(term => this.filtrarEstados(term ?? ''));
   }
 
-
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
-      console.log('Total:', params['total']);
-      console.log('idCaja:', params['caja']);
-      console.log('idNotaria:', params['notaria']);
-    });
+      console.log({
+        total: ('total'),
+        caja: ('caja'),
+        notaria: ('notaria')
+      });
 
+      const qpTotal = params['total'];
+      const qpCaja = params['caja'];
+      const qpNotaria = params['notaria'];
 
-    this.cargarEstadosCobro();
+      this.total = qpTotal != null ? Number(qpTotal) : undefined;
+      if (qpCaja != null)    this.idCaja = Number(qpCaja);
+      if (qpNotaria != null) this.idNotaria = Number(qpNotaria);
 
-    const userRaw = localStorage.getItem('userSelected');
-    if (userRaw) {
-      try {
-        this.idNotaria = JSON.parse(userRaw).idNotaria;
-      } catch {
-        this.toastr.error('No se pudo leer la notaría del usuario.');
+      if (!this.idNotaria) {
+        const userRaw = localStorage.getItem('userSelected');
+        if (userRaw) {
+          try { this.idNotaria = Number(JSON.parse(userRaw).idNotaria); }
+          catch { this.toastr.error('No se pudo leer la notaría del usuario.'); }
+        }
       }
-    }
 
-    this.cargarSolicitudes();
+      this.cargarEstadosCobro();
+      this.datosCaja();
+      this.cargarSolicitudes();
+    });
   }
 
+  private datosCaja(): void {
+    if (!this.idNotaria) return;
+
+    this.recaudacionService.getCajasIdNotaria(this.idNotaria).subscribe({
+      next: (res) => {
+        const lista = res?.data ?? [];
+
+        const caja = (this.idCaja)
+          ? lista.find((c: any) => Number(c?.idCaja) === Number(this.idCaja))
+          : lista[0];
+
+        if (!caja) {
+          this.toastr.warning('No se encontró la caja para la notaría seleccionada.');
+          return;
+        }
+
+        this.idCaja = Number(caja.idCaja);
+        this.fechaCrea = caja.fechaCrea;
+      },
+      error: () => this.toastr.error('No se pudieron cargar los datos de la caja.')
+    });
+
+  }
 
   private cargarEstadosCobro(): void {
     this.catalogoAuxiliarService.getCatalogoAuxiliar(this.V_ESTADOS_COBRO)
@@ -121,10 +155,6 @@ export class PrincipalComponent {
     this.form.get('fechaEmision')?.setValue(null);
   }
 
-  onSearchTextChange(): void {
-    this.pageIndex = 1;
-    this.cargarSolicitudes();
-  }
 
   onPageChange(event: PageEvent): void {
     this.pageSize = event.pageSize;
@@ -132,6 +162,11 @@ export class PrincipalComponent {
     this.cargarSolicitudes();
   }
 
+
+  private clampPageIndex(): void {
+    const maxIndex = Math.max(Math.ceil(this.totalRegistros / this.pageSize) - 1, 0);
+    if (this.pageIndex > maxIndex) this.pageIndex = 0;
+  }
 
   cargarSolicitudes(): void {
     if (!this.idNotaria) {
@@ -150,7 +185,7 @@ export class PrincipalComponent {
 
     this.recaudacionService.obtenerReporteAgendamiento(
       this.idNotaria,
-      this.pageIndex,
+      this.page,
       this.pageSize,
       this.sortField,
       this.sortDirection,
@@ -165,6 +200,12 @@ export class PrincipalComponent {
         this.totalRegistros = Array.isArray(resp)
           ? this.listaSolicitudes.length
           : (resp?.meta?.total ?? this.listaSolicitudes.length);
+
+        if (!this.totalRegistros) {
+          this.pageIndex = 0;
+        } else {
+          this.clampPageIndex();
+        }
 
         this.solicitudesPaginadas = this.chunk(this.listaSolicitudes, this.columnasPorFila);
         this.cargando = false;
@@ -210,6 +251,7 @@ export class PrincipalComponent {
         }
       });
 
+
       dialogRef.afterClosed().subscribe((resultado) => {
         if (resultado === 'pagado') {
           this.toastr.success('Pago realizado con éxito.');
@@ -218,7 +260,6 @@ export class PrincipalComponent {
       });
     } else if (estadoCobradoItem?.nemonico === environment.ESTADO_EN_PROCESO) {
       // Show warning message and prevent opening the modal
-
       // Mostrar confirmación con SweetAlert2
       const result = await Swal.fire({
         title: '¿Está seguro?',
@@ -239,7 +280,6 @@ export class PrincipalComponent {
             estadosCobro: this.estadosCobro
           }
         });
-
         dialogRef.afterClosed().subscribe((resultado) => {
           if (resultado === 'pagado') {
             this.toastr.success('Pago realizado con éxito.');
@@ -255,6 +295,6 @@ export class PrincipalComponent {
     } else {
       this.toastr.error('Estado desconocido. No se puede abrir el modal.');
     }
-  }
+}
 
 }
