@@ -7,50 +7,56 @@
     <mat-card-content>
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
 
-        <mat-form-field appearance="outline" class="required">
-          <mat-label>Valor Pago</mat-label>
-          <input
-            appMoney
-            matInput
-            formControlName="valorPago"
-            type="text"
-            placeholder="Ingrese el valor del pago"
-          />
-          <mat-icon matSuffix>attach_money</mat-icon>
-          <mat-error *ngIf="form.get('valorPago')?.hasError('required')"
-            >El valor del pago es requerido</mat-error
-          >
-          <mat-error *ngIf="form.get('valorPago')?.hasError('min')"
-            >El valor debe ser mayor o igual a 0</mat-error
-          >
-        </mat-form-field>
+        <!-- Primera fila: Valor Pago centrado -->
+        <div class="form-row centered">
+          <mat-form-field appearance="outline" class="required">
+            <mat-label>Valor Pago</mat-label>
+            <input
+              appMoney
+              matInput
+              formControlName="valorPago"
+              type="text"
+              placeholder="Ingrese el valor del pago"
+            />
+            <mat-icon matSuffix>attach_money</mat-icon>
+            <mat-error *ngIf="form.get('valorPago')?.hasError('required')"
+              >El valor del pago es requerido</mat-error
+            >
+            <mat-error *ngIf="form.get('valorPago')?.hasError('min')"
+              >El valor debe ser mayor o igual a 0</mat-error
+            >
+          </mat-form-field>
+        </div>
 
-        <mat-form-field appearance="outline" class="required">
-          <mat-label>Banco</mat-label>
-          <input
-            matInput
-            formControlName="idCatalogoBanco"
-            placeholder="Ingrese el banco"
-          />
-          <mat-error *ngIf="form.get('idCatalogoBanco')?.hasError('required')"
-            >El banco es requerido</mat-error
-          >
-        </mat-form-field>
+        <!-- Segunda fila: Banco y Referencia en dos columnas -->
+        <div class="form-row two-columns">
+          <mat-form-field appearance="outline" class="required">
+            <mat-label>Banco</mat-label>
+            <mat-select formControlName="idCatalogoBanco" placeholder="Seleccione el banco">
+              <mat-option *ngFor="let banco of catalogoBancos" [value]="banco.id">
+                {{ banco.nombre }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="form.get('idCatalogoBanco')?.hasError('required')">
+              El banco es requerido
+            </mat-error>
+          </mat-form-field>
 
-        <mat-form-field appearance="outline" class="required">
-          <mat-label>Referencia de Transferencia</mat-label>
-          <input
-            matInput
-            formControlName="refTransferencia"
-            placeholder="Ingrese la referencia de transferencia"
-          />
-          <mat-error *ngIf="form.get('refTransferencia')?.hasError('required')"
-            >La referencia es requerida</mat-error
-          >
-          <mat-error *ngIf="form.get('refTransferencia')?.hasError('maxLength')"
-            >La referencia no puede exceder los 50 caracteres</mat-error
-          >
-        </mat-form-field>
+          <mat-form-field appearance="outline" class="required">
+            <mat-label>Referencia de la Transferencia</mat-label>
+            <input
+              matInput
+              formControlName="refTransferencia"
+              placeholder="Ingrese la referencia de la transferencia"
+            />
+            <mat-error *ngIf="form.get('refTransferencia')?.hasError('required')"
+              >La referencia es requerida</mat-error
+            >
+            <mat-error *ngIf="form.get('refTransferencia')?.hasError('maxLength')"
+              >La referencia no puede exceder los 50 caracteres</mat-error
+            >
+          </mat-form-field>
+        </div>
 
         <div class="form-actions">
           <button
@@ -60,7 +66,7 @@
             [disabled]="!form.valid"
           >
             <mat-icon>save</mat-icon>
-            Guardar
+            OK
           </button>
         </div>
       </form>
