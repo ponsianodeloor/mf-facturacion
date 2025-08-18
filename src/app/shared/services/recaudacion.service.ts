@@ -136,4 +136,22 @@ export class RecaudacionService {
     return this.http.get(url);
   }
 
+
+  generateComprobantePagoPdf(idSolicitud: number): void {
+    //const url = `${this.apiPesnot}${this.msPesnotService}${this.endpointGetGenerateListNotaryPdf}/${idSolicitud}`;
+    const url = `${this.apitelematico}${this.msGestionNotariasServiceReporteAgendamientoRecaudacion}${this.endpointGetReporteAgendamientoById}/${idSolicitud}`;
+    this.http.get(url, { responseType: 'blob' }).subscribe((response: Blob) => {
+      const blob = new Blob([response], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      //a.download = `PreInvoice_${idSolicitud}.pdf`;
+      a.download = `Comprobante_Pago_${idSolicitud}.pdf`;
+      a.click();
+      window.URL.revokeObjectURL(url);
+    });
+  }
+
+
+
 }
