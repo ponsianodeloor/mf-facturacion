@@ -65,11 +65,12 @@ export class AperturaCajaComponent {
           next: (data) => {
             const num = data.data.length;
             if (num > 0) {
+              console.log('Data= ', data.data);
+              this.cajaSeleccionada = data.data[0].idCaja;
               this.tieneCajaAbierta = true;
               Swal.fire({
                 icon: 'warning',
                 title: 'Ya tiene una caja abierta',
-                text: 'Ingresar.',
                 confirmButtonText: 'Aceptar'
               });
               this.router.navigate(['/facturacion/recaudacion'], {
