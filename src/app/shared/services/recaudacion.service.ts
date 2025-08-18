@@ -70,11 +70,11 @@ export class RecaudacionService {
 
   getCajasParametros(idNotaria: number, estadosCaja: number, idPersona: string): Observable<any> {
     const params = new HttpParams()
-      .set('idNotaria', idNotaria)
-      .set('estadosCaja', estadosCaja)
-      .set('idPersona', idPersona);
+      .set('where[idNotaria]', idNotaria.toString())
+      .set('where[estadoCaja]', estadosCaja.toString())
+      .set('where[idPersonaCrea]', idPersona);
 
-    return this.http.get(`${this.apiDashboard}${this.msActualizarEstadoCaja}?where?`, { params });
+    return this.http.get(`${this.apiDashboard}${this.msActualizarEstadoCaja}`, { params });
   }
 
   getCajasIdNotaria(idNotaria: number): Observable<any> {
