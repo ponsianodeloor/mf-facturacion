@@ -73,6 +73,11 @@ export class RecaudacionService {
     return this.http.get(url);
   }
 
+  getCajasApertura(idNotaria: number, estadosCaja: number, idPersona: string): Observable<any> {
+    const url = `${this.apiDashboard}${this.msAperturaCierre}?where[idNotaria]=${idNotaria}&where[estadoCaja]=${estadosCaja}&where[idPersonaCrea]=${idPersona}`;
+    return this.http.get(url);
+  }
+
   getCajasIdNotaria(idNotaria: number): Observable<any> {
     const params = new HttpParams()
       .set('idNotaria', idNotaria.toString());

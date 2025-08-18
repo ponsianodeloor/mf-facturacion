@@ -59,7 +59,7 @@ export class AperturaCajaComponent {
 
 
         //--*********************---------------//
-        this.recaudacionService.getCajasParametros(Number(this.idNotaria), this.cajaCerrada, this.idPersona).subscribe({
+        this.recaudacionService.getCajasApertura(Number(this.idNotaria), this.cajaCerrada, this.idPersona).subscribe({
           next: (data) => {
             const num = data.data.length;
             if (num > 0) {
@@ -72,9 +72,7 @@ export class AperturaCajaComponent {
               });
               return;
             }
-            else {
-              this.cajas = data.data;
-            }
+           
           },
           error: (err) => {
             console.error('Error al obtener cajas:', err);
