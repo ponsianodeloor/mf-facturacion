@@ -200,6 +200,22 @@ export class AperturaCajaComponent {
 
                     console.log('Caja actualizada', resp);
                   });
+
+                // Mostrar mensaje de éxito y redirigir
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Caja abierta correctamente',
+                  showConfirmButton: false,
+                  timer: 1500
+                }).then(() => {
+                  this.router.navigate(['/facturacion/recaudacion'], {
+                    queryParams: {
+                      total: this.total.toFixed(2),
+                      caja: Number(this.cajaSeleccionada ?? 0),
+                      notaria: Number(this.idNotaria)
+                    }  });
+                });
+
               },
               error: err => console.error('Error al insertar registros', err)
             });
