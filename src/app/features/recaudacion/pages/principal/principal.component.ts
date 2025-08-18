@@ -227,6 +227,21 @@ export class PrincipalComponent {
   }
 
   async openPagar(solicitud: ReporteAgendamiento): Promise<void> {
+
+        const dialogRef = this.dialog.open(ModalPagoSolicitudComponent, {
+          width: '60%',
+          height: '80%',
+          disableClose: true,
+          data: {
+            dataSolicitud: solicitud,
+            estadosCobro: this.estadosCobro
+          }
+        });
+      dialogRef.afterClosed().subscribe(() => {
+        this.cargarSolicitudes();
+      });
+
+
     const estadoCobradoActual = await this.executeGetEstadoCobroSolicitudActo(solicitud?.id);
     //console.log('Estado Cobrado Actualizado:', estadoCobradoActual);
     //console.log('Solicitud recibida Actualizada:', this.dataSolicitudVerificacion);
