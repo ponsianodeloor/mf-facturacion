@@ -61,7 +61,7 @@ export class AperturaCajaComponent {
                 text: 'Todas las cajas están abiertas.',
                 confirmButtonText: 'Aceptar'
               });
-              return; 
+              return;
             }
             else {
               this.cajas = data.data;
@@ -193,8 +193,11 @@ export class AperturaCajaComponent {
                   timer: 1500
                 }).then(() => {
                   this.router.navigate(['/facturacion/recaudacion'], {
-                    queryParams: { total: this.total.toFixed(2), caja: this.cajaSeleccionada, notaria: this.idNotaria }
-                  });
+                    queryParams: {
+                      total: this.total.toFixed(2),
+                      caja: Number(this.cajaSeleccionada ?? 0),
+                      notaria: Number(this.idNotaria)
+                    }  });
                 });
 
               },
