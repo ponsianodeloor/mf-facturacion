@@ -246,7 +246,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
   onConfirm(): void {
     if (this.dataSolicitudTotal === this.totalAcomulado) {
       this.saveRecaudacion();
-      //this.recaudacionService.generateComprobantePagoPdf(this.dataSolicitud?.id);
+      this.recaudacionService.generateComprobantePagoPdf(this.dataSolicitud?.id);
 
       this.dialogRef.close({
         confirmed: true,
