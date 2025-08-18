@@ -50,33 +50,33 @@ export class PrincipalComponent implements OnInit{
       caja: [null, Validators.required],
     });
 
-    //this.recaudacionService.getAllValoresPagados().subscribe((response: ValoresPagadosResponse[]) => {
-    //  this.data = response;
-    //  this.displayedColumns = [
-    //    { name: 'id', type: 'number', header: 'ID' },
-    //    { name: 'idSolicitudActos', type: 'string', header: 'Solicitud Actos' },
-    //    { name: 'idCatalagoMedioPago', type: 'string', header: 'Medio de Pago' },
-    //    { name: 'valorPagado', type: 'currency', header: 'Valor Pagado' },
-    //    { name: 'fechaPago', type: 'date', header: 'Fecha de Pago' },
-    //    { name: 'observacionPago', type: 'string', header: 'Observación' },
-    //    { name: 'estado', type: 'string', header: 'Estado' },
-    //    { name: 'fechaCrea', type: 'date', header: 'Fecha de Creación' },
-    //    { name: 'fechaModifica', type: 'date', header: 'Fecha de Modificación' },
-    //    { name: 'idPersonaCrea', type: 'string', header: 'Persona Crea' },
-    //    { name: 'idPersonaModifica', type: 'string', header: 'Persona Modifica' },
-    //    { name: 'ipCrea', type: 'string', header: 'IP Crea' },
-    //    { name: 'equipoCrea', type: 'string', header: 'Equipo Crea' },
-    //    { name: 'ipModifica', type: 'string', header: 'IP Modifica' },
-    //    { name: 'equipoModifica', type: 'string', header: 'Equipo Modifica' },
-    //    { name: 'motivoModifica', type: 'string', header: 'Motivo Modificación' },
-    //    { name: 'idArchivoFlujoAgenda', type: 'string', header: 'Archivo Flujo Agenda' },
-    //    { name: 'tipoTransaccion', type: 'string', header: 'Tipo Transacción' },
-    //    { name: 'idCatalogoBanco', type: 'number', header: 'Banco' },
-    //    { name: 'refTransferencia', type: 'string', header: 'Referencia Transferencia' },
-    //    { name: 'idCaja', type: 'number', header: 'Caja' },
-    //    { name: 'idOperacion', type: 'number', header: 'Operación' }
-    //  ];
-    //});
+    this.recaudacionService.getAllValoresPagados().subscribe((response: ValoresPagadosResponse[]) => {
+      this.data = response;
+      this.displayedColumns = [
+        { name: 'id', type: 'number', header: 'ID' },
+        { name: 'idSolicitudActos', type: 'string', header: 'Solicitud Actos' },
+        { name: 'idCatalagoMedioPago', type: 'string', header: 'Medio de Pago' },
+        { name: 'valorPagado', type: 'currency', header: 'Valor Pagado' },
+        { name: 'fechaPago', type: 'date', header: 'Fecha de Pago' },
+        { name: 'observacionPago', type: 'string', header: 'Observación' },
+        { name: 'estado', type: 'string', header: 'Estado' },
+        { name: 'fechaCrea', type: 'date', header: 'Fecha de Creación' },
+        { name: 'fechaModifica', type: 'date', header: 'Fecha de Modificación' },
+        { name: 'idPersonaCrea', type: 'string', header: 'Persona Crea' },
+        { name: 'idPersonaModifica', type: 'string', header: 'Persona Modifica' },
+        { name: 'ipCrea', type: 'string', header: 'IP Crea' },
+        { name: 'equipoCrea', type: 'string', header: 'Equipo Crea' },
+        { name: 'ipModifica', type: 'string', header: 'IP Modifica' },
+        { name: 'equipoModifica', type: 'string', header: 'Equipo Modifica' },
+        { name: 'motivoModifica', type: 'string', header: 'Motivo Modificación' },
+        { name: 'idArchivoFlujoAgenda', type: 'string', header: 'Archivo Flujo Agenda' },
+        { name: 'tipoTransaccion', type: 'string', header: 'Tipo Transacción' },
+        { name: 'idCatalogoBanco', type: 'number', header: 'Banco' },
+        { name: 'refTransferencia', type: 'string', header: 'Referencia Transferencia' },
+        { name: 'idCaja', type: 'number', header: 'Caja' },
+        { name: 'idOperacion', type: 'number', header: 'Operación' }
+      ];
+    });
   }
 
   cargarDatos(): void {}

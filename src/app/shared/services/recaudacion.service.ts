@@ -129,7 +129,7 @@ export class RecaudacionService {
     return this.http.get(url, { params });
   }
 
-  getAllValoresPagados(): Observable<ValoresPagadosResponse> {
-    return this.http.get<ValoresPagadosResponse>(`${this.apitelematico}${this.msgestionnotariasservivce}/valores-pagados/all`);
+  getAllValoresPagados(): Observable<ValoresPagadosResponse[]> {
+    return this.http.get<ValoresPagadosResponse[]>(`${this.apitelematico}${this.msgestionnotariasservivce}/valores-pagados/all`);
   }
 }
