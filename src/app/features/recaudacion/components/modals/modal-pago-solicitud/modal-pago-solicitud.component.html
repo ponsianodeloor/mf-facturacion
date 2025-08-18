@@ -110,7 +110,7 @@
               *ngIf="selectedOption === 'Efectivo'"
               [data]="{
                 solicitud: dataSolicitud,
-                total: getTotal(),
+                total: dataSolicitudTotal,
                 catalogoBancos: catalogoBancos,
                 acomulado: totalAcomulado
               }"
@@ -122,7 +122,7 @@
               *ngIf="selectedOption === 'Tarjeta'"
               [data]="{
                 solicitud: dataSolicitud,
-                total: getTotal(),
+                total: dataSolicitudTotal,
                 catalogoBancos: catalogoBancos,
                 acomulado: totalAcomulado
               }"
@@ -134,7 +134,7 @@
               *ngIf="selectedOption === 'Transferencia'"
               [data]="{
                 solicitud: dataSolicitud,
-                total: getTotal(),
+                total: dataSolicitudTotal,
                 catalogoBancos: catalogoBancos,
                 acomulado: totalAcomulado
               }"
@@ -145,7 +145,7 @@
               <app-tabla
                 [data]="dataSource"
                 [displayedColumns]="displayedColumns"
-                [noPaginated]="false"
+                [noPaginated]="true"
                 [tableParams]="tableParams">
               </app-tabla>
             </div>
