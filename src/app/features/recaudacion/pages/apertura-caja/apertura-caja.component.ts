@@ -59,7 +59,7 @@ export class AperturaCajaComponent {
 
 
         //--*********************---------------//
-        this.recaudacionService.getCajasParametros(Number(this.idNotaria), this.cajaCerrada, this.idPersona).subscribe({
+        this.recaudacionService.getCajasApertura(Number(this.idNotaria), this.cajaCerrada, this.idPersona).subscribe({
           next: (data) => {
             const num = data.data.length;
             if (num > 0) {
@@ -72,9 +72,7 @@ export class AperturaCajaComponent {
               });
               return;
             }
-            else {
-              this.cajas = data.data;
-            }
+           
           },
           error: (err) => {
             console.error('Error al obtener cajas:', err);
@@ -165,8 +163,9 @@ export class AperturaCajaComponent {
       idCaja: this.cajaSeleccionada,
       idCajero: this.idPersona,
       idResponsableOperacion: this.idPersona,
-      estadoOperacion: 1,
-      tipoOperacion: 1,
+      idNotaria: this.idNotaria,
+      estadoCaja: this.cajaAbierta,
+      tipoOperacion: this.cajaAbierta,
       saldo: this.totalApertura,
       estado: 'A',
       idPersonaCrea: Number(localStorage.getItem('idPersona') || 0),
@@ -192,8 +191,8 @@ export class AperturaCajaComponent {
                 idCajero: this.idPersona,
                 idResponsableOperacion: this.idPersona,
                 idOperacion: resp.id,
-                estadoOperacion: 1,
-                tipoOperacion: 1,
+                estadoOperacion: this.cajaAbierta,
+                tipoOperacion: this.cajaAbierta,
                 tipoDinero: registro.tipoDinero,
                 denominacion: registro.valor,
                 cantidad: registro.cantidad,
