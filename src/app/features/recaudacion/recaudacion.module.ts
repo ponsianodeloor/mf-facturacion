@@ -31,7 +31,7 @@ import {MatDivider} from "@angular/material/divider";
 import {MatPaginator} from "@angular/material/paginator";
 import {CedulaInputDirective} from "../../core/validator/input-directives";
 import {MatTooltip} from "@angular/material/tooltip";
-
+import { MatTableModule } from '@angular/material/table';
 
 @NgModule({
   declarations: [
@@ -70,7 +70,7 @@ import {MatTooltip} from "@angular/material/tooltip";
     RecaudacionRoutingModule,
     FormsModule, MatFormFieldModule, MatSelectModule, MatInputModule, MatButtonModule,
     MatDivider,
-    MatIcon, MatPaginator, CedulaInputDirective, MatTooltip
+    MatIcon, MatPaginator, CedulaInputDirective, MatTooltip, MatTableModule
 
 
   ],
