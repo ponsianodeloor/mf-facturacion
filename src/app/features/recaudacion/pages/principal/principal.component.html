@@ -2,10 +2,13 @@
   <app-breadcrums [breadcrumbItems]="itemBreadCrum"></app-breadcrums>
 </div>
 
-<div class="descripcion-caja" >
-  <h6 class="mb-0 fw-bold">NÚMERO DE LA CAJA: &nbsp; </h6>
-  <h6 class="mb-0 fw-bold">FECHA DE APERTURA DE LA CAJA: &nbsp; </h6>
-</div> <br>
+<div class="descripcion-caja">
+  <h6 class="mb-0 fw-bold">NÚMERO DE LA CAJA: {{ id }}</h6>
+  <h6 class="mb-0 fw-bold">FECHA DE APERTURA DE LA CAJA: {{ fechaCrea | date:'dd/MM/yyyy' }}</h6>
+</div>
+<br>
+
+
 
 <div class="layout-recaudaciones">
   <!-- Columna izquierda -->
@@ -100,7 +103,8 @@
           <div class="col-lg-6 col-md-6 mb-6" *ngFor="let solicitud of fila">
             <div class="card-body-custom">
               <div class="d-flex justify-content-between align-items-start">
-                <!-- Columna izquierda (nombre, datos) -->
+
+
                 <div class="flex-grow-1 me-3">
                   <h6 class="mb-0 fw-bold">{{ solicitud.apellidosNombres }}</h6> <br>
                   <p class="data"><b>Solicitud:</b>&nbsp; {{ solicitud.nombreActo }}</p>
@@ -116,14 +120,14 @@
                           matTooltip="Recaudar"
                           matTooltipPosition="above"
                           class="me-2">
-                    <mat-icon>shopping_cart</mat-icon>
+                    <mat-icon>point_of_sale</mat-icon>
                   </button>
 
                   <div class="rec-status d-flex align-items-center"
                        [ngClass]="{
-           'rec-status--warn': (solicitud.descripcionCatalogoEstadoCobrado || '').toUpperCase() === 'PAGADO',
-           'rec-status--ok': (solicitud.descripcionCatalogoEstadoCobrado || '').toUpperCase() !== 'PAGADO'
-         }">
+                         'rec-status--ok': (solicitud.descripcionCatalogoEstadoCobrado || '').toUpperCase() === 'PAGADO',
+                         'rec-status--warn': (solicitud.descripcionCatalogoEstadoCobrado || '').toUpperCase() !== 'PAGADO'
+                       }">
                     <span class="rec-status__dot"></span>
                     <span class="ms-1">{{ solicitud.descripcionCatalogoEstadoCobrado || '—' }}</span>
                   </div>
@@ -137,7 +141,7 @@
               <div class="descripcion">
                 <p class="data" ><b>Factura:</b> &nbsp;{{ solicitud.numeroFacturaCompleto }}</p>
                 <p class="data"><b>Fecha de la Factura:</b>&nbsp; {{ solicitud.fechaEmision | date: 'dd/MM/yyyy' }}</p>
-                <p class="data"><b>Facturador:</b>&nbsp;{{ solicitud.personaFacturadora }}</p>
+                <p class="data"><b>Matrizador:</b>&nbsp;{{ solicitud.personaFacturadora }}</p>
               </div>
 
               <mat-divider class="my-2"></mat-divider>
@@ -166,14 +170,18 @@
           </div>
         </div>
 
-        <!-- Paginador: una sola vez, fuera del *ngFor -->
+
+
+        <!-- Paginador: solo si hay datos -->
         <mat-paginator
+          *ngIf="totalRegistros > 0"
           [length]="totalRegistros"
+          [pageIndex]="pageIndex"
           [pageSize]="pageSize"
           [pageSizeOptions]="pageSizeOptions"
-          [pageIndex]="pageIndex"
           (page)="onPageChange($event)">
         </mat-paginator>
+
 
       </div>
     </div>

@@ -20,6 +20,7 @@ export class AperturaCajaComponent {
   cajaAbierta: number;
   cajaPausada: number;
   cajaCerrada: number;
+  tieneCajaAbierta: boolean = false;
 
   cajas = [];
 
@@ -42,8 +43,15 @@ export class AperturaCajaComponent {
   ];
 
   ngOnInit(): void {
+    this.tieneCajaAbierta = false;
     this.idPersona = localStorage.getItem("idPersona");
-    this.idNotaria = localStorage.getItem("idNotaria");
+    const usuarioData = localStorage.getItem("userSelected");
+    if (usuarioData) {
+      const usuario = JSON.parse(usuarioData);
+      this.idNotaria = usuario.idNotaria;
+    } else {
+      console.warn("No se encontró el usuario en localStorage");
+    }
 
     this.catalogoAuxiliarService.getCatalogoAuxiliar('ESTADO_CAJA').subscribe({
       next: (data) => {
@@ -51,26 +59,63 @@ export class AperturaCajaComponent {
         this.cajaPausada = data.find((x: any) => x.nemonico === 'CAJA_PAUSADA')?.id || 0;
         this.cajaCerrada = data.find((x: any) => x.nemonico === 'CAJA_CERRADA')?.id || 0;
 
-        this.recaudacionService.getCajasParametros(Number(this.idNotaria), this.cajaCerrada).subscribe({
+
+        //--*********************---------------//
+        this.recaudacionService.getCajasApertura(Number(this.idNotaria), this.cajaAbierta, this.idPersona).subscribe({
           next: (data) => {
             const num = data.data.length;
-            if (num === 0) {
+            if (num > 0) {
+              console.log('Data= ', data.data);
+              this.cajaSeleccionada = data.data[0].idCaja;
+              this.tieneCajaAbierta = true;
               Swal.fire({
                 icon: 'warning',
-                title: 'No hay cajas disponibles',
-                text: 'Todas las cajas están abiertas.',
+                title: 'Ya tiene una caja abierta',
                 confirmButtonText: 'Aceptar'
               });
-              return; 
+              this.router.navigate(['/facturacion/recaudacion'], {
+                state: {
+                  total: this.total.toFixed(2),
+                  caja: Number(this.cajaSeleccionada ?? 0),
+                  notaria: Number(this.idNotaria)
+                }
+              });
+              return;
             }
             else {
-              this.cajas = data.data;
+              if (!this.tieneCajaAbierta) {
+                this.recaudacionService.getCajasParametros(Number(this.idNotaria), this.cajaCerrada, this.idPersona).subscribe({
+                  next: (data) => {
+                    const num = data.data.length;
+                    if (num === 0) {
+                      Swal.fire({
+                        icon: 'warning',
+                        title: 'No hay cajas disponibles',
+                        text: 'Todas las cajas están abiertas.',
+                        confirmButtonText: 'Aceptar'
+                      });
+                      return;
+                    }
+                    else {
+                      this.cajas = data.data;
+                    }
+                  },
+                  error: (err) => {
+                    console.error('Error al obtener cajas:', err);
+                  }
+                });
+              }
             }
+
           },
           error: (err) => {
             console.error('Error al obtener cajas:', err);
           }
         });
+
+        console.log('this.tieneCajaAbierta= ', this.tieneCajaAbierta);
+
+        //--*********************---------------//
 
       },
       error: (err) => {
@@ -134,8 +179,9 @@ export class AperturaCajaComponent {
       idCaja: this.cajaSeleccionada,
       idCajero: this.idPersona,
       idResponsableOperacion: this.idPersona,
-      estadoOperacion: 1,
-      tipoOperacion: 1,
+      idNotaria: this.idNotaria,
+      estadoCaja: this.cajaAbierta,
+      tipoOperacion: this.cajaAbierta,
       saldo: this.totalApertura,
       estado: 'A',
       idPersonaCrea: Number(localStorage.getItem('idPersona') || 0),
@@ -161,8 +207,8 @@ export class AperturaCajaComponent {
                 idCajero: this.idPersona,
                 idResponsableOperacion: this.idPersona,
                 idOperacion: resp.id,
-                estadoOperacion: 1,
-                tipoOperacion: 1,
+                estadoOperacion: this.cajaAbierta,
+                tipoOperacion: this.cajaAbierta,
                 tipoDinero: registro.tipoDinero,
                 denominacion: registro.valor,
                 cantidad: registro.cantidad,
@@ -193,7 +239,11 @@ export class AperturaCajaComponent {
                   timer: 1500
                 }).then(() => {
                   this.router.navigate(['/facturacion/recaudacion'], {
-                    queryParams: { total: this.total.toFixed(2), caja: this.cajaSeleccionada, notaria: this.idNotaria }
+                    state: {
+                      total: this.total.toFixed(2),
+                      caja: Number(this.cajaSeleccionada ?? 0),
+                      notaria: Number(this.idNotaria)
+                    }
                   });
                 });
 

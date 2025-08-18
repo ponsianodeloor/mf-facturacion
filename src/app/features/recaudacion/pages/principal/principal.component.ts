@@ -1,58 +1,68 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { BreadcrumbItem } from '../../../../shared/components/breadcrums/breadcrumbItem.model';
-import { MatDialog } from "@angular/material/dialog";
-import { ToastrService } from "ngx-toastr";
-import { FormBuilder, FormControl, FormGroup } from "@angular/forms";
-import { AuxCatalogByFatherMnemonic } from "../../../../shared/interfaces/aux-catalog-by-father-mnemonic";
-import { startWith } from "rxjs";
-import { CatalogoAuxiliarService } from "../../../../shared/services/catalogo-auxiliar.service";
-import { environment } from "../../../../../environments/environment";
-import { PageEvent } from "@angular/material/paginator";
-import { RecaudacionService } from "../../../../shared/services/recaudacion.service";
-import { ReporteAgendamiento } from "../../../../shared/interfaces/reporte-agendamiento"
-import { FormPruebaComponent } from "../../components/forms/form-prueba/form-prueba.component";
+import { MatDialog } from '@angular/material/dialog';
+import { ToastrService } from 'ngx-toastr';
+import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { AuxCatalogByFatherMnemonic } from '../../../../shared/interfaces/aux-catalog-by-father-mnemonic';
+import { startWith } from 'rxjs';
+import { CatalogoAuxiliarService } from '../../../../shared/services/catalogo-auxiliar.service';
+import { environment } from '../../../../../environments/environment';
+import { PageEvent } from '@angular/material/paginator';
+import { RecaudacionService } from '../../../../shared/services/recaudacion.service';
+import { ReporteAgendamiento } from '../../../../shared/interfaces/reporte-agendamiento';
 import { ModalPagoSolicitudComponent } from '../../components/modals/modal-pago-solicitud/modal-pago-solicitud.component';
-import { ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
+import {AperturaState} from '../../../../shared/interfaces/apertura-state';
+
 
 @Component({
   selector: 'app-principal',
   templateUrl: './principal.component.html',
   styleUrls: ['./principal.component.scss']
 })
-export class PrincipalComponent {
-
-  private readonly V_ESTADOS_COBRO = environment.V_ESTADOS_COBRO;
+export class PrincipalComponent implements OnInit {
 
   itemBreadCrum: BreadcrumbItem[] = [
     { name: 'Home', active: false },
     { name: 'Recaudaciones', active: true }
   ];
 
-  // --- Filtros ---
-  idNotaria!: number;
-  searchText = '';
+  // ===== Filtros =====
   form: FormGroup;
   estadoCobroSearchCtrl = new FormControl<string>('');
 
-  // --- Estados ---
+  // ===== Estados =====
   cargando = false;
 
-  // --- Datos ---
+  // ===== Datos =====
   listaSolicitudes: ReporteAgendamiento[] = [];
   solicitudesPaginadas: ReporteAgendamiento[][] = [];
   estadosCobro: AuxCatalogByFatherMnemonic[] = [];
   estosCobroFiltrados: AuxCatalogByFatherMnemonic[] = [];
+  cajaAbierta = 0;
+  detalleCajaAbierta: any = null;
 
-  // --- Paginación/orden ---
+  idNotaria!: number;
+  idCaja!: number;
+  id: number | null = null;            // mostrará el "NÚMERO DE LA CAJA"
+  fechaCrea: Date | null = null;
+  total = 0;
+
+
+  cajaSeleccionada = 0;
+
+
   pageSize = 4;
-  pageIndex = 1;
+  pageIndex = 0;
+  get page(): number { return this.pageIndex + 1; }
   pageSizeOptions = [4, 8, 16];
   totalRegistros = 0;
   columnasPorFila = 3;
-  sortField = 'fechaEmision';
+  sortField: keyof ReporteAgendamiento | string = 'fechaEmision';
   sortDirection: 'asc' | 'desc' = 'desc';
 
+  private readonly V_ESTADOS_COBRO = environment.V_ESTADOS_COBRO;
 
   constructor(
     private dialog: MatDialog,
@@ -60,8 +70,9 @@ export class PrincipalComponent {
     private fb: FormBuilder,
     private catalogoAuxiliarService: CatalogoAuxiliarService,
     private recaudacionService: RecaudacionService,
-    private route: ActivatedRoute
+    private router: Router,
   ) {
+
     this.form = this.fb.group({
       identificacion: [null],
       fechaEmision: [null],
@@ -71,29 +82,108 @@ export class PrincipalComponent {
     this.estadoCobroSearchCtrl.valueChanges
       .pipe(startWith(''))
       .subscribe(term => this.filtrarEstados(term ?? ''));
+
+
+    this.leerEstadoDeApertura();
+  }
+
+  ngOnInit(): void {
+    this.cargarEstadosCobro();
+    this.datosCaja();
+    this.cargarSolicitudes();
   }
 
 
-  ngOnInit(): void {
-    this.route.queryParams.subscribe(params => {
-      console.log('Total:', params['total']);
-      console.log('idCaja:', params['caja']);
-      console.log('idNotaria:', params['notaria']);
-    });
+  private leerEstadoDeApertura(): void {
+
+    const fromNav = this.router.getCurrentNavigation()?.extras?.state as AperturaState | undefined;
+    const fromHistory = (history.state ?? {}) as AperturaState;
+    const st: AperturaState = { ...fromHistory, ...fromNav };
+
+    if (st.caja != null) {
+      this.idCaja = Number(st.caja);
+      this.cajaSeleccionada = this.idCaja;
+    }
+    if (st.notaria != null) this.idNotaria = Number(st.notaria);
+    if (st.total != null)   this.total = Number(st.total);
 
 
-    this.cargarEstadosCobro();
-
-    const userRaw = localStorage.getItem('userSelected');
-    if (userRaw) {
-      try {
-        this.idNotaria = JSON.parse(userRaw).idNotaria;
-      } catch {
-        this.toastr.error('No se pudo leer la notaría del usuario.');
+    if (!this.idNotaria) {
+      const userRaw = localStorage.getItem('userSelected');
+      if (userRaw) {
+        try { this.idNotaria = Number(JSON.parse(userRaw).idNotaria); }
+        catch { this.toastr.error('No se pudo leer la notaría del usuario.'); }
       }
     }
 
-    this.cargarSolicitudes();
+    console.log({
+      recibidoDesdeApertura: true,
+      total: this.total,
+      idCaja: this.idCaja,
+      cajaSeleccionada: this.cajaSeleccionada,
+      idNotaria: this.idNotaria,
+    });
+  }
+
+
+  private getIdPersonaFromUserSelected(): string {
+    const raw = localStorage.getItem('userSelected');
+    if (!raw) return '';
+    try {
+      const u = JSON.parse(raw);
+      const idPersona = u.idPersona ?? u.personaId ?? u.id ?? u.identificacion ?? u.cedula;
+      return (idPersona !== undefined && idPersona !== null) ? String(idPersona) : '';
+    } catch {
+      return '';
+    }
+  }
+
+
+  datosCaja(): void {
+    this.catalogoAuxiliarService.getCatalogoAuxiliar('ESTADO_CAJA').subscribe({
+      next: (data: any[]) => {
+        this.cajaAbierta = data.find(x => x.nemonico === 'CAJA_ABIERTA')?.id || 0;
+
+        const idPersona = this.getIdPersonaFromUserSelected();
+
+        this.recaudacionService
+          .getCajasAperturaDetalle(this.idNotaria, this.cajaAbierta, idPersona, this.idCaja)
+          .subscribe({
+            next: (resp: any) => {
+              const rows: any[] = Array.isArray(resp?.data) ? resp.data : [];
+              if (!rows.length) {
+                this.id = null;
+                this.fechaCrea = null;
+                return;
+              }
+
+              const apertura = [...rows].sort((a, b) => {
+                const dB = new Date(b.fechaCrea).getTime();
+                const dA = new Date(a.fechaCrea).getTime();
+                return dB - dA || (b.id - a.id);
+              })[0];
+
+              this.id = Number(apertura.id);
+              this.fechaCrea = apertura.fechaCrea
+                ? new Date(apertura.fechaCrea)
+                : null;
+
+              console.log('Apertura seleccionada para mostrar:', apertura, { id: this.id, fechaCrea: this.fechaCrea });
+            },
+            error: (err) => {
+              console.error(err);
+              this.toastr.error('No se pudo obtener el detalle de la caja abierta.');
+              this.id = null;
+              this.fechaCrea = null;
+            }
+          });
+
+      },
+      error: (err) => {
+        console.error(err);
+        this.toastr.error('No se pudo obtener el catálogo de estados de caja.');
+      }
+    });
   }
 
 
@@ -107,13 +197,9 @@ export class PrincipalComponent {
 
   private filtrarEstados(term: string): void {
     const t = (term ?? '').toLowerCase().trim();
-    if (!t) {
-      this.estosCobroFiltrados = [...this.estadosCobro];
-      return;
-    }
-    this.estosCobroFiltrados = this.estadosCobro.filter(e =>
-      (e.nombre ?? '').toLowerCase().includes(t)
-    );
+    this.estosCobroFiltrados = !t
+      ? [...this.estadosCobro]
+      : this.estadosCobro.filter(e => (e.nombre ?? '').toLowerCase().includes(t));
   }
 
   limpiarFecha(event: Event): void {
@@ -121,16 +207,18 @@ export class PrincipalComponent {
     this.form.get('fechaEmision')?.setValue(null);
   }
 
-  onSearchTextChange(): void {
-    this.pageIndex = 1;
-    this.cargarSolicitudes();
-  }
 
   onPageChange(event: PageEvent): void {
     this.pageSize = event.pageSize;
     this.pageIndex = event.pageIndex;
     this.cargarSolicitudes();
   }
+
+  private clampPageIndex(): void {
+    const maxIndex = Math.max(Math.ceil(this.totalRegistros / this.pageSize) - 1, 0);
+    if (this.pageIndex > maxIndex) this.pageIndex = 0;
+  }
+
 
 
   cargarSolicitudes(): void {
@@ -150,7 +238,7 @@ export class PrincipalComponent {
 
     this.recaudacionService.obtenerReporteAgendamiento(
       this.idNotaria,
-      this.pageIndex,
+      this.page,
       this.pageSize,
       this.sortField,
       this.sortDirection,
@@ -166,6 +254,9 @@ export class PrincipalComponent {
           ? this.listaSolicitudes.length
           : (resp?.meta?.total ?? this.listaSolicitudes.length);
 
+        if (!this.totalRegistros) this.pageIndex = 0;
+        else this.clampPageIndex();
+
         this.solicitudesPaginadas = this.chunk(this.listaSolicitudes, this.columnasPorFila);
         this.cargando = false;
       },
@@ -176,12 +267,9 @@ export class PrincipalComponent {
     });
   }
 
-
   private chunk<T>(arr: T[], size: number): T[][] {
     const res: T[][] = [];
-    for (let i = 0; i < arr.length; i += size) {
-      res.push(arr.slice(i, i + size));
-    }
+    for (let i = 0; i < arr.length; i += size) res.push(arr.slice(i, i + size));
     return res;
   }
 
@@ -190,39 +278,28 @@ export class PrincipalComponent {
   }
 
   async openPagar(solicitud: ReporteAgendamiento): Promise<void> {
-    console.log('Estados inicial:', this.estadosCobro);
-    console.log('Estado Cobrado:', solicitud.estadoCobrado);
-
     const estadoCobradoItem = this.estadosCobro.find(
-      (estado) => estado.id === solicitud.estadoCobrado // Ensure type compatibility
+      (estado) => estado.id === solicitud.estadoCobrado
     );
-    console.log('Estado Cobrado Item:', estadoCobradoItem);
 
     if (estadoCobradoItem?.nemonico === environment.ESTADO_POR_COBRAR) {
-      // Open the modal
       const dialogRef = this.dialog.open(ModalPagoSolicitudComponent, {
         width: '60%',
         height: '80%',
         disableClose: true,
-        data: {
-          dataSolicitud: solicitud,
-          estadosCobro: this.estadosCobro
-        }
+        data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro }
       });
-
       dialogRef.afterClosed().subscribe((resultado) => {
         if (resultado === 'pagado') {
           this.toastr.success('Pago realizado con éxito.');
           this.cargarSolicitudes();
         }
       });
-    } else if (estadoCobradoItem?.nemonico === environment.ESTADO_EN_PROCESO) {
-      // Show warning message and prevent opening the modal
 
-      // Mostrar confirmación con SweetAlert2
+    } else if (estadoCobradoItem?.nemonico === environment.ESTADO_EN_PROCESO) {
       const result = await Swal.fire({
         title: '¿Está seguro?',
-        text: `La solicitud está en proceso de pago. ¿Desea continuar?`,
+        text: 'La solicitud está en proceso de pago. ¿Desea continuar?',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonText: 'Sí, continuar',
@@ -234,12 +311,8 @@ export class PrincipalComponent {
           width: '60%',
           height: '80%',
           disableClose: true,
-          data: {
-            dataSolicitud: solicitud,
-            estadosCobro: this.estadosCobro
-          }
+          data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro }
         });
-
         dialogRef.afterClosed().subscribe((resultado) => {
           if (resultado === 'pagado') {
             this.toastr.success('Pago realizado con éxito.');
@@ -249,12 +322,11 @@ export class PrincipalComponent {
       } else {
         this.toastr.info('Operación cancelada por el usuario.');
       }
+
     } else if (estadoCobradoItem?.nemonico === environment.ESTADO_PAGADO) {
-      // Show warning message and ask for confirmation
       this.toastr.warning('Esta solicitud ya fue pagada.');
     } else {
       this.toastr.error('Estado desconocido. No se puede abrir el modal.');
     }
   }
-
 }
