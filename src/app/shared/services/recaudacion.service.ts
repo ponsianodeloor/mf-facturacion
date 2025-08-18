@@ -5,7 +5,8 @@ import { Observable } from "rxjs";
 import { DenominacionPayload } from '../../shared/interfaces/cajaDenominacionInterface';
 import { CajaAperturaCierre } from '../../shared/interfaces/cajaAperturaCierre';
 import { Iva, PagoSolicitudActaRequest, SolicitudActoDetalle } from '../interfaces/pago-solicitud.interface';
-
+import {ValoresPagadosResponse} from '../../features/reporte-recaudacion/api/valores-pagados'
+import { TableSearchPaginated } from '../../shared/components/tabla-search/table'
 @Injectable({
   providedIn: 'root'
 })
@@ -32,6 +33,8 @@ export class RecaudacionService {
   private endpointPostSolicitudActoEstado = environment.ENDPOINT_POST_SOLICITUD_ACTO_ESTADO;
   private endpointPostSaveSolicitudActoRecaudacion = environment.ENDPOINT_POST_SAVE_SOLICITUD_ACTO_RECAUDACION;
   private endpointGetReporteAgendamientoById = environment.ENDPOINT_GET_REPORTE_AGENDAMIENTO_BY_ID;
+  private endpoint_get_valores_pagados_all = environment.ENDPOINT_GET_VALORES_PAGADOS_ALL;
+  private endpoint_get_valores_pagados_filtros = environment.ENDPOINT_GET_VALORES_PAGADOS_FILTROS
   private endpointPostPesnotActoGeneratePdf = environment.ENDPOINT_POST_PESNOT_ACTO_GENERATE_PDF;
 
   constructor(private http: HttpClient) { }
@@ -176,6 +179,27 @@ export class RecaudacionService {
     });
   }
 
+  getAllValoresPagados(): Observable<ValoresPagadosResponse[]> {
+    return this.http.get<ValoresPagadosResponse[]>(`${this.apitelematico}${this.msgestionnotariasservivce}${this.endpoint_get_valores_pagados_all}`);
+  }
 
+  getCajasReporte(idNotaria: string): Observable<any> {
+    const params = new HttpParams()
+      .set('where[idNotaria]', idNotaria.toString());
+    return this.http.get(`${this.apiDashboard}${this.msActualizarEstadoCaja}`, { params });
+  }
 
+  getAllValoresPagadosFiltros(params: TableSearchPaginated): Observable<any> {
+    let httpParams = new HttpParams()
+      .set('page', params.page.toString())
+      .set('per_page', params.pageSize.toString());
+
+    Object.entries(params.searchQuery || {}).forEach(([key, value]) => {
+      httpParams = httpParams.set(key, value);
+    });
+
+    return this.http.get<any>(`${this.apitelematico}${this.msgestionnotariasservivce}${this.endpoint_get_valores_pagados_filtros}`, {
+      params: httpParams
+    });
+  }
 }

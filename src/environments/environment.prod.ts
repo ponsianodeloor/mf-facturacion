@@ -42,6 +42,10 @@ export const environment = {
   //endpoints for MS_SOLICITUD_ACTO_DETALLE
   ENDPOINT_GET_SOLICITUD_ACTO_DETALLE: '/indexPaginated',
 
+  //endpoints for MS_GESTION_NOTARIAS_SERVIVCE
+  ENDPOINT_GET_VALORES_PAGADOS_ALL: '/valores-pagados/all',
+  ENDPOINT_GET_VALORES_PAGADOS_FILTROS: '/valores-pagados/recaudacion/paginated',
+
   //endpoints for MS_PESNOT_ACTO
   ENDPOINT_POST_PESNOT_ACTO_GENERATE_PDF: '/command/generate-pdf/recibo-recaudacion',
 

@@ -5,6 +5,10 @@ const routes: Routes = [
   {
     path: 'recaudacion',
     loadChildren: () => import('./recaudacion/recaudacion.module').then(m => m.RecaudacionModule)
+  },
+  {
+    path: 'reporte-recaudacion',
+    loadChildren: () => import('./reporte-recaudacion/reporte-recaudacion.module').then(m => m.ReporteRecaudacionModule)
   }
 ];
 
