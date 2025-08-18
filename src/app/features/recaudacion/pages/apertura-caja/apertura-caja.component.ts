@@ -72,7 +72,7 @@ export class AperturaCajaComponent {
               });
               return;
             }
-           
+
           },
           error: (err) => {
             console.error('Error al obtener cajas:', err);
