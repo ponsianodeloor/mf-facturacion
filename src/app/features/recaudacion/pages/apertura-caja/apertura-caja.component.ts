@@ -51,15 +51,38 @@ export class AperturaCajaComponent {
       console.warn("No se encontró el usuario en localStorage");
     }
 
-    console.log(' this.idNotaria=', this.idNotaria);
-
     this.catalogoAuxiliarService.getCatalogoAuxiliar('ESTADO_CAJA').subscribe({
       next: (data) => {
         this.cajaAbierta = data.find((x: any) => x.nemonico === 'CAJA_ABIERTA')?.id || 0;
         this.cajaPausada = data.find((x: any) => x.nemonico === 'CAJA_PAUSADA')?.id || 0;
         this.cajaCerrada = data.find((x: any) => x.nemonico === 'CAJA_CERRADA')?.id || 0;
 
-        this.recaudacionService.getCajasParametros(Number(this.idNotaria), this.cajaCerrada).subscribe({
+
+        //--*********************---------------//
+        this.recaudacionService.getCajasParametros(Number(this.idNotaria), this.cajaCerrada, this.idPersona).subscribe({
+          next: (data) => {
+            const num = data.data.length;
+            if (num > 0) {
+              this.router.navigate(['/facturacion/recaudacion'], {
+                state: {
+                  total: this.total.toFixed(2),
+                  caja: Number(this.cajaSeleccionada ?? 0),
+                  notaria: Number(this.idNotaria)
+                }
+              });
+              return;
+            }
+            else {
+              this.cajas = data.data;
+            }
+          },
+          error: (err) => {
+            console.error('Error al obtener cajas:', err);
+          }
+        });
+        //--*********************---------------//
+
+        this.recaudacionService.getCajasParametros(Number(this.idNotaria), this.cajaCerrada, this.idPersona).subscribe({
           next: (data) => {
             const num = data.data.length;
             if (num === 0) {
@@ -201,7 +224,7 @@ export class AperturaCajaComponent {
                   timer: 1500
                 }).then(() => {
                   this.router.navigate(['/facturacion/recaudacion'], {
-                    queryParams: {
+                    state: {
                       total: this.total.toFixed(2),
                       caja: Number(this.cajaSeleccionada ?? 0),
                       notaria: Number(this.idNotaria)
