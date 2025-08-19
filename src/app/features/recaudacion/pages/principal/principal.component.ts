@@ -16,7 +16,6 @@ import Swal from 'sweetalert2';
 import {AperturaState} from '../../../../shared/interfaces/apertura-state';
 import {CedulaNotValidator} from "../../../../core/validator/cedulaNot.validator";
 
-
 @Component({
   selector: 'app-principal',
   templateUrl: './principal.component.html',
