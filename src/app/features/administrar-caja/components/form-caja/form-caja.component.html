@@ -1,0 +1,103 @@
+<div class="form-container">
+  <mat-card class="form-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>account_balance</mat-icon>
+        Formulario de Caja
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="cajaForm" (ngSubmit)="onSubmit()" class="form">
+
+        <!-- Campo ID Caja -->
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>ID de Caja</mat-label>
+          <input
+            matInput
+            formControlName="idCaja"
+            placeholder="Ingrese el ID de la caja"
+            type="text">
+          <mat-icon matSuffix>confirmation_number</mat-icon>
+          <mat-error *ngIf="cajaForm.get('idCaja')?.hasError('required') && cajaForm.get('idCaja')?.touched">
+            {{ getErrorMessage('idCaja') }}
+          </mat-error>
+          <mat-error *ngIf="cajaForm.get('idCaja')?.hasError('minlength') && cajaForm.get('idCaja')?.touched">
+            {{ getErrorMessage('idCaja') }}
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Campo ID Notaría -->
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>ID de Notaría</mat-label>
+          <input
+            matInput
+            formControlName="idNotaria"
+            placeholder="Ingrese el ID de la notaría"
+            type="number"
+            min="1">
+          <mat-icon matSuffix>business</mat-icon>
+          <mat-error *ngIf="cajaForm.get('idNotaria')?.hasError('required') && cajaForm.get('idNotaria')?.touched">
+            {{ getErrorMessage('idNotaria') }}
+          </mat-error>
+          <mat-error *ngIf="cajaForm.get('idNotaria')?.hasError('min') && cajaForm.get('idNotaria')?.touched">
+            {{ getErrorMessage('idNotaria') }}
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Campo Estado de Caja -->
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Estado de Caja</mat-label>
+          <mat-select formControlName="estadoCaja" placeholder="Seleccione el estado">
+            <mat-option *ngFor="let estado of estadosCaja" [value]="estado.value">
+              {{ estado.label }}
+            </mat-option>
+          </mat-select>
+          <mat-icon matSuffix>toggle_on</mat-icon>
+          <mat-error *ngIf="cajaForm.get('estadoCaja')?.hasError('required') && cajaForm.get('estadoCaja')?.touched">
+            {{ getErrorMessage('estadoCaja') }}
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Campo Observación -->
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Observación</mat-label>
+          <textarea matInput formControlName="observacion" placeholder="Ingrese la observación"></textarea>
+          <mat-icon matSuffix>description</mat-icon>
+        </mat-form-field>
+
+        <!-- Botones de acción -->
+         <div class="form-actions">
+           <button
+             mat-raised-button
+             color="primary"
+             type="submit"
+             [disabled]="cajaForm.invalid"
+             class="submit-button">
+             <mat-icon>save</mat-icon>
+             Guardar
+           </button>
+
+           <button
+             mat-stroked-button
+             type="button"
+             (click)="resetForm()"
+             class="reset-button">
+             <mat-icon>refresh</mat-icon>
+             Limpiar
+           </button>
+
+           <button
+             mat-stroked-button
+             type="button"
+             (click)="onCancel()"
+             class="cancel-button">
+             <mat-icon>close</mat-icon>
+             Cancelar
+           </button>
+         </div>
+
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,158 @@
+.form-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  padding: 16px;
+}
+
+.form-card {
+  width: 100%;
+  max-width: 500px;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  background: white;
+}
+
+mat-card-header {
+  background: #667eea;
+  color: white;
+  margin: -16px -16px 16px -16px;
+  padding: 16px;
+  border-radius: 8px 8px 0 0;
+
+  mat-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+
+    mat-icon {
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
+    }
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+.form-field {
+  width: 100%;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 16px;
+  padding-bottom: 16px;
+
+  button {
+    min-width: 100px;
+    height: 40px;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 14px;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .submit-button {
+    background: #667eea;
+    color: white;
+    border: none;
+
+    &:hover:not(:disabled) {
+      background: #5a6fd8;
+    }
+
+    &:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+  }
+
+  .reset-button {
+    border: 1px solid #667eea;
+    color: #667eea;
+    background: transparent;
+
+    &:hover {
+      background: #667eea;
+      color: white;
+    }
+  }
+
+  .cancel-button {
+    border: 1px solid #f44336;
+    color: #f44336;
+    background: transparent;
+
+    &:hover {
+      background: #f44336;
+      color: white;
+    }
+  }
+}
+
+// Responsive simple
+@media (max-width: 600px) {
+  .form-container {
+    padding: 8px;
+  }
+
+  .form-card {
+    max-width: 100%;
+  }
+
+  .form-actions {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
+}
+
+// Animación simple con delay
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.form-card {
+  animation: fadeIn 0.4s ease-out;
+}
+
+.form-field {
+  animation: fadeIn 0.4s ease-out;
+  animation-fill-mode: both;
+
+  &:nth-child(1) { animation-delay: 0.1s; }
+  &:nth-child(2) { animation-delay: 0.2s; }
+  &:nth-child(3) { animation-delay: 0.3s; }
+}
+
+.form-actions {
+  animation: fadeIn 0.4s ease-out;
+  animation-delay: 0.4s;
+  animation-fill-mode: both;
+}
