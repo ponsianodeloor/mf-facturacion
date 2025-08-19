@@ -30,6 +30,8 @@ export const environment = {
   MS_APERTURACIERRA: '/api/CajaAperturaCierre',
   MS_ACTUALIZARESTADOCAJA: '/api/CajaNotaria',
 
+  EP_CAJA_NOTARIA_TELE: '/caja-notaria',
+
 
   //ENDPOINTS
   ENDPOINT_REPORTE_AGENDAMIENTO: '/reporte-agendamiento-recaudacion',
@@ -45,7 +47,7 @@ export const environment = {
     //endpoints for MS_GESTION_NOTARIAS_SERVIVCE
   ENDPOINT_GET_VALORES_PAGADOS_ALL: '/valores-pagados/all',
   ENDPOINT_GET_VALORES_PAGADOS_FILTROS: '/valores-pagados/recaudacion/paginated',
-  
+
   //endpoints for MS_PESNOT_ACTO
   ENDPOINT_POST_PESNOT_ACTO_GENERATE_PDF: '/command/generate-pdf/recibo-recaudacion',
 
