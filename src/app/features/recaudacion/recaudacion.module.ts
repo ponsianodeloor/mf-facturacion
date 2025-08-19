@@ -33,6 +33,7 @@ import {CedulaInputDirective} from "../../core/validator/input-directives";
 import {MatTooltip} from "@angular/material/tooltip";
 import { MatTableModule } from '@angular/material/table';
 
+
 @NgModule({
   declarations: [
     AperturaCajaComponent,
