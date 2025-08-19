@@ -189,14 +189,20 @@ export class RecaudacionService {
     return this.http.get(`${this.apiDashboard}${this.msActualizarEstadoCaja}`, { params });
   }
 
-  getAllValoresPagadosFiltros(params: TableSearchPaginated): Observable<any> {
+  getAllValoresPagadosFiltros(params: TableSearchPaginated, allSearch?: string): Observable<any> {
     let httpParams = new HttpParams()
       .set('page', params.page.toString())
-      .set('per_page', params.pageSize.toString());
+      .set('per_page', params.pageSize.toString())
+      .set('sort_by', params.sortBy || '')
+      .set('sort_direction', params.sortDirection || '');
 
     Object.entries(params.searchQuery || {}).forEach(([key, value]) => {
       httpParams = httpParams.set(key, value);
     });
+
+    if (allSearch != null && allSearch != '') {
+      httpParams = httpParams.set('search', allSearch);
+    }
 
     return this.http.get<any>(`${this.apitelematico}${this.msgestionnotariasservivce}${this.endpoint_get_valores_pagados_filtros}`, {
       params: httpParams

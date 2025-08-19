@@ -33,48 +33,23 @@ export class PrincipalComponent implements OnInit{
   cajaSearchCtrl = this.fb.control('');
   cajasFiltrados: CajaNotariaDataResponse[] = [];
   idNotaria: string;
-
-  displayedColumns: ColumnDefinition[] = [];
   data: ValoresPagadosResponse[] = [];
-  tableParams!: TableSearchPaginated;
-
-  constructor(
-    private fb: FormBuilder,
-    private recaudacionService: RecaudacionService,
-    private toastr: ToastrService,
-  ) {}
-
-  ngOnInit(): void {
-    this.tableParams = {
-      page: 1,
-      pageSize: 2,
-      searchQuery: {},
-      sortBy: 'idSolicitudActos',
-      sortDirection: 'desc',
-      filterOptions: [],
-      filterTableColumns: [],
-      totalElements: 0,
-      pageIndex: 0,
-      from: 0,
-      to: 0,
-    };
-    const userRaw = localStorage.getItem('userSelected');
-    if (userRaw) {
-      try {
-        this.idNotaria = JSON.parse(userRaw).idNotaria;
-      } catch {
-        this.toastr.error('No se pudo leer la notaría del usuario.');
-      }
-    }
-
-    this.form = this.fb.group({
-      fechaConsulta: [null, Validators.required],
-      caja: [null, Validators.required],
-    });
-
-    this.recaudacionService.getAllValoresPagados().subscribe((response: ValoresPagadosResponse[]) => {
-      this.data = response;
-      this.displayedColumns = [
+  tableParams: TableSearchPaginated = {
+    page: 1,
+    pageSize: 10,
+    searchQuery: {},
+    sortBy: '',
+    sortDirection: 'desc',
+    filterOptions: [],
+    filterTableColumns: [],
+    totalElements: 0,
+    pageIndex: 0,
+    from: 0,
+    to: 0,
+  };
+  searchText: string = '';
+  dataSource: ValoresPagadosResponse[] = [];
+  displayedColumns: ColumnDefinition[] = [
         { name: 'id', type: 'number', header: 'ID' },
         { name: 'idSolicitudActos', type: 'string', header: 'Solicitud Actos' },
         { name: 'idCatalagoMedioPago', type: 'string', header: 'Medio de Pago' },
@@ -98,13 +73,32 @@ export class PrincipalComponent implements OnInit{
         { name: 'idCaja', type: 'number', header: 'Caja' },
         { name: 'idOperacion', type: 'number', header: 'Operación' }
       ];
+
+  constructor(
+    private fb: FormBuilder,
+    private recaudacionService: RecaudacionService,
+    private toastr: ToastrService,
+  ) {}
+
+  ngOnInit(): void {
+
+    const userRaw = localStorage.getItem('userSelected');
+    if (userRaw) {
+      try {
+        this.idNotaria = JSON.parse(userRaw).idNotaria;
+      } catch {
+        this.toastr.error('No se pudo leer la notaría del usuario.');
+      }
+    }
+
+    this.form = this.fb.group({
+      fechaConsulta: [null, Validators.required],
+      caja: [null, Validators.required],
     });
     this.obtenerCajas();
   }
 
-  cargarDatos(): void {
-    this.cargando = true;
-
+  cargarDatos() {
     const fecha = this.form.get('fechaConsulta')?.value;
     const idCaja = this.form.get('caja')?.value;
 
@@ -115,36 +109,20 @@ export class PrincipalComponent implements OnInit{
       searchQuery['fechaPago'] = fechaFormateada;
     }
 
-    if (idCaja) {
+    if (idCaja !== null && idCaja !== undefined && idCaja !== '') {
       searchQuery['idCaja'] = idCaja;
     }
 
-    const params = {
-      page: this.pageIndex + 1,
-      pageSize: this.pageSize,
-      searchQuery: searchQuery,
-      sortBy: '',
-      sortDirection: '',
-      filterOptions: [],
-      filterTableColumns: [],
-      totalElements: 0,
-      pageIndex: 0,
-      from: 0,
-      to: 0
-    };
+    this.tableParams.searchQuery = searchQuery;
 
-    this.recaudacionService.getAllValoresPagadosFiltros(params).subscribe({
-      next: (response) => {
-        this.data = response.data;
-        this.tableParams.page = response.current_page - 1;
-        this.tableParams.pageSize = response.per_page;
-        this.tableParams.totalElements = response.total;
-        this.cargando = false;
-      },
-      error: () => {
-        this.toastr.error('Error al cargar los datos.');
-        this.cargando = false;
-      }
+    this.recaudacionService.getAllValoresPagadosFiltros(this.tableParams, this.searchText).subscribe((response) =>{
+        const { data, meta } = response;
+        this.tableParams.pageSize = meta.per_page;
+        this.tableParams.totalElements = meta.total;
+        this.tableParams.pageIndex = meta.current_page - 1;
+        this.tableParams.from = meta.from;
+        this.tableParams.to = meta.to;
+        this.dataSource = data;
     });
   }
 
@@ -167,16 +145,17 @@ export class PrincipalComponent implements OnInit{
   obtenerCajas(): void {
     const idNotaria = this.idNotaria;
     this.recaudacionService.getCajasReporte(idNotaria).subscribe(response => {
-      this.cajasFiltrados = response.data;
+      const todosOption = { idCaja: 0};
+      this.cajasFiltrados = [todosOption, ...response.data];
     });
   }
 
   exportToExcel() {
-    if (this.data.length === 0) {
+    if (!this.dataSource || this.dataSource.length === 0) {
       this.toastr.warning('No existen Registros para exportar');
       return;
     }
-    const worksheet = XLSX.utils.json_to_sheet(this.data);
+    const worksheet = XLSX.utils.json_to_sheet(this.dataSource);
     const workbook = { Sheets: { 'Datos': worksheet }, SheetNames: ['Datos'] };
     const excelBuffer: any = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
 
@@ -192,8 +171,22 @@ export class PrincipalComponent implements OnInit{
   }
 
   calcularTotalPagado(): number {
-  return this.data
+  return this.dataSource
     .filter(item => item.estado === 'A')
     .reduce((acc, item) => acc + parseFloat(item.valorPagado), 0);
-}
+  }
+
+  onPageChange(newTableParams: TableSearchPaginated){
+    this.tableParams = {
+      ...newTableParams
+    }
+    this.cargarDatos();
+  }
+
+  onSortChange(newTableParams: TableSearchPaginated){
+    this.tableParams = {
+      ...newTableParams
+    }
+    this.cargarDatos();
+  }
 }
