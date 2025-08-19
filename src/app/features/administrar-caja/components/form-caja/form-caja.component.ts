@@ -9,6 +9,8 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Caja } from '../../api/caja';
+import { RecaudacionService } from '../../../../shared/services/recaudacion.service';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-form-caja',
@@ -33,11 +35,14 @@ export class FormCajaComponent implements OnInit {
     { value: 'I', label: 'Inactiva' },
     { value: 'C', label: 'Cerrada' }
   ];
+  idNotaria: number = JSON.parse(localStorage.getItem('userSelected')).idNotaria | 0
 
   constructor(
     private fb: FormBuilder,
     private dialogRef: MatDialogRef<FormCajaComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: any
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    private recaudacionService: RecaudacionService,
+    private toastr: ToastrService
   ) {}
 
   ngOnInit(): void {
@@ -47,7 +52,7 @@ export class FormCajaComponent implements OnInit {
   private initForm(): void {
     this.cajaForm = this.fb.group({
       idCaja: [this.data?.idCaja || '', [Validators.required, Validators.minLength(1)]],
-      idNotaria: [this.data?.idNotaria || null, [Validators.required, Validators.min(1)]],
+      idNotaria: [this.data?.idNotaria || this.idNotaria],
       estadoCaja: [this.data?.estadoCaja || '', Validators.required],
       observacion: [this.data?.observacion || '']
     });
@@ -61,10 +66,15 @@ export class FormCajaComponent implements OnInit {
         estadoCaja: this.cajaForm.value.estadoCaja,
         observacion: this.cajaForm.value.observacion
       };
-
-      console.log('Datos del formulario:', cajaData);
-      // Cerrar el diálogo y devolver los datos
-      this.dialogRef.close(cajaData);
+      this.recaudacionService.storeCajaNotaria(cajaData).subscribe({
+        next: (res) => {
+          this.dialogRef.close(res);
+          this.toastr.success('Caja creada correctamente', 'Éxito');
+        },
+        error: (err) => {
+          this.toastr.error(err.error.message, 'Error');
+        }
+      });
     } else {
       this.markFormGroupTouched();
     }

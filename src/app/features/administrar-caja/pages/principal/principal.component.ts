@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { BreadcrumbItem } from '../../../../shared/components/breadcrums/breadcrumbItem.model';
 import { ColumnDefinition, TableSearchPaginated } from '../../../../shared/components/tabla-search/table';
 import { CajaDialogService } from '../../services/caja-dialog.service';
@@ -48,12 +48,7 @@ export class PrincipalComponent {
       type: 'string',
     },
     {
-      name: 'observacion',
-      header: 'Observaciones',
-      type: 'text'
-    },
-    {
-      name: 'estadoCaja',
+      name: 'estado',
       header: 'Estado',
       type: 'string'
     }
@@ -63,7 +58,6 @@ export class PrincipalComponent {
     this.cajaDialogService.openCajaDialogForCreate().subscribe(
       (result: Caja | undefined) => {
         if (result) {
-          console.log('Nueva caja creada:', result);
           this.data = [...this.data, result];
         }
       }
@@ -74,7 +68,6 @@ export class PrincipalComponent {
     this.cajaDialogService.openCajaDialogForEdit(caja).subscribe(
       (result: Caja | undefined) => {
         if (result) {
-          console.log('Caja actualizada:', result);
           this.data = this.data.map(caja => caja.id === result.id ? result : caja);
         }
       }
