@@ -11,6 +11,7 @@ import { RecaudacionService } from '../../../../shared/services/recaudacion.serv
   selector: 'app-cerrar-caja',
   templateUrl: './cerrar-caja.component.html',
   styleUrl: './cerrar-caja.component.scss',
+
 })
 export class CerrarCajaComponent {
   tipoOperacion: string = "Cerrar";
@@ -35,7 +36,8 @@ export class CerrarCajaComponent {
   valoresPagados: any[] = [];
   totalApertura: number;
   valorApertura: number;
-  valorRecaudado: number; // o sumatoria de tu arreglo
+  valorRecaudado: number;
+  servaciones: string = '';
 
   // Total esperado (apertura + recaudado)
   totalEsperado: number = 0;
@@ -167,7 +169,7 @@ export class CerrarCajaComponent {
   agregarFila() {
     this.registros.push({ tipoDinero: 1, cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' });
     this.validarCierreCaja();
-    
+
   }
 
   eliminarFila(index: number) {
@@ -183,7 +185,7 @@ export class CerrarCajaComponent {
     if (!tieneDinero) {
       Swal.fire({
         icon: 'warning',
-        title: 'No se puede abrir la caja',
+        title: 'No se puede cerrar la caja',
         text: 'Debe ingresar al menos una denominación.',
         confirmButtonText: 'Aceptar'
       });
@@ -306,7 +308,7 @@ export class CerrarCajaComponent {
   calcularTotal(): number {
     this.validarCierreCaja();
     return this.registros.reduce((acc, registro) => acc + (registro.subtotal || 0), 0);
-    
+
   }
 
   cancelar() {
@@ -355,26 +357,20 @@ export class CerrarCajaComponent {
     let valor = Number(r.valor);
 
     if (r.tipoDinero === 1) {
-      // Aproximar al valor permitido de monedas
       const cercano = this.valoresPermitidosMoneda.reduce((prev, curr) =>
         Math.abs(curr - valor) < Math.abs(prev - valor) ? curr : prev
       );
       r.valor = cercano;
-
-      // Si el valor es diferente de 1, forzar unidad a centavo
       if (r.valor !== 1) {
         r.unidad = 'centavo';
       } else {
-        if (!r.unidad) r.unidad = 'centavo'; // por defecto
+        if (!r.unidad) r.unidad = 'centavo';
       }
     } else if (r.tipoDinero === 2) {
-      // Aproximar al valor permitido de billetes
       const cercano = this.valoresPermitidosBillete.reduce((prev, curr) =>
         Math.abs(curr - valor) < Math.abs(prev - valor) ? curr : prev
       );
       r.valor = cercano;
-
-      // Todos los billetes no tienen unidad, opcional: podrías limpiar la unidad
       r.unidad = null;
     }
 
@@ -410,13 +406,15 @@ export class CerrarCajaComponent {
   }
 
   validarCierreCaja() {
-
+    if (isNaN(this.sumaMovimientos)) {
+      this.sumaMovimientos = 0;
+    }
     this.totalEsperado = this.saldo + this.sumaMovimientos;
 
     this.diferencia = this.totalEsperado - this.total;
 
     if (this.diferencia === 0) {
-      this.puedeCerrarCaja=false;
+      this.puedeCerrarCaja = false;
     }
 
   }
