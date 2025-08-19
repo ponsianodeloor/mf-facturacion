@@ -68,19 +68,21 @@ export class AperturaCajaComponent {
             if (num > 0) {
               console.log('Data= ', data.data);
               this.cajaSeleccionada = data.data[0].idCaja;
+              console.log('this.cajaSeleccionada= ', this.cajaSeleccionada);
+
               this.tieneCajaAbierta = true;
               Swal.fire({
                 icon: 'warning',
                 title: 'Ya tiene una caja abierta',
                 confirmButtonText: 'Aceptar'
               });
-              this.router.navigate(['/facturacion/recaudacion'], {
+              /*this.router.navigate(['/facturacion/recaudacion'], {
                 state: {
                   total: this.total.toFixed(2),
                   caja: Number(this.cajaSeleccionada ?? 0),
                   notaria: Number(this.idNotaria)
                 }
-              });
+              });*/
               return;
             }
             else {
@@ -105,6 +107,7 @@ export class AperturaCajaComponent {
                     console.error('Error al obtener cajas:', err);
                   }
                 });
+
               }
             }
 
