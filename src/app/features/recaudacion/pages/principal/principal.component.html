@@ -17,15 +17,8 @@
       <mat-form-field appearance="outline" class="w-100 mb-3">
         <mat-label>Identificación del Ciudadano</mat-label>
         <input matInput type="text" formControlName="identificacion" appCedulaInput />
-<<<<<<< HEAD
         <button *ngIf="form?.get('identificacion')?.value" mat-icon-button matSuffix type="button" tabindex="-1"
           (click)="form?.get('identificacion')?.setValue(null)">
-=======
-
-        <button *ngIf="form.get('identificacion')?.value"
-                mat-icon-button matSuffix type="button" tabindex="-1"
-                (click)="form.get('identificacion')?.setValue(null)">
->>>>>>> a3d73018cf16f097161916e4b7ea8629330b14f2
           <mat-icon>close</mat-icon>
         </button>
 
