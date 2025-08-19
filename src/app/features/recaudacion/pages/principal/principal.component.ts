@@ -202,9 +202,9 @@ export class PrincipalComponent implements OnInit {
                 return dB - dA || (b.id - a.id);
               })[0];
 
-              this.idCaja = Number(apertura.idCaja); // 790
-              this.idOperacion = Number(apertura.id); // 8
-              this.id = this.idOperacion;             // mostrar 8
+              this.idCaja = Number(apertura.idCaja);
+              this.idOperacion = Number(apertura.id);
+              this.id = this.idOperacion;
 
 
               this.fechaCrea = apertura.fechaCrea ? new Date(apertura.fechaCrea) : null;
