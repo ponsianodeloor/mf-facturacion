@@ -1,7 +1,7 @@
 <div class="breadrum">
   <app-breadcrums [breadcrumbItems]="itemBreadCrum"></app-breadcrums>
 </div>
-
+<button mat-raised-button color="primary" (click)="cerrarCaja()">Cerrar Caja</button>
 <div class="descripcion-caja">
   <h6 class="mb-0 fw-bold">NÚMERO DE LA CAJA: {{ id }}</h6>
   <h6 class="mb-0 fw-bold">FECHA DE APERTURA DE LA CAJA: {{ fechaCrea | date:'dd/MM/yyyy' }}</h6>
@@ -17,10 +17,15 @@
       <mat-form-field appearance="outline" class="w-100 mb-3">
         <mat-label>Identificación del Ciudadano</mat-label>
         <input matInput type="text" formControlName="identificacion" appCedulaInput />
+<<<<<<< HEAD
+        <button *ngIf="form?.get('identificacion')?.value" mat-icon-button matSuffix type="button" tabindex="-1"
+          (click)="form?.get('identificacion')?.setValue(null)">
+=======
 
         <button *ngIf="form.get('identificacion')?.value"
                 mat-icon-button matSuffix type="button" tabindex="-1"
                 (click)="form.get('identificacion')?.setValue(null)">
+>>>>>>> a3d73018cf16f097161916e4b7ea8629330b14f2
           <mat-icon>close</mat-icon>
         </button>
 
@@ -34,23 +39,10 @@
       <!-- Fecha Evento -->
       <mat-form-field appearance="outline" class="w-100 mb-3">
         <mat-label>Fecha Evento</mat-label>
-        <input
-          matInput
-          [matDatepicker]="picker"
-          formControlName="fechaEmision"
-          placeholder="Selecciona fecha"
-          (click)="picker.open()"
-          readonly
-        />
-        <button
-          *ngIf="form?.get('fechaEmision')?.value"
-          mat-icon-button
-          matSuffix
-          type="button"
-          tabindex="-1"
-          (click)="limpiarFecha($event)"
-          aria-label="Limpiar fecha"
-        >
+        <input matInput [matDatepicker]="picker" formControlName="fechaEmision" placeholder="Selecciona fecha"
+          (click)="picker.open()" readonly />
+        <button *ngIf="form?.get('fechaEmision')?.value" mat-icon-button matSuffix type="button" tabindex="-1"
+          (click)="limpiarFecha($event)" aria-label="Limpiar fecha">
           <mat-icon>close</mat-icon>
         </button>
         <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
@@ -61,24 +53,15 @@
       <mat-form-field appearance="outline" class="w-100 mb-3">
         <mat-label>Estado de Cobro</mat-label>
         <mat-select formControlName="estadoCobrado">
-          <ngx-mat-select-search
-            [formControl]="estadoCobroSearchCtrl"
-            placeholderLabel="Buscar estado..."
-            noEntriesFoundLabel="No se encontraron coincidencias"
-          >
+          <ngx-mat-select-search [formControl]="estadoCobroSearchCtrl" placeholderLabel="Buscar estado..."
+            noEntriesFoundLabel="No se encontraron coincidencias">
           </ngx-mat-select-search>
           <mat-option *ngFor="let est of estosCobroFiltrados" [value]="est.id">
             {{ est.nombre }}
           </mat-option>
         </mat-select>
-        <button
-          *ngIf="form?.get('estadoCobrado')?.value"
-          mat-icon-button
-          matSuffix
-          type="button"
-          tabindex="-1"
-          (click)="form?.get('estadoCobrado')?.setValue(null)"
-        >
+        <button *ngIf="form?.get('estadoCobrado')?.value" mat-icon-button matSuffix type="button" tabindex="-1"
+          (click)="form?.get('estadoCobrado')?.setValue(null)">
           <mat-icon>close</mat-icon>
         </button>
       </mat-form-field>
@@ -95,7 +78,7 @@
 
 
   <!-- Columna derecha -->
-  <div >
+  <div>
 
     <div class="mb-4">
       <div class="content-body">
@@ -118,17 +101,12 @@
 
                 <!-- Columna derecha (carrito + estado) -->
                 <div class="d-flex align-items-center">
-                  <button mat-icon-button color="black"
-                          (click)="openPagar(solicitud)"
-                          aria-label="Pagar"
-                          matTooltip="Recaudar"
-                          matTooltipPosition="above"
-                          class="me-2">
+                  <button mat-icon-button color="black" (click)="openPagar(solicitud)" aria-label="Pagar"
+                    matTooltip="Recaudar" matTooltipPosition="above" class="me-2">
                     <mat-icon>point_of_sale</mat-icon>
                   </button>
 
-                  <div class="rec-status d-flex align-items-center"
-                       [ngClass]="{
+                  <div class="rec-status d-flex align-items-center" [ngClass]="{
                          'rec-status--ok': (solicitud.descripcionCatalogoEstadoCobrado || '').toUpperCase() === 'PAGADO',
                          'rec-status--warn': (solicitud.descripcionCatalogoEstadoCobrado || '').toUpperCase() !== 'PAGADO'
                        }">
@@ -141,7 +119,7 @@
               <mat-divider class="my-2"></mat-divider>
 
               <div class="descripcion">
-                <p class="data" ><b>Factura:</b> &nbsp;{{ solicitud.numeroFacturaCompleto }}</p>
+                <p class="data"><b>Factura:</b> &nbsp;{{ solicitud.numeroFacturaCompleto }}</p>
                 <p class="data"><b>Fecha de la Factura:</b>&nbsp; {{ solicitud.fechaEmision | date: 'dd/MM/yyyy' }}</p>
                 <p class="data"><b>Matrizador:</b>&nbsp;{{ solicitud.personaFacturadora }}</p>
               </div>
@@ -163,10 +141,10 @@
               </div>
 
               <mat-divider class="my-2"></mat-divider>
-                <div class="descripcion-item total">
-                  <b>Total:</b>
-                  <span>{{ solicitud.total | currency:'USD':'symbol':'1.2-2' }}</span>
-                </div> <br>
+              <div class="descripcion-item total">
+                <b>Total:</b>
+                <span>{{ solicitud.total | currency:'USD':'symbol':'1.2-2' }}</span>
+              </div> <br>
 
             </div>
           </div>
@@ -175,13 +153,8 @@
 
 
         <!-- Paginador: solo si hay datos -->
-        <mat-paginator
-          *ngIf="totalRegistros > 0"
-          [length]="totalRegistros"
-          [pageIndex]="pageIndex"
-          [pageSize]="pageSize"
-          [pageSizeOptions]="pageSizeOptions"
-          (page)="onPageChange($event)">
+        <mat-paginator *ngIf="totalRegistros > 0" [length]="totalRegistros" [pageIndex]="pageIndex"
+          [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" (page)="onPageChange($event)">
         </mat-paginator>
 
 

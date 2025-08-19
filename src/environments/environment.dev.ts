@@ -23,6 +23,7 @@ export const environment = {
   MS_GESTION_NOTARIAS_SOLICITUD_ACTOS: '/gestion-notarias-service/api/solicitud_actos',
   MS_GESTION_NOTARIAS_SERVICE_REPORTE_AGENDAMIENTO_RECAUDACION: '/gestion-notarias-service/api/reporte-agendamiento-recaudacion',
   MS_PESNOT_ACTO_SERVICE: '/PESNOT-SERVICE/api/pesnot-acto',
+  MS_PESNOT_VALORES_PAGADOS: '/gestion-notarias-service/api/valores-pagados',
 
   //endpoints for PARAMETROS_SISTEMA_PESNOT
   ENDPOINT_GET_IVA: '/valor-by-codigo/Tarifas del Iva/descripcion/4',
@@ -44,7 +45,7 @@ export const environment = {
   //endpoints for MS_SOLICITUD_ACTO_DETALLE
   ENDPOINT_GET_SOLICITUD_ACTO_DETALLE: '/indexPaginated',
 
-    //endpoints for MS_GESTION_NOTARIAS_SERVIVCE
+  //endpoints for MS_GESTION_NOTARIAS_SERVIVCE
   ENDPOINT_GET_VALORES_PAGADOS_ALL: '/valores-pagados/all',
   ENDPOINT_GET_VALORES_PAGADOS_FILTROS: '/valores-pagados/recaudacion/paginated',
   //endpoints for MS_PESNOT_ACTO
@@ -53,17 +54,17 @@ export const environment = {
   //VARIABLE O CONSTANTE
   V_TIPO_DEPOSITO: 'TIPO-DEPOSITO',
   V_BANCO: 'BANCOS',
-  V_ESTADOS_COBRO:'ESTADO_RECAUDACION',
+  V_ESTADOS_COBRO: 'ESTADO_RECAUDACION',
   NEMONICO_MEDIOS_PAGO: 'MEDIO-PAGO-SOLICITUD-ACTAS',
   NEMONICO_ESTADO_CAJA: 'ESTADO_CAJA',
   NEMONICO_ESTADO_CAJA_CREATE: 'CAJA_CERRADA',
 
-//ESTADO COBRO NEMONICO
+  //ESTADO COBRO NEMONICO
   ESTADO_POR_COBRAR: 'POR COBRAR',
   ESTADO_PAGADO: 'PAGADO-E',
   ESTADO_EN_PROCESO: 'EN PROCESO',
 
-//MEDIOS DE PAGO NEMONICO
+  //MEDIOS DE PAGO NEMONICO
   PAGO_EFECTIVO: "EFECTIVO-S",
   PAGO_TARJETA: "TARJETA-S",
   PAGO_TRANSFERENCIA: "TRANSFERENCIA-S",
