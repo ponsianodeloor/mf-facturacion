@@ -12,11 +12,12 @@
 
         <!-- Campo ID Caja -->
         <mat-form-field appearance="outline" class="form-field">
-          <mat-label>ID de Caja</mat-label>
+          <mat-label>Nombre de Caja</mat-label>
           <input
+            appNumerico
             matInput
             formControlName="idCaja"
-            placeholder="Ingrese el ID de la caja"
+            placeholder="Ingrese la caja"
             type="text">
           <mat-icon matSuffix>confirmation_number</mat-icon>
           <mat-error *ngIf="cajaForm.get('idCaja')?.hasError('required') && cajaForm.get('idCaja')?.touched">

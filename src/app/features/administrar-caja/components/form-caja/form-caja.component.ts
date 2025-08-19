@@ -13,6 +13,7 @@ import { RecaudacionService } from '../../../../shared/services/recaudacion.serv
 import { ToastrService } from 'ngx-toastr';
 import { CatalogoAuxiliarService } from '../../../../shared/services/catalogo-auxiliar.service';
 import { environment } from '../../../../../environments/environment';
+import { NumericoDirective, ObservacionesDirective }  from '../../../../core/validator/input-directives';
 
 @Component({
   selector: 'app-form-caja',
@@ -25,7 +26,9 @@ import { environment } from '../../../../../environments/environment';
     MatSelectModule,
     MatButtonModule,
     MatCardModule,
-    MatIconModule
+    MatIconModule,
+    NumericoDirective,
+    ObservacionesDirective,
   ],
   templateUrl: './form-caja.component.html',
   styleUrl: './form-caja.component.scss'
