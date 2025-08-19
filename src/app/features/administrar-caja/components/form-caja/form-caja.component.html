@@ -12,8 +12,13 @@
 
         <!-- Campo ID Caja -->
         <mat-form-field appearance="outline" class="form-field">
-          <mat-label>ID de Caja</mat-label>
-          <input matInput formControlName="idCaja" placeholder="Ingrese el ID de la caja" type="text">
+          <mat-label>Nombre de Caja</mat-label>
+          <input
+            appNumerico
+            matInput
+            formControlName="idCaja"
+            placeholder="Ingrese la caja"
+            type="text">
           <mat-icon matSuffix>confirmation_number</mat-icon>
           <mat-error *ngIf="cajaForm.get('idCaja')?.hasError('required') && cajaForm.get('idCaja')?.touched">
             {{ getErrorMessage('idCaja') }}
@@ -26,15 +31,12 @@
         <!-- Campo Estado de Caja -->
         <mat-form-field appearance="outline" class="form-field">
           <mat-label>Estado de Caja</mat-label>
-          <mat-select formControlName="estadoCaja" placeholder="Seleccione el estado">
-            <mat-option *ngFor="let estado of estadosCaja" [value]="estado.value">
+          <mat-select formControlName="estado" placeholder="Seleccione el estado">
+            <mat-option *ngFor="let estado of estado" [value]="estado.value">
               {{ estado.label }}
             </mat-option>
           </mat-select>
           <mat-icon matSuffix>toggle_on</mat-icon>
-          <mat-error *ngIf="cajaForm.get('estadoCaja')?.hasError('required') && cajaForm.get('estadoCaja')?.touched">
-            {{ getErrorMessage('estadoCaja') }}
-          </mat-error>
         </mat-form-field>
 
         <!-- Botones de acción -->
