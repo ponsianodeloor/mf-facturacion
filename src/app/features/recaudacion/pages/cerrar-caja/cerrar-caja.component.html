@@ -1,38 +1,39 @@
 <div class="container">
-    <h2>{{tipoOperacion}} la caja  {{idCaja}}</h2>
+    <h2>{{tipoOperacion}} la caja {{idCaja}}</h2>
 
     <!-- Tabla 1 -->
-    <h3>Tabla 1</h3>
-    <table mat-table [dataSource]="[tabla1]" class="mat-elevation-z2 full-width">
+    <h5>Valor inicial de caja</h5>
+    <table mat-table [dataSource]="dataSource" class="mat-elevation-z2 full-width">
 
-        <!-- Encabezados -->
-        <ng-container matColumnDef="col1">
-            <th mat-header-cell *matHeaderCellDef> Columna 1 </th>
-            <td mat-cell *matCellDef="let element"> {{element.col1}} </td>
+        <!-- Columna Operación -->
+        <ng-container matColumnDef="idOperacion">
+            <th mat-header-cell *matHeaderCellDef> OPERACION DE APERTURA </th>
+            <td mat-cell *matCellDef="let element"> {{ element.idOperacion }} </td>
         </ng-container>
 
-        <ng-container matColumnDef="col2">
-            <th mat-header-cell *matHeaderCellDef> Columna 2 </th>
-            <td mat-cell *matCellDef="let element"> {{element.col2}} </td>
+        <!-- Columna Valor -->
+        <ng-container matColumnDef="saldo">
+            <th mat-header-cell *matHeaderCellDef> VALOR DE APERTURA </th>
+            <td mat-cell *matCellDef="let element"> {{ element.saldo }} </td>
         </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="['col1','col2']"></tr>
-        <tr mat-row *matRowDef="let row; columns: ['col1','col2'];"></tr>
+        <!-- Header y filas -->
+        <tr mat-header-row *matHeaderRowDef="['idOperacion','saldo']"></tr>
+        <tr mat-row *matRowDef="let row; columns: ['idOperacion','saldo'];"></tr>
     </table>
 
 
     <!-- Tabla 2 -->
-    <h3>Tabla 2</h3>
-    <table mat-table [dataSource]="[tabla2]" class="mat-elevation-z2 full-width">
+    <h5>Valor recaudado de caja</h5>
+    <table mat-table [dataSource]="valoresPagados" class="mat-elevation-z2 full-width">
 
-        <!-- Encabezados -->
         <ng-container matColumnDef="campoA">
-            <th mat-header-cell *matHeaderCellDef> Campo A </th>
+            <th mat-header-cell *matHeaderCellDef> OPERACION </th>
             <td mat-cell *matCellDef="let element"> {{element.campoA}} </td>
         </ng-container>
 
         <ng-container matColumnDef="campoB">
-            <th mat-header-cell *matHeaderCellDef> Campo B </th>
+            <th mat-header-cell *matHeaderCellDef> VALOR </th>
             <td mat-cell *matCellDef="let element"> {{element.campoB}} </td>
         </ng-container>
 
@@ -40,34 +41,20 @@
         <tr mat-row *matRowDef="let row; columns: ['campoA','campoB'];"></tr>
     </table>
 </div>
-
-
-
-<!-- Selección de caja -->
-<mat-form-field appearance="outline" class="full-width">
-    <mat-label>Seleccione una caja</mat-label>
-    <mat-select [(ngModel)]="cajaSeleccionada" (selectionChange)="onCajaChange()">
-        <mat-option [value]="null">-- Seleccione --</mat-option>
-        <mat-option *ngFor="let caja of cajas" [value]="caja.id">
-            {{ caja.nombre }}
-        </mat-option>
-    </mat-select>
-</mat-form-field>
-
-
 <mat-divider></mat-divider>
-
+<br>
+<br>
 <!-- Lista de registros -->
-<div *ngIf="cajaSeleccionada">
+<div>
     <h4 class="titulo-detalle">Detalle de efectivo cierre</h4>
     <div *ngFor="let registro of registros; let i = index" class="row">
 
         <!-- Tipo de dinero -->
         <mat-form-field appearance="outline" class="small-field">
             <mat-label>Tipo</mat-label>
-            <mat-select [(ngModel)]="registro.tipoDinero" (selectionChange)="calcularSubtotal(i)">
-                <mat-option value="M">Monedas</mat-option>
-                <mat-option value="B">Billetes</mat-option>
+            <mat-select [(ngModel)]="registro.tipoDinero" (selectionChange)="onTipoDineroChange(registro, i)">
+                <mat-option [value]="1">Monedas</mat-option>
+                <mat-option [value]="2">Billetes</mat-option>
             </mat-select>
         </mat-form-field>
 
@@ -84,14 +71,16 @@
         <!-- Valor -->
         <mat-form-field appearance="outline" class="tiny-field">
             <mat-label>Valor</mat-label>
-            <input matInput type="number" step="1" [(ngModel)]="registro.valor" (blur)="aproximarValor(i)">
+            <input matInput type="number" step="1" [(ngModel)]="registro.valor"
+                (selectionChange)="onTipoDineroChange(registro, i)" (blur)="aproximarValor(i)">
         </mat-form-field>
 
-        <mat-form-field appearance="outline" class="small-field" *ngIf="registro.tipoDinero === 'M'">
+        <mat-form-field appearance="outline" class="small-field">
             <mat-label>Unidad</mat-label>
             <mat-select [(ngModel)]="registro.unidad" (selectionChange)="calcularSubtotal(i)">
-                <mat-option value="centavo">Centavo</mat-option>
-                <mat-option value="dolar" [disabled]="registro.valor !== 1">Dólar</mat-option>
+                <mat-option value="centavo" [disabled]="registro.tipoDinero === 2">Centavo</mat-option>
+                <mat-option value="dolar"
+                    [disabled]="registro.tipoDinero === 1 && registro.valor !== 1">Dólar</mat-option>
             </mat-select>
         </mat-form-field>
 
@@ -125,7 +114,9 @@
 
         <!-- Botón agregar solo una vez -->
 
-        <button mat-stroked-button color="primary" (click)="grabar()">Grabar</button>
+        <button mat-stroked-button color="primary" (click)="grabar()" [disabled]="!puedeCerrarCaja">
+            Cerrar Caja
+        </button>
         <button mat-stroked-button color="accent" (click)="cancelar()">Cancelar</button>
     </div>
 

@@ -11,7 +11,7 @@
         <mat-label>Seleccione una caja</mat-label>
         <mat-select [(ngModel)]="cajaSeleccionada" (selectionChange)="onCajaChange()">
             <mat-option [value]="null">-- Seleccione --</mat-option>
-            <mat-option *ngFor="let caja of cajas" [value]="caja.idCaja">
+            <mat-option *ngFor="let caja of cajas" [value]="caja">
                 {{ caja.idCaja }}
             </mat-option>
         </mat-select>
@@ -56,7 +56,7 @@
                 <mat-label>Unidad</mat-label>
                 <mat-select [(ngModel)]="registro.unidad" (selectionChange)="calcularSubtotal(i)">
                     <mat-option value="centavo" [disabled]="registro.tipoDinero === 2">Centavo</mat-option>
-                    <mat-option value="dolar" [disabled]="registro.tipoDinero === 1">Dólar</mat-option>
+                    <mat-option value="dolar" [disabled]="registro.tipoDinero === 1 && registro.valor !== 1">Dólar</mat-option>
                 </mat-select>
             </mat-form-field>
 
