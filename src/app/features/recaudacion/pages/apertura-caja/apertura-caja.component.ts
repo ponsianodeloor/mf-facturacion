@@ -20,6 +20,7 @@ export class AperturaCajaComponent {
   cajaAbierta: number;
   cajaPausada: number;
   cajaCerrada: number;
+  idOperacion: number;
   tieneCajaAbierta: boolean = false;
 
   cajas = [];
@@ -67,19 +68,21 @@ export class AperturaCajaComponent {
             if (num > 0) {
               console.log('Data= ', data.data);
               this.cajaSeleccionada = data.data[0].idCaja;
+              console.log('this.cajaSeleccionada= ', this.cajaSeleccionada);
+
               this.tieneCajaAbierta = true;
               Swal.fire({
                 icon: 'warning',
                 title: 'Ya tiene una caja abierta',
                 confirmButtonText: 'Aceptar'
               });
-              this.router.navigate(['/facturacion/recaudacion'], {
+              /*this.router.navigate(['/facturacion/recaudacion'], {
                 state: {
                   total: this.total.toFixed(2),
                   caja: Number(this.cajaSeleccionada ?? 0),
                   notaria: Number(this.idNotaria)
                 }
-              });
+              });*/
               return;
             }
             else {
@@ -104,6 +107,7 @@ export class AperturaCajaComponent {
                     console.error('Error al obtener cajas:', err);
                   }
                 });
+
               }
             }
 
@@ -230,6 +234,7 @@ export class AperturaCajaComponent {
                 // Actualizar estado de la caja
                 this.recaudacionService.getActualizarEstadoCaja(this.cajaSeleccionada, this.cajaAbierta.toString())
                   .subscribe(resp => {
+
                     console.log('Caja actualizada', resp);
                   });
 
@@ -244,7 +249,8 @@ export class AperturaCajaComponent {
                     state: {
                       total: this.total.toFixed(2),
                       caja: Number(this.cajaSeleccionada ?? 0),
-                      notaria: Number(this.idNotaria)
+                      notaria: Number(this.idNotaria),
+                      idOperacion: this.idOperacion ?? 1
                     }
                   });
                 });
