@@ -88,8 +88,6 @@ export class ModalPagoSolicitudComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
-    console.log('Iniciando ModalPagoSolicitudComponent', this.data);
-    console.log('Iniciando ModalPagoSolicitudComponent Caja', this.data.idCaja);
     await this.loadCatalogo();
     this.loadIvaRate();
     this.loadCatalogoBancos();
