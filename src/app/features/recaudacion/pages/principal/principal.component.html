@@ -8,8 +8,6 @@
 </div>
 <br>
 
-
-
 <div class="layout-recaudaciones">
   <!-- Columna izquierda -->
   <div class="filtros">
@@ -19,12 +17,19 @@
       <mat-form-field appearance="outline" class="w-100 mb-3">
         <mat-label>Identificación del Ciudadano</mat-label>
         <input matInput type="text" formControlName="identificacion" appCedulaInput />
-        <button *ngIf="form?.get('identificacion')?.value"
+
+        <button *ngIf="form.get('identificacion')?.value"
                 mat-icon-button matSuffix type="button" tabindex="-1"
-                (click)="form?.get('identificacion')?.setValue(null)">
+                (click)="form.get('identificacion')?.setValue(null)">
           <mat-icon>close</mat-icon>
         </button>
+
+        <!-- Aquí la corrección -->
+        <mat-error *ngIf="form.get('identificacion')?.invalid && form.get('identificacion')?.touched">
+          {{ form.get('identificacion')?.errors?.['cedulaNotValida'] }}
+        </mat-error>
       </mat-form-field>
+
 
 
       <!-- Fecha Evento -->
@@ -134,8 +139,6 @@
                 </div>
               </div>
 
-
-
               <mat-divider class="my-2"></mat-divider>
 
               <div class="descripcion">
@@ -184,6 +187,12 @@
 
 
       </div>
+    </div>
+    <div class="acciones-caja">
+      <button mat-raised-button color="primary" class="btn-cerrar-caja" (click)="cerrarCaja()">
+        <mat-icon>lock</mat-icon>
+        Cerrar Caja
+      </button>
     </div>
   </div>
 </div>
