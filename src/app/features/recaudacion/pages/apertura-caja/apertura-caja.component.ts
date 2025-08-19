@@ -23,10 +23,13 @@ export class AperturaCajaComponent {
   cajaCerrada: number;
   idOperacion: number;
   tieneCajaAbierta: boolean = false;
+  cajaSeleccionada: any;
+  idCajaSeleccionada: number = 0;
+  idSeleccionada: number = 0;
 
   cajas = [];
 
-  cajaSeleccionada: number | null = null;
+  //cajaSeleccionada: number | null = null;
 
   constructor(
     private recaudacionService: RecaudacionService,
@@ -147,6 +150,16 @@ export class AperturaCajaComponent {
 
   onCajaChange() {
     this.registros = [{ tipoDinero: 1, cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }];
+
+    if (this.cajaSeleccionada) {
+      // Guardas los valores en variables separadas
+      this.idCajaSeleccionada = this.cajaSeleccionada.idCaja;
+      this.idSeleccionada = Number(this.cajaSeleccionada.id);
+
+      console.log('idCaja:', this.idCajaSeleccionada);
+      console.log('id:', this.idSeleccionada);
+    }
+
   }
 
   calcularSubtotal(index: number) {
@@ -189,6 +202,17 @@ export class AperturaCajaComponent {
 
   grabar() {
     this.totalApertura = this.calcularTotal();
+    const tieneDinero = this.registros.some(registro => registro.cantidad > 0 && registro.valor >= 0.01);
+
+    if (!tieneDinero) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'No se puede abrir la caja',
+        text: 'Debe ingresar al menos una denominación.',
+        confirmButtonText: 'Aceptar'
+      });
+      return;
+    }
 
     const payloadApertura: CajaAperturaCierre = {
       idCaja: this.cajaSeleccionada,
@@ -241,9 +265,8 @@ export class AperturaCajaComponent {
             this.recaudacionService.putDenominacion(payload).subscribe({
               next: resp => {
                 // Actualizar estado de la caja
-                this.recaudacionService.getActualizarEstadoCaja(this.cajaSeleccionada, this.cajaAbierta.toString())
+                this.recaudacionService.getActualizarEstadoCaja(this.idSeleccionada, this.cajaAbierta.toString())
                   .subscribe(resp => {
-
                     console.log('Caja actualizada', resp);
                   });
 
@@ -278,6 +301,7 @@ export class AperturaCajaComponent {
     });
 
   }
+
 
   cancelar() {
     this.registros = [{ tipoDinero: 1, cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }];

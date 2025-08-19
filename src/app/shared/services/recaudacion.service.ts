@@ -5,7 +5,7 @@ import { Observable } from "rxjs";
 import { DenominacionPayload } from '../../shared/interfaces/cajaDenominacionInterface';
 import { CajaAperturaCierre } from '../../shared/interfaces/cajaAperturaCierre';
 import { Iva, PagoSolicitudActaRequest, SolicitudActoDetalle } from '../interfaces/pago-solicitud.interface';
-import {ValoresPagadosResponse} from '../../features/reporte-recaudacion/api/valores-pagados'
+import { ValoresPagadosResponse } from '../../features/reporte-recaudacion/api/valores-pagados'
 import { TableSearchPaginated } from '../../shared/components/tabla-search/table'
 @Injectable({
   providedIn: 'root'
@@ -86,12 +86,12 @@ export class RecaudacionService {
     return this.http.get(url);
   }
 
-  getOperacionId(idCaja: number, idOperacion: number, idPersona: string): Observable<any> {
-    const url = `${this.apiDashboard}${this.msAperturaCierre}?where[idCaja]=${idCaja}&where[estadoCaja]=${idOperacion}&where[idPersonaCrea]=${idPersona}`;
+  getOperacionId(idCaja: number, idOperacion: number, estadoCaja: number): Observable<any> {
+    const url = `${this.apiDashboard}${this.msAperturaCierre}?where[idCaja]=${idCaja}&where[id]=${idOperacion}&where[estadoCaja]=${estadoCaja}`;
     return this.http.get(url);
   }
 
-// recaudacion.service.ts
+  // recaudacion.service.ts
   getCajasAperturaDetalle(
     idNotaria: number,
     estadoCaja: number,

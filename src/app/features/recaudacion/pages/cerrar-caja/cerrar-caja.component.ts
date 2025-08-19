@@ -26,13 +26,13 @@ export class CerrarCajaComponent {
   idOperacion: number;
   caja!: number;
   notaria!: number;
+  estadoCaja: number;
+  fechaCrea: Date;
+  dataSource: any[] = [];
 
   registros = [
     { tipoDinero: 'M', cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }
   ];
-
-  tabla1 = { col1: 'Dato 1', col2: 'Dato 2' };
-  tabla2 = { campoA: 'Valor A', campoB: 'Valor B' };
 
   constructor(
     private recaudacionService: RecaudacionService,
@@ -75,6 +75,8 @@ export class CerrarCajaComponent {
       idOperacion: this.idOperacion
     });*/
 
+    console.log(this.caja);
+
     this.idPersona = localStorage.getItem("idPersona");
     const usuarioData = localStorage.getItem("userSelected");
 
@@ -90,10 +92,38 @@ export class CerrarCajaComponent {
         this.cajaAbierta = data.find((x: any) => x.nemonico === 'CAJA_ABIERTA')?.id || 0;
         this.cajaPausada = data.find((x: any) => x.nemonico === 'CAJA_PAUSADA')?.id || 0;
         this.cajaCerrada = data.find((x: any) => x.nemonico === 'CAJA_CERRADA')?.id || 0;
+
+        this.recaudacionService.getOperacionId(this.caja, this.idOperacion, this.cajaAbierta).subscribe({
+          next: (resp: any) => {
+            // El backend devuelve { total, page, pageSize, data: [] }
+            const operacion = resp?.data?.[0]; // saco el primer objeto de data
+
+            if (operacion) {
+              // Asignas a tus variables
+              this.idOperacion = operacion.id;
+              this.idCaja = operacion.idCaja;
+              this.idNotaria = operacion.idNotaria;
+              this.saldo = operacion.saldo;
+              this.estadoCaja = operacion.estadoCaja;
+              this.fechaCrea = operacion.fechaCrea;
+              this.dataSource = [
+                { idOperacion: this.idOperacion, saldo: this.saldo }
+              ];
+            } else {
+              console.warn('No se encontraron datos en la respuesta');
+            }
+          },
+          error: (err) => {
+            console.error('Error al obtener operación:', err);
+          }
+        });
       }
     });
+    console.log('this.cajaAbierta= ', this.cajaAbierta);
 
-    
+
+
+
   }
 
   onCajaChange() {

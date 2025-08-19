@@ -11,7 +11,7 @@
         <mat-label>Seleccione una caja</mat-label>
         <mat-select [(ngModel)]="cajaSeleccionada" (selectionChange)="onCajaChange()">
             <mat-option [value]="null">-- Seleccione --</mat-option>
-            <mat-option *ngFor="let caja of cajas" [value]="caja.idCaja">
+            <mat-option *ngFor="let caja of cajas" [value]="caja">
                 {{ caja.idCaja }}
             </mat-option>
         </mat-select>
