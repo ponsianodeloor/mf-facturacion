@@ -77,6 +77,10 @@ export class CerrarCajaComponent {
       idOperacion?: number;
     };
 
+    if (!state || !state.total || !state.caja || !state.notaria || !state.idOperacion) {
+      this.router.navigate(['/facturacion/recaudacion/aperturar-caja']);
+    }
+
 
     if (state) {
       this.saldo = state.total ? Number(state.total) : 0;
@@ -271,6 +275,81 @@ export class CerrarCajaComponent {
                   timer: 1500
                 }).then(() => {
 
+                  // Generar datos para impresión
+                  const tablaValorInicial = this.registros.map(r => `
+    <tr>
+      <td>${r.valor.toFixed(2)}</td>
+      <td>${r.cantidad}</td>
+      <td>${(r.valor * r.cantidad).toFixed(2)}</td>
+      <td>_________________</td> <!-- espacio para firma -->
+    </tr>
+  `).join('');
+
+                  const tablaValorCuadrado = this.registros.map(r => `
+    <tr>
+      <td>${r.valor.toFixed(2)}</td>
+      <td>${r.cantidad}</td>
+      <td>${(r.valor * r.cantidad).toFixed(2)}</td>
+      <td>_________________</td> <!-- espacio para firma -->
+    </tr>
+  `).join('');
+
+                  const htmlParaImprimir = `
+    <html>
+      <head>
+        <title>Reporte Caja</title>
+        <style>
+          table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+          th, td { border: 1px solid #000; padding: 5px; text-align: center; }
+          h2 { text-align: center; }
+          .firma { height: 50px; }
+        </style>
+      </head>
+      <body>
+        <h2>Recaudación - Valor Inicial de Caja</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Valor</th>
+              <th>Cantidad</th>
+              <th>Total</th>
+              <th>Firma</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tablaValorInicial}
+          </tbody>
+        </table>
+
+        <h2>Recaudación - Valor Cuadrado de Caja</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Valor</th>
+              <th>Cantidad</th>
+              <th>Total</th>
+              <th>Firma</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tablaValorCuadrado}
+          </tbody>
+        </table>
+
+      </body>
+    </html>
+  `;
+
+                  const ventanaImpresion = window.open('', '', 'width=800,height=600');
+                  if (ventanaImpresion) {
+                    ventanaImpresion.document.write(htmlParaImprimir);
+                    ventanaImpresion.document.close();
+                    ventanaImpresion.focus();
+                    ventanaImpresion.print();
+                    ventanaImpresion.close();
+                  }
+
+                  // Redirigir después de la impresión
                   const datosCaja = {
                     total: this.totalApertura.toFixed(2),
                     caja: Number(this.idCaja ?? 0),
@@ -280,14 +359,8 @@ export class CerrarCajaComponent {
 
                   this.router.navigate(['/facturacion/recaudacion/aperturar-caja'], {
                     state: datosCaja
-
-                    /*{
-                      total: this.total.toFixed(2),
-                      caja: Number(this.idcajaSeleccionada ?? 0),
-                      notaria: Number(this.idNotaria),
-                      idOperacion: respDenominacion.id
-                    }*/
                   });
+
                 });
 
               },
