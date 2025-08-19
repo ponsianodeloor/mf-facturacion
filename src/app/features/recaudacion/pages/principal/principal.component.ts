@@ -13,7 +13,7 @@ import { ReporteAgendamiento } from '../../../../shared/interfaces/reporte-agend
 import { ModalPagoSolicitudComponent } from '../../components/modals/modal-pago-solicitud/modal-pago-solicitud.component';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
-import {AperturaState} from '../../../../shared/interfaces/apertura-state';
+import { AperturaState } from '../../../../shared/interfaces/apertura-state';
 
 
 @Component({
@@ -49,6 +49,9 @@ export class PrincipalComponent implements OnInit {
   id: number | null = null;            // mostrará el "NÚMERO DE LA CAJA"
   fechaCrea: Date | null = null;
   total = 0;
+  idOperacion: number;
+  caja!: number;
+  notaria!: number;
 
 
   cajaSeleccionada = 0;
@@ -89,6 +92,30 @@ export class PrincipalComponent implements OnInit {
   }
 
   ngOnInit(): void {
+
+    const state = history.state as {
+      total?: string;
+      caja?: number;
+      notaria?: number;
+      idOperacion?: number;
+    };
+
+    if (state) {
+      this.total = state.total ? Number(state.total) : 0;
+      this.caja = state.caja ?? 0;
+      this.notaria = state.notaria ?? 0;
+      this.idOperacion = state.idOperacion ?? 0;
+    }
+
+    /*console.log('llego', {
+      recibidoDesdeApertura: true,
+      total: this.total,
+      idCaja: this.idCaja,
+      cajaSeleccionada: this.cajaSeleccionada,
+      idNotaria: this.idNotaria,
+      idOperacion: this.idOperacion
+    });*/
+
     this.cargarEstadosCobro();
     this.datosCaja();
     this.cargarSolicitudes();
@@ -106,7 +133,7 @@ export class PrincipalComponent implements OnInit {
       this.cajaSeleccionada = this.idCaja;
     }
     if (st.notaria != null) this.idNotaria = Number(st.notaria);
-    if (st.total != null)   this.total = Number(st.total);
+    if (st.total != null) this.total = Number(st.total);
 
 
     if (!this.idNotaria) {
@@ -123,6 +150,7 @@ export class PrincipalComponent implements OnInit {
       idCaja: this.idCaja,
       cajaSeleccionada: this.cajaSeleccionada,
       idNotaria: this.idNotaria,
+      idOperacion: this.idOperacion
     });
   }
 
@@ -315,9 +343,9 @@ export class PrincipalComponent implements OnInit {
           disableClose: true,
           data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCaja: this.idCaja, idOperacion: idOperacion }
         });
-      dialogRef.afterClosed().subscribe(() => {
-        this.cargarSolicitudes();
-      });
+        dialogRef.afterClosed().subscribe(() => {
+          this.cargarSolicitudes();
+        });
       } else {
         this.toastr.info('Operación cancelada por el usuario.');
       }
@@ -327,18 +355,18 @@ export class PrincipalComponent implements OnInit {
     } else {
       this.toastr.error('Estado desconocido. No se puede abrir el modal.');
     }
-}
+  }
 
 
   async executeGetEstadoCobroSolicitudActo(id: number): Promise<number | undefined> {
     console.log('Consultando Solicitud Acto Actual');
     try {
-        const response = await this.recaudacionService.getReporteAgendamientoSolicitudActoID(id).toPromise();
-        const estadoCobrado = response.estadoCobrado;
-        return estadoCobrado;
+      const response = await this.recaudacionService.getReporteAgendamientoSolicitudActoID(id).toPromise();
+      const estadoCobrado = response.estadoCobrado;
+      return estadoCobrado;
     } catch (error) {
-        console.error('Error al obtener el estado cobrado del reporte:', error);
-        return undefined;
+      console.error('Error al obtener el estado cobrado del reporte:', error);
+      return undefined;
     }
   }
 
