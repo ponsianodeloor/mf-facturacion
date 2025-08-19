@@ -77,6 +77,10 @@ export class CerrarCajaComponent {
       idOperacion?: number;
     };
 
+    if (!state || !state.total || !state.caja || !state.notaria || !state.idOperacion) {
+      this.router.navigate(['/facturacion/recaudacion/aperturar-caja']);
+    }
+
 
     if (state) {
       this.saldo = state.total ? Number(state.total) : 0;
