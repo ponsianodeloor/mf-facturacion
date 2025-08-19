@@ -3,17 +3,20 @@ import { BreadcrumbItem } from '../../../../shared/components/breadcrums/breadcr
 import { ColumnDefinition, TableSearchPaginated } from '../../../../shared/components/tabla-search/table';
 import { CajaDialogService } from '../../services/caja-dialog.service';
 import { Caja } from '../../api/caja';
+import { RecaudacionService } from '../../../../shared/services/recaudacion.service';
 
 @Component({
   selector: 'app-principal',
   templateUrl: './principal.component.html',
   styleUrl: './principal.component.scss'
 })
-export class PrincipalComponent {
+export class PrincipalComponent implements OnInit {
 
-  constructor(private cajaDialogService: CajaDialogService) {}
+  constructor(private cajaDialogService: CajaDialogService, private recaudacionService: RecaudacionService) {}
 
   data: any[] = [];
+
+  idNotaria!: number;
 
   breadcrumbItems: BreadcrumbItem[] = [
     { name: 'Home', active: false },
@@ -37,15 +40,20 @@ export class PrincipalComponent {
   displayedColumns: ColumnDefinition[] = [
     {
       name: 'action',
-      header: 'Editar',
+      header: 'Acciones',
       type: 'action',
       actions: 'edit',
       width: '70px'
     },
     {
       name: 'idCaja',
-      header: 'Nombre',
+      header: 'nombre',
       type: 'string',
+    },
+    {
+      name: 'estadoCaja',
+      header: 'Estado Caja',
+      type: 'string'
     },
     {
       name: 'observacion',
@@ -58,6 +66,19 @@ export class PrincipalComponent {
       type: 'string'
     }
   ];
+
+  ngOnInit(): void {
+    this.idNotaria = JSON.parse(localStorage.getItem('userSelected')).idNotaria;
+    this.getData();
+  }
+
+  getData(){
+    this.recaudacionService.getAllCajasNotaria(this.idNotaria).subscribe({
+      next: (value) => {
+        this.data = value;
+      },
+    });
+  }
 
   openNewCajaDialog(): void {
     this.cajaDialogService.openCajaDialogForCreate().subscribe(
@@ -81,7 +102,7 @@ export class PrincipalComponent {
 
   onSelectRow(event: any){
     if(event.action === 'edit'){
-      this.openEditCajaDialog(event.data);
+      this.openEditCajaDialog(event.row);
     }
   }
 }
