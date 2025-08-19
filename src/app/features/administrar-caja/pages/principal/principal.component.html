@@ -8,5 +8,11 @@
   </button>
 </div>
 <div class="table">
-  <app-tabla [data]="data" [displayedColumns]="displayedColumns" [tableParams]="tableParams" [noPaginated]="true" (selectRow)="onSelectRow($event)"></app-tabla>
+  <app-tabla
+    [data]="data"
+    [displayedColumns]="displayedColumns"
+    [tableParams]="tableParams"
+    [noPaginated]="true"
+    (selectRow)="onSelectRow($event)"
+  ></app-tabla>
 </div>
