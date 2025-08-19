@@ -36,6 +36,8 @@
           width: 100%;
           max-width: 450px; // Limitar el ancho máximo
           margin: 0 auto; // Centrar el formulario
+          justify-content: center; // Centrar los elementos horizontalmente
+          align-items: center; // Centrar los elementos verticalmente
 
           &.centered {
             justify-content: center;
@@ -58,10 +60,18 @@
 
           &.two-columns {
             max-width: 450px; // Ancho máximo para las dos columnas
+            justify-content: center; // Centrar los elementos
+            align-items: center; // Alinear verticalmente
 
             mat-form-field {
-              flex: 1;
-              max-width: 210px; // Ancho máximo por campo
+              flex: 0 0 auto; // No expandir, mantener tamaño natural
+              max-width: 250px; // Ancho máximo por campo
+              min-width: 200px; // Ancho mínimo por campo
+            }
+
+            button {
+              flex: 0 0 auto; // No expandir el botón
+              margin-left: 8px; // Espaciado entre el campo y el botón
             }
 
             // Mantener las dos columnas en pantallas ≤1250px
@@ -70,8 +80,9 @@
               gap: 8px;
 
               mat-form-field {
-                flex: 1; // Cada campo ocupa la mitad del ancho
-                max-width: 150px;
+                flex: 0 0 auto; // No expandir
+                max-width: 180px;
+                min-width: 150px;
               }
             }
 
@@ -83,6 +94,13 @@
               mat-form-field {
                 width: 100%;
                 flex: none;
+                max-width: none;
+                min-width: auto;
+              }
+
+              button {
+                margin-left: 0;
+                align-self: center;
               }
             }
           }
