@@ -71,6 +71,8 @@ export class AperturaCajaComponent {
             if (num > 0) {
               //console.log('Data= ', data.data[0].id);
               this.cajaSeleccionada = data.data[0].idCaja;
+              console.log('this.cajaSeleccionada= ', this.cajaSeleccionada);
+
               this.tieneCajaAbierta = true;
               Swal.fire({
                 icon: 'warning',
@@ -114,6 +116,7 @@ export class AperturaCajaComponent {
                     console.error('Error al obtener cajas:', err);
                   }
                 });
+
               }
             }
 

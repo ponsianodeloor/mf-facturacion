@@ -303,6 +303,9 @@ export class PrincipalComponent implements OnInit {
   }
 
   async openPagar(solicitud: ReporteAgendamiento): Promise<void> {
+    //const idOperacion = this.idOperacion;
+    const idOperacion = 1;
+
     const estadoCobradoActual = await this.executeGetEstadoCobroSolicitudActo(solicitud?.id);
     //console.log('Estado Cobrado Actualizado:', estadoCobradoActual);
     //console.log('Solicitud recibida Actualizada:', this.dataSolicitudVerificacion);
@@ -317,7 +320,7 @@ export class PrincipalComponent implements OnInit {
         width: '60%',
         height: '80%',
         disableClose: true,
-        data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCaja: this.idCaja }
+        data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCaja: this.idCaja, idOperacion: idOperacion }
       });
       dialogRef.afterClosed().subscribe(() => {
         this.cargarSolicitudes();
@@ -338,7 +341,7 @@ export class PrincipalComponent implements OnInit {
           width: '60%',
           height: '80%',
           disableClose: true,
-          data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCaja: this.idCaja }
+          data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCaja: this.idCaja, idOperacion: idOperacion }
         });
         dialogRef.afterClosed().subscribe(() => {
           this.cargarSolicitudes();
