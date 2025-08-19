@@ -48,6 +48,11 @@ export class PrincipalComponent {
       type: 'string',
     },
     {
+      name: 'observacion',
+      header: 'Observación',
+      type: 'text'
+    },
+    {
       name: 'estado',
       header: 'Estado',
       type: 'string'

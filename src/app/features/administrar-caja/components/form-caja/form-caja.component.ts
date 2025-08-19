@@ -32,8 +32,7 @@ export class FormCajaComponent implements OnInit {
   cajaForm!: FormGroup;
   estadosCaja = [
     { value: 'A', label: 'Activa' },
-    { value: 'I', label: 'Inactiva' },
-    { value: 'C', label: 'Cerrada' }
+    { value: 'I', label: 'Inactiva' }
   ];
   idNotaria: number = JSON.parse(localStorage.getItem('userSelected')).idNotaria | 0
 
@@ -97,19 +96,15 @@ export class FormCajaComponent implements OnInit {
 
   getErrorMessage(controlName: string): string {
     const control = this.cajaForm.get(controlName);
-
     if (control?.hasError('required')) {
       return 'Este campo es requerido';
     }
-
     if (control?.hasError('minlength')) {
       return `Mínimo ${control.errors?.['minlength'].requiredLength} caracteres`;
     }
-
     if (control?.hasError('min')) {
       return `El valor mínimo es ${control.errors?.['min'].min}`;
     }
-
     return '';
   }
 }
