@@ -11,6 +11,8 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Caja } from '../../api/caja';
 import { RecaudacionService } from '../../../../shared/services/recaudacion.service';
 import { ToastrService } from 'ngx-toastr';
+import { CatalogoAuxiliarService } from '../../../../shared/services/catalogo-auxiliar.service';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-form-caja',
@@ -30,48 +32,79 @@ import { ToastrService } from 'ngx-toastr';
 })
 export class FormCajaComponent implements OnInit {
   cajaForm!: FormGroup;
-  estadosCaja = [
+  estado = [
     { value: 'A', label: 'Activa' },
     { value: 'I', label: 'Inactiva' }
   ];
   idNotaria: number = JSON.parse(localStorage.getItem('userSelected')).idNotaria | 0
+  estadoCreated!: number;
 
   constructor(
     private fb: FormBuilder,
     private dialogRef: MatDialogRef<FormCajaComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
     private recaudacionService: RecaudacionService,
-    private toastr: ToastrService
-  ) {}
-
-  ngOnInit(): void {
-    this.initForm();
+    private toastr: ToastrService,
+    private catalogoAuxiliarService: CatalogoAuxiliarService,
+  ) {
+    this.initBasicForm();
   }
 
-  private initForm(): void {
-    this.cajaForm = this.fb.group({
-      idCaja: [this.data?.idCaja || '', [Validators.required, Validators.minLength(1)]],
-      idNotaria: [this.data?.idNotaria || this.idNotaria],
-      estadoCaja: [this.data?.estadoCaja || '', Validators.required],
-      observacion: [this.data?.observacion || '']
+  ngOnInit(): void {
+    this.catalogoAuxiliarService.getCatalogoAuxiliar(environment.NEMONICO_ESTADO_CAJA).subscribe({
+      next: (res) => {
+        this.estadoCreated = res.find((item: any) => item.nemonico === environment.NEMONICO_ESTADO_CAJA_CREATE)?.id;
+        this.updateFormWithServiceData();
+      },
+      error: (err) => {
+        console.error('Error al obtener el catálogo auxiliar:', err);
+        this.estadoCreated = 0;
+        this.updateFormWithServiceData();
+      }
     });
+  }
+
+  private initBasicForm(): void {
+    this.cajaForm = this.fb.group({
+      id: [null], // Agregar campo id para mantenerlo en edición
+      idCaja: ['', [Validators.required, Validators.minLength(1)]],
+      idNotaria: [this.idNotaria],
+      estadoCaja: [0],
+      observacion: [''],
+      estado: ['A']
+    });
+  }
+
+  private updateFormWithServiceData(): void {
+    if (this.cajaForm) {
+      // Usar setValue para asegurar que todos los campos se actualicen, incluyendo el id
+      this.cajaForm.setValue({
+        id: this.data?.id || null,
+        idCaja: this.data?.idCaja || '',
+        idNotaria: this.data?.idNotaria || this.idNotaria,
+        estadoCaja: this.data?.estadoCaja || this.estadoCreated,
+        observacion: this.data?.observacion || '',
+        estado: this.data?.estado || 'A'
+      });
+    }
   }
 
   onSubmit(): void {
     if (this.cajaForm.valid) {
-      const cajaData: Caja = {
-        idCaja: this.cajaForm.value.idCaja,
-        idNotaria: this.cajaForm.value.idNotaria,
-        estadoCaja: this.cajaForm.value.estadoCaja,
-        observacion: this.cajaForm.value.observacion
-      };
+      const cajaData: Caja = this.cajaForm.getRawValue();
+
+      // Determinar si es creación o edición basado en la presencia del id
+      const isEditing = cajaData.id !== null && cajaData.id !== undefined;
+
       this.recaudacionService.storeCajaNotaria(cajaData).subscribe({
         next: (res) => {
           this.dialogRef.close(res);
-          this.toastr.success('Caja creada correctamente', 'Éxito');
+          const message = isEditing ? 'Caja actualizada correctamente' : 'Caja creada correctamente';
+          this.toastr.success(message, 'Éxito');
         },
         error: (err) => {
-          this.toastr.error(err.error.message, 'Error');
+          const message = isEditing ? 'Error al actualizar la caja' : 'Error al crear la caja';
+          this.toastr.error(err.error?.message || message, 'Error');
         }
       });
     } else {
