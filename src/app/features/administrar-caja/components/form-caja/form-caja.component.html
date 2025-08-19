@@ -27,24 +27,6 @@
           </mat-error>
         </mat-form-field>
 
-        <!-- Campo ID Notaría -->
-        <mat-form-field appearance="outline" class="form-field">
-          <mat-label>ID de Notaría</mat-label>
-          <input
-            matInput
-            formControlName="idNotaria"
-            placeholder="Ingrese el ID de la notaría"
-            type="number"
-            min="1">
-          <mat-icon matSuffix>business</mat-icon>
-          <mat-error *ngIf="cajaForm.get('idNotaria')?.hasError('required') && cajaForm.get('idNotaria')?.touched">
-            {{ getErrorMessage('idNotaria') }}
-          </mat-error>
-          <mat-error *ngIf="cajaForm.get('idNotaria')?.hasError('min') && cajaForm.get('idNotaria')?.touched">
-            {{ getErrorMessage('idNotaria') }}
-          </mat-error>
-        </mat-form-field>
-
         <!-- Campo Estado de Caja -->
         <mat-form-field appearance="outline" class="form-field">
           <mat-label>Estado de Caja</mat-label>
@@ -59,13 +41,6 @@
           </mat-error>
         </mat-form-field>
 
-        <!-- Campo Observación -->
-        <mat-form-field appearance="outline" class="form-field">
-          <mat-label>Observación</mat-label>
-          <textarea matInput formControlName="observacion" placeholder="Ingrese la observación"></textarea>
-          <mat-icon matSuffix>description</mat-icon>
-        </mat-form-field>
-
         <!-- Botones de acción -->
          <div class="form-actions">
            <button
@@ -76,15 +51,6 @@
              class="submit-button">
              <mat-icon>save</mat-icon>
              Guardar
-           </button>
-
-           <button
-             mat-stroked-button
-             type="button"
-             (click)="resetForm()"
-             class="reset-button">
-             <mat-icon>refresh</mat-icon>
-             Limpiar
            </button>
 
            <button
