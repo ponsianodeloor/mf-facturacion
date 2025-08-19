@@ -22,6 +22,10 @@ export class CerrarCajaComponent {
   cajaCerrada: number;
   cajas = [];
   cajaSeleccionada: number | null = null;
+  saldo = 0;
+  idOperacion: number;
+  caja!: number;
+  notaria!: number;
 
   registros = [
     { tipoDinero: 'M', cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }
@@ -47,6 +51,30 @@ export class CerrarCajaComponent {
 
 
   ngOnInit(): void {
+    const state = history.state as {
+      total?: string;
+      caja?: number;
+      notaria?: number;
+      idOperacion?: number;
+    };
+
+
+    if (state) {
+      this.saldo = state.total ? Number(state.total) : 0;
+      this.caja = state.caja ?? 0;
+      this.notaria = state.notaria ?? 0;
+      this.idOperacion = state.idOperacion ?? 0;
+    }
+
+    /*console.log('llego', {
+      recibidoDesdeApertura: true,
+      total: this.saldo,
+      idCaja: this.caja,
+      cajaSeleccionada: this.caja,
+      idNotaria: this.notaria,
+      idOperacion: this.idOperacion
+    });*/
+
     this.idPersona = localStorage.getItem("idPersona");
     const usuarioData = localStorage.getItem("userSelected");
 
@@ -65,6 +93,7 @@ export class CerrarCajaComponent {
       }
     });
 
+    
   }
 
   onCajaChange() {

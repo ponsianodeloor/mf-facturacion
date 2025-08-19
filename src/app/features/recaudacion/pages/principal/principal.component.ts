@@ -370,5 +370,32 @@ export class PrincipalComponent implements OnInit {
     }
   }
 
+  cerrarCaja() {
+    //console.log('Data= ', data.data[0].id);
+    // console.log('this.cajaSeleccionada= ', this.cajaSeleccionada);
+    Swal.fire({
+      icon: 'warning',
+      title: '¿Seguro que desea cerrar la caja?',
+      showCancelButton: true,
+      confirmButtonText: 'Aceptar',
+      cancelButtonText: 'Cancelar'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const datosCaja = {
+          total: this.total,
+          caja: this.cajaSeleccionada,
+          notaria: Number(this.idNotaria),
+          idOperacion: Number(this.idOperacion)
+        };
+        //console.log('Voy a enviar a recaudacion:', datosCaja);
+
+        this.router.navigate(['/facturacion/recaudacion/cerrar-caja'], {
+          state: datosCaja
+        });
+      } 
+    });
+
+
+  }
 
 }
