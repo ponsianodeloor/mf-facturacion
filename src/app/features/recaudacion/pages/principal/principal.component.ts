@@ -23,9 +23,7 @@ import {CedulaNotValidator} from "../../../../core/validator/cedulaNot.validator
   styleUrls: ['./principal.component.scss']
 })
 export class PrincipalComponent implements OnInit {
-
-  private readonly LS_CAJA_KEY = 'cajaAbierta';
-  private readonly V_ESTADOS_COBRO = environment.V_ESTADOS_COBRO;
+    private readonly V_ESTADOS_COBRO = environment.V_ESTADOS_COBRO;
 
 
   itemBreadCrum: BreadcrumbItem[] = [
@@ -50,7 +48,6 @@ export class PrincipalComponent implements OnInit {
   total = 0;
 
   caja!: number;
-  notaria!: number;
   cajaSeleccionada = 0;
 
   pageSize = 4;
