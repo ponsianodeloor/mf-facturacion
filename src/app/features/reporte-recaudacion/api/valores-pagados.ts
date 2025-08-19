@@ -47,3 +47,22 @@ export interface CajaNotariaResponse {
     data: CajaNotariaDataResponse[];
 }
 
+export interface ValoresPagadosFiltroFechaCaja {
+    id: number;
+    idSolicitudActos: string;
+    idCatalagoMedioPago: string;
+    medioPago_descripcion: string;
+    valorPagado: string;
+    fechaPago: string;
+    observacionPago: string;
+    estado: string;
+    idArchivoFlujoAgenda: number;
+    uuidArchivo: string;
+    tipoArchivo: string;
+    tipoTransaccion: string;
+    idCatalogoBanco: number;
+    banco_descripcion: string;
+    refTransferencia: string;
+    idCaja: string;
+    idOperacion: string;
+}
