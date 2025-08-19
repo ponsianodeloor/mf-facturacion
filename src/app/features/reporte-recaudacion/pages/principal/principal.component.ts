@@ -47,7 +47,6 @@ export class PrincipalComponent implements OnInit{
     from: 0,
     to: 0,
   };
-  searchText: string = '';
   dataSource: ValoresPagadosResponse[] = [];
   displayedColumns: ColumnDefinition[] = [
         { name: 'id', type: 'number', header: 'ID' },
@@ -115,7 +114,7 @@ export class PrincipalComponent implements OnInit{
 
     this.tableParams.searchQuery = searchQuery;
 
-    this.recaudacionService.getAllValoresPagadosFiltros(this.tableParams, this.searchText).subscribe((response) =>{
+    this.recaudacionService.getAllValoresPagadosFiltros(this.tableParams).subscribe((response) =>{
         const { data, meta } = response;
         this.tableParams.pageSize = meta.per_page;
         this.tableParams.totalElements = meta.total;
