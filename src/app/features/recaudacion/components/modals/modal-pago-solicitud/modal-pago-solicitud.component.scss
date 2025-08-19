@@ -18,7 +18,7 @@
 
     @media (max-width: 1250px) {
       font-size: 1rem;
-      padding: 6px 12px;
+      padding: 0px 12px;
     }
 
     .close-button {
@@ -244,6 +244,8 @@
 
     .items-list {
       margin-bottom: 16px;
+      max-height: 180px; // Ajusta la altura máxima según tu diseño
+      overflow-y: auto;
     }
 
     .item-row {
