@@ -107,14 +107,14 @@ export class PrincipalComponent implements OnInit {
       this.idOperacion = state.idOperacion ?? 0;
     }
 
-    /*console.log('llego', {
+    console.log('llego', {
       recibidoDesdeApertura: true,
       total: this.total,
       idCaja: this.idCaja,
       cajaSeleccionada: this.cajaSeleccionada,
       idNotaria: this.idNotaria,
       idOperacion: this.idOperacion
-    });*/
+    });
 
     this.cargarEstadosCobro();
     this.datosCaja();
@@ -382,7 +382,7 @@ export class PrincipalComponent implements OnInit {
           notaria: Number(this.idNotaria),
           idOperacion: Number(this.idOperacion)
         };
-        //console.log('Voy a enviar a recaudacion:', datosCaja);
+        console.log('PRINCIPAL Voy a enviar a recaudacion:', datosCaja);
 
         this.router.navigate(['/facturacion/recaudacion/cerrar-caja'], {
           state: datosCaja

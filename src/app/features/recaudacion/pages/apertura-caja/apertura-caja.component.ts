@@ -24,7 +24,7 @@ export class AperturaCajaComponent {
   idOperacion: number;
   tieneCajaAbierta: boolean = false;
   cajaSeleccionada: any;
-  idCajaSeleccionada: number = 0;
+  idcajaSeleccionada: number = 0;
   idSeleccionada: number = 0;
 
   cajas = [];
@@ -69,12 +69,11 @@ export class AperturaCajaComponent {
         this.recaudacionService.getCajasApertura(Number(this.idNotaria), this.cajaAbierta, this.idPersona).subscribe({
           next: (data) => {
             const num = data.data.length;
-            //console.log('Numero= ', num);
+            console.log('data= ', data);
 
             if (num > 0) {
-              //console.log('Data= ', data.data[0].id);
-              this.cajaSeleccionada = data.data[0].idCaja;
-              console.log('this.cajaSeleccionada= ', this.cajaSeleccionada);
+              this.idcajaSeleccionada = data.data[0].idCaja;
+              console.log('this.idcajaSeleccionada= ', this.idcajaSeleccionada);
 
               this.tieneCajaAbierta = true;
               Swal.fire({
@@ -84,11 +83,12 @@ export class AperturaCajaComponent {
               });
               const datosCaja = {
                 total: data.data[0].saldo.toFixed(2),
-                caja: Number(this.cajaSeleccionada ?? 0),
+                caja: Number(this.idcajaSeleccionada ?? 0),
                 notaria: Number(this.idNotaria),
-                idOperacion: Number(data.data[0].id)
+                idOperacion: Number(data.data[0].id),
+                idSeleccionada: this.idSeleccionada
               };
-              //console.log('Voy a enviar a recaudacion:', datosCaja);
+              console.log('Voy a enviar a recaudacion:', datosCaja);
               this.router.navigate(['/facturacion/recaudacion'], {
                 state: datosCaja
 
@@ -153,10 +153,10 @@ export class AperturaCajaComponent {
 
     if (this.cajaSeleccionada) {
       // Guardas los valores en variables separadas
-      this.idCajaSeleccionada = this.cajaSeleccionada.idCaja;
-      this.idSeleccionada = Number(this.cajaSeleccionada.id);
+      this.idcajaSeleccionada = this.cajaSeleccionada.idCaja;
+      this.idSeleccionada = this.cajaSeleccionada.id;
 
-      console.log('idCaja:', this.idCajaSeleccionada);
+      console.log('idCaja:', this.idcajaSeleccionada);
       console.log('id:', this.idSeleccionada);
     }
 
@@ -215,7 +215,7 @@ export class AperturaCajaComponent {
     }
 
     const payloadApertura: CajaAperturaCierre = {
-      idCaja: this.cajaSeleccionada,
+      idCaja: this.idcajaSeleccionada,
       idCajero: this.idPersona,
       idResponsableOperacion: this.idPersona,
       idNotaria: this.idNotaria,
@@ -230,6 +230,7 @@ export class AperturaCajaComponent {
 
     this.recaudacionService.postCajaAperturaCierre(payloadApertura).subscribe({
       next: resp => {
+        this.idOperacion = resp.id;
         Swal.fire({
           title: '¿Está seguro?',
           text: `Desea abrir la caja seleccionada con valor ${this.total.toFixed(2)}?`,
@@ -242,7 +243,7 @@ export class AperturaCajaComponent {
             const payload: DenominacionPayload = {
               todoONada: true,
               items: this.registros.map(registro => ({
-                idCaja: this.cajaSeleccionada,
+                idCaja: this.idcajaSeleccionada,
                 idCajero: this.idPersona,
                 idResponsableOperacion: this.idPersona,
                 idOperacion: resp.id,
@@ -263,11 +264,13 @@ export class AperturaCajaComponent {
 
             // Grabar denominaciones
             this.recaudacionService.putDenominacion(payload).subscribe({
-              next: resp => {
+              next: respDenominacion => {
+                console.log('Caja Denominacion', respDenominacion);
                 // Actualizar estado de la caja
-                this.recaudacionService.getActualizarEstadoCaja(this.idSeleccionada, this.cajaAbierta.toString())
-                  .subscribe(resp => {
-                    console.log('Caja actualizada', resp);
+                this.recaudacionService.getActualizarEstadoCaja(Number(this.idSeleccionada), this.cajaAbierta.toString())
+                  .subscribe(respActualizacion => {
+
+
                   });
 
                 // Mostrar mensaje de éxito y redirigir
@@ -277,13 +280,24 @@ export class AperturaCajaComponent {
                   showConfirmButton: false,
                   timer: 1500
                 }).then(() => {
+                  console.log('idOperacion', respDenominacion);
+                  const datosCaja = {
+                    total: this.totalApertura.toFixed(2),
+                    caja: Number(this.idcajaSeleccionada ?? 0),
+                    notaria: Number(this.idNotaria),
+                    idOperacion: Number(this.idOperacion),
+                    idSeleccionada: this.idSeleccionada
+                  };
+
                   this.router.navigate(['/facturacion/recaudacion'], {
-                    state: {
+                    state: datosCaja
+
+                    /*{
                       total: this.total.toFixed(2),
-                      caja: Number(this.cajaSeleccionada ?? 0),
+                      caja: Number(this.idcajaSeleccionada ?? 0),
                       notaria: Number(this.idNotaria),
-                      idOperacion: this.idOperacion
-                    }
+                      idOperacion: respDenominacion.id
+                    }*/
                   });
                 });
 
@@ -305,7 +319,7 @@ export class AperturaCajaComponent {
 
   cancelar() {
     this.registros = [{ tipoDinero: 1, cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }];
-    this.cajaSeleccionada = null;
+    this.idcajaSeleccionada = null;
   }
 
   crearCaja() {

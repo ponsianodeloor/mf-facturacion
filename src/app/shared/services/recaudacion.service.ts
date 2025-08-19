@@ -16,6 +16,7 @@ export class RecaudacionService {
   private apiPesnot = environment.API_PESNOT;
   private msgestionnotariasservivce = environment.MS_GESTION_NOTARIAS_SERVIVCE;
   private msParametrosSistemaPesnot = environment.MS_PARAMETROS_SISTEMA_PESNOT;
+  private msValores = environment.MS_PESNOT_VALORES_PAGADOS;
   private endpointreporteagendamiento = environment.ENDPOINT_REPORTE_AGENDAMIENTO;
 
   private apiUrl = environment.API;
@@ -81,9 +82,32 @@ export class RecaudacionService {
     return this.http.get(url);
   }
 
+  getCajaEstado(estadosCaja: number, idCaja: number): Observable<any> {
+    const url = `${this.apiDashboard}${this.msAperturaCierre}?where[estadoCaja]=${estadosCaja}&where[idCaja]=${idCaja}`;
+    return this.http.get(url);
+  }
+
+  getCajaIdcaja(idCaja: number): Observable<any> {
+
+    const url = `${this.apiDashboard}${this.msActualizarEstadoCaja}?where[idCaja]=${idCaja}`;
+    return this.http.get(url);
+  }
+
   getCajasApertura(idNotaria: number, estadosCaja: number, idPersona: string): Observable<any> {
     const url = `${this.apiDashboard}${this.msAperturaCierre}?where[idNotaria]=${idNotaria}&where[estadoCaja]=${estadosCaja}&where[idPersonaCrea]=${idPersona}`;
     return this.http.get(url);
+  }
+
+  updateAperturaCierreEstadoCaja(id: number, idCaja: number, estadoCaja: number): Observable<any> {
+    const url = `${this.apiDashboard}${this.msAperturaCierre}/${id}`;
+    console.log('----------------URL= ', url);
+
+    const body = {
+      idCaja: idCaja,
+      estadoCaja: estadoCaja
+    };
+
+    return this.http.put(url, body);
   }
 
   getOperacionId(idCaja: number, idOperacion: number, estadoCaja: number): Observable<any> {
@@ -113,6 +137,17 @@ export class RecaudacionService {
     return this.http.get(`${this.apiDashboard}${this.msActualizarEstadoCaja}`, { params });
   }
 
+  getSumaValoresPagados(idCaja: number, idOperacion: number): Observable<any> {
+    return this.http.get(`${this.apitelematico}${this.msValores}/suma-by-operacion/${idOperacion}/caja/${idCaja}`
+    );
+  }
+
+  getDetalleValoresPagados(idOperacion: number, idCaja: number): Observable<any> {
+    const params = new HttpParams()
+    //.set('idNotaria', idNotaria.toString());
+
+    return this.http.get(`${this.apiDashboard}${this.msActualizarEstadoCaja}`, { params });
+  }
 
   putDenominacion(payload: DenominacionPayload): Observable<any> {
     return this.http.post(`${this.apiDashboard}${this.msCajaDenominacion}`, payload);

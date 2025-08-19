@@ -15,6 +15,7 @@ import { RecaudacionService } from '../../../../shared/services/recaudacion.serv
 export class CerrarCajaComponent {
   tipoOperacion: string = "Cerrar";
   idCaja: number;
+  idCajaId: number;
   idPersona: string;
   idNotaria: number;
   cajaAbierta: number;
@@ -29,9 +30,24 @@ export class CerrarCajaComponent {
   estadoCaja: number;
   fechaCrea: Date;
   dataSource: any[] = [];
+  dataSourceCierre: any[] = [];
+  sumaMovimientos: number;
+  valoresPagados: any[] = [];
+  totalApertura: number;
+  // valor inicial de caja (saldo apertura)
+  valorApertura: number = 0;
+
+  // valor recaudado en caja
+  valorRecaudado: number = 0;
+
+  // total detalle denominación (sumatoria de subtotales)
+  subtotal: number = 0;
+
+  // flag para habilitar/deshabilitar botón
+  puedeCerrarCaja: boolean = false;
 
   registros = [
-    { tipoDinero: 'M', cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }
+    { tipoDinero: 1, cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }
   ];
 
   constructor(
@@ -48,6 +64,13 @@ export class CerrarCajaComponent {
   get total() {
     return this.registros.reduce((sum, r) => sum + (r.subtotal || 0), 0);
   }
+
+  validarCierreCaja() {
+    const esperado = this.valorApertura + this.valorRecaudado;
+    this.puedeCerrarCaja = (this.subtotal === esperado);
+  }
+
+  
 
 
   ngOnInit(): void {
@@ -87,6 +110,15 @@ export class CerrarCajaComponent {
       console.warn("No se encontró el usuario en localStorage");
     }
 
+    this.recaudacionService.getCajaIdcaja(this.caja).subscribe({
+      next: (dataCaja) => {
+        console.log('DataCaja= ', dataCaja);
+
+
+        this.idCajaId = dataCaja.data[0].id;
+        console.log('this.idCajaId= ', this.idCajaId);
+      }
+    });
     this.catalogoAuxiliarService.getCatalogoAuxiliar('ESTADO_CAJA').subscribe({
       next: (data) => {
         this.cajaAbierta = data.find((x: any) => x.nemonico === 'CAJA_ABIERTA')?.id || 0;
@@ -109,6 +141,10 @@ export class CerrarCajaComponent {
               this.dataSource = [
                 { idOperacion: this.idOperacion, saldo: this.saldo }
               ];
+
+              this.cargarValoresPagados();
+
+
             } else {
               console.warn('No se encontraron datos en la respuesta');
             }
@@ -119,6 +155,8 @@ export class CerrarCajaComponent {
         });
       }
     });
+
+
     console.log('this.cajaAbierta= ', this.cajaAbierta);
 
 
@@ -127,7 +165,7 @@ export class CerrarCajaComponent {
   }
 
   onCajaChange() {
-    this.registros = [{ tipoDinero: 'M', cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }];
+    this.registros = [{ tipoDinero: 1, cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }];
   }
 
   calcularSubtotal(index: number) {
@@ -137,7 +175,7 @@ export class CerrarCajaComponent {
     const cantidad = Number(r.cantidad) || 0;
 
     // Si es moneda, valor = 1 y unidad = centavo, convertir a dólares
-    if (r.tipoDinero === 'M' && r.unidad === 'centavo') {
+    if (r.tipoDinero === 1 && r.unidad === 'centavo') {
       valor = valor / 100;
     }
 
@@ -146,8 +184,9 @@ export class CerrarCajaComponent {
   }
 
 
+
   agregarFila() {
-    this.registros.push({ tipoDinero: 'M', cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' });
+    this.registros.push({ tipoDinero: 1, cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' });
   }
 
   eliminarFila(index: number) {
@@ -155,11 +194,148 @@ export class CerrarCajaComponent {
   }
 
   grabar() {
-    console.log('Grabando registros:', this.registros, 'Total:', this.total);
+    this.totalApertura = this.calcularTotal();
+    const tieneDinero = this.registros.some(registro => registro.cantidad > 0 && registro.valor >= 0.01);
+
+    if (!tieneDinero) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'No se puede abrir la caja',
+        text: 'Debe ingresar al menos una denominación.',
+        confirmButtonText: 'Aceptar'
+      });
+      return;
+    }
+
+    const payloadApertura: CajaAperturaCierre = {
+      idCaja: this.idCaja,
+      idCajero: this.idPersona,
+      idResponsableOperacion: this.idPersona,
+      idNotaria: this.idNotaria,
+      estadoCaja: this.cajaCerrada,
+      tipoOperacion: this.cajaCerrada,
+      saldo: this.totalApertura,
+      estado: 'A',
+      idPersonaCrea: Number(localStorage.getItem('idPersona') || 0),
+      //ipCrea: '10.1.23.63',
+      //equipoCrea: 'srv-caja-01'
+    };
+
+    this.recaudacionService.postCajaAperturaCierre(payloadApertura).subscribe({
+      next: resp => {
+        this.idOperacion = resp.id;
+        Swal.fire({
+          title: '¿Está seguro?',
+          text: `Desea cerrar la caja seleccionada con valor ${this.total.toFixed(2)}?`,
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonText: 'Sí, cerrar',
+          cancelButtonText: 'No'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            const payload: DenominacionPayload = {
+              todoONada: true,
+              items: this.registros.map(registro => ({
+                idCaja: this.idCaja,
+                idCajero: this.idPersona,
+                idResponsableOperacion: this.idPersona,
+                idOperacion: resp.id,
+                estadoOperacion: this.cajaAbierta,
+                tipoOperacion: this.cajaAbierta,
+                tipoDinero: 1,//registro.tipoDinero,
+                denominacion: registro.valor,
+                cantidad: registro.cantidad,
+                total: registro.cantidad * registro.valor,
+                estado: 'A',
+                idPersonaCrea: Number(localStorage.getItem('idPersona') || 0),
+                //ipCrea: '192.168.1.1',
+                //equipoCrea: 'PC'
+              }))
+            };
+
+            console.log('payload', payload);
+
+            // Grabar denominaciones
+            this.recaudacionService.putDenominacion(payload).subscribe({
+              next: respDenominacion => {
+                console.log('Caja Denominacion', respDenominacion);
+                // Actualizar estado de la caja
+                this.recaudacionService.getActualizarEstadoCaja(Number(this.idCajaId), this.cajaCerrada.toString())
+                  .subscribe(respActualizacion => {
+
+                    this.recaudacionService.getCajaEstado(this.cajaAbierta, this.idCaja)
+                      .subscribe(respCajas => {
+                        if (respCajas && respCajas.data && respCajas.data.length > 0) {
+                          const caja = respCajas.data[0]; // primera caja encontrada
+
+                          console.log('Caja encontrada = ', caja);
+
+                          this.recaudacionService.updateAperturaCierreEstadoCaja(
+                            caja.id,
+                            caja.idCaja,
+                            this.cajaCerrada
+                          )
+                            .subscribe(respActualizacion => {
+                              console.log('respActualizacion = ', respActualizacion);
+                            });
+                        } else {
+                          console.warn('No se encontraron cajas abiertas');
+                        }
+                      });
+
+
+
+
+                  });
+
+                // Mostrar mensaje de éxito y redirigir
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Caja cerrada correctamente',
+                  showConfirmButton: false,
+                  timer: 1500
+                }).then(() => {
+                  console.log('idOperacion', respDenominacion);
+                  const datosCaja = {
+                    total: this.totalApertura.toFixed(2),
+                    caja: Number(this.idCaja ?? 0),
+                    notaria: Number(this.idNotaria),
+                    idOperacion: Number(this.idOperacion)
+                  };
+
+                  this.router.navigate(['/facturacion/recaudacion/aperturar-caja'], {
+                    state: datosCaja
+
+                    /*{
+                      total: this.total.toFixed(2),
+                      caja: Number(this.idcajaSeleccionada ?? 0),
+                      notaria: Number(this.idNotaria),
+                      idOperacion: respDenominacion.id
+                    }*/
+                  });
+                });
+
+              },
+              error: err => console.error('Error al insertar registros', err)
+            });
+
+          } else {
+            console.log('El usuario canceló la apertura de la caja');
+          }
+        });
+
+      },
+      error: err => console.error('Error al abrir/cerrar caja', err)
+    });
+
+  }
+
+  calcularTotal(): number {
+    return this.registros.reduce((acc, registro) => acc + (registro.subtotal || 0), 0);
   }
 
   cancelar() {
-    this.registros = [{ tipoDinero: 'M', cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }];
+    this.registros = [{ tipoDinero: 1, cantidad: 0, valor: 0, subtotal: 0, unidad: 'centavo' }];
     this.cajaSeleccionada = null;
   }
 
@@ -204,7 +380,7 @@ export class CerrarCajaComponent {
     const r = this.registros[index];
     let valor = Number(r.valor);
 
-    if (r.tipoDinero === 'M') {
+    if (r.tipoDinero === 1) {
       // Aproximar al valor permitido de monedas
       const cercano = this.valoresPermitidosMoneda.reduce((prev, curr) =>
         Math.abs(curr - valor) < Math.abs(prev - valor) ? curr : prev
@@ -217,7 +393,7 @@ export class CerrarCajaComponent {
       } else {
         if (!r.unidad) r.unidad = 'centavo'; // por defecto
       }
-    } else if (r.tipoDinero === 'B') {
+    } else if (r.tipoDinero === 2) {
       // Aproximar al valor permitido de billetes
       const cercano = this.valoresPermitidosBillete.reduce((prev, curr) =>
         Math.abs(curr - valor) < Math.abs(prev - valor) ? curr : prev
@@ -231,6 +407,34 @@ export class CerrarCajaComponent {
     this.calcularSubtotal(index);
   }
 
+  onTipoDineroChange(registro: any, index: number) {
+    // Ajustar unidad según tipoDinero
+    if (registro.tipoDinero === 1) {
+      registro.unidad = 'centavo';
+    } else if (registro.tipoDinero === 2) {
+      registro.unidad = 'dolar';
+    }
+
+    // Recalcular subtotal si lo necesitas
+    this.calcularSubtotal(index);
+  }
+
+  cargarValoresPagados() {
+    console.log('Valores = ', {
+      idOPercaion: this.idOperacion,
+      idCaja: this.caja
+    });
+
+    this.recaudacionService.getSumaValoresPagados(this.caja, this.idOperacion).subscribe({
+      next: (respSuma: any) => {
+        this.sumaMovimientos = respSuma;
+        this.valoresPagados = [
+          { campoA: this.idOperacion, campoB: respSuma }
+        ];
+      },
+      error: err => console.error('Error al obtener suma:', err)
+    });
+  }
 
 
 }
