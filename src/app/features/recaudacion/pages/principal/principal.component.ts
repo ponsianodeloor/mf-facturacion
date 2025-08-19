@@ -16,16 +16,13 @@ import Swal from 'sweetalert2';
 import {AperturaState} from '../../../../shared/interfaces/apertura-state';
 import {CedulaNotValidator} from "../../../../core/validator/cedulaNot.validator";
 
-
 @Component({
   selector: 'app-principal',
   templateUrl: './principal.component.html',
   styleUrls: ['./principal.component.scss']
 })
 export class PrincipalComponent implements OnInit {
-
-  private readonly LS_CAJA_KEY = 'cajaAbierta';
-  private readonly V_ESTADOS_COBRO = environment.V_ESTADOS_COBRO;
+    private readonly V_ESTADOS_COBRO = environment.V_ESTADOS_COBRO;
 
 
   itemBreadCrum: BreadcrumbItem[] = [
@@ -50,7 +47,6 @@ export class PrincipalComponent implements OnInit {
   total = 0;
 
   caja!: number;
-  notaria!: number;
   cajaSeleccionada = 0;
 
   pageSize = 4;
@@ -79,67 +75,24 @@ export class PrincipalComponent implements OnInit {
   }
 
   ngOnInit(): void {
-
     this.estadoCobroSearchCtrl.valueChanges
       .pipe(startWith(''))
       .subscribe(term => this.filtrarEstados(term ?? ''));
 
     this.leerEstadoDeApertura();
 
-    const state = history.state as { total?: string; caja?: number; notaria?: number; idOperacion?: number; };
-    if (state) {
-      this.total = state.total ? Number(state.total) : 0;
-      this.caja = state.caja ?? 0;
-      this.notaria = state.notaria ?? 0;
-      this.idOperacion = state.idOperacion ?? 0;
-
-      if (this.caja) {
-        this.idCaja = this.caja;
-        this.cajaSeleccionada = this.caja;
-      }
-      if (this.notaria) this.idNotaria = this.notaria;
-      if (this.idOperacion) this.id = this.idOperacion;
+    if (!this.idNotaria) {
+      this.toastr.info('Seleccione o confirme su notaría.');
+      this.router.navigate(['/facturacion/recaudacion/aperturar-caja']);
+      return;
     }
 
-    this.restoreCajaAbierta();
     this.cargarEstadosCobro();
     this.datosCaja();
     this.cargarSolicitudes();
   }
 
-  private persistCajaAbierta(): void {
-    const payload = {
-      idCaja: this.idCaja ?? 0,
-      idOperacion: this.idOperacion ?? 0,
-      idNotaria: this.idNotaria ?? 0,
-      fechaCrea: this.fechaCrea ? this.fechaCrea.toISOString() : null,
-    };
-    localStorage.setItem(this.LS_CAJA_KEY, JSON.stringify(payload));
-  }
 
-  private restoreCajaAbierta(): boolean {
-    const raw = localStorage.getItem(this.LS_CAJA_KEY);
-    if (!raw) return false;
-
-    try {
-      const s = JSON.parse(raw || '{}');
-      if (!s?.idOperacion) return false;
-
-      this.idCaja = Number(s.idCaja || 0);
-      this.idOperacion = Number(s.idOperacion || 0);
-      this.id = this.idOperacion; // mostrar 8
-      this.idNotaria = Number(s.idNotaria || this.idNotaria || 0);
-      this.fechaCrea = s.fechaCrea ? new Date(s.fechaCrea) : null;
-      this.cajaSeleccionada = this.idCaja;
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  private clearCajaAbierta(): void {
-    localStorage.removeItem(this.LS_CAJA_KEY);
-  }
 
   private leerEstadoDeApertura(): void {
     const fromNav = this.router.getCurrentNavigation()?.extras?.state as AperturaState | undefined;
@@ -192,9 +145,11 @@ export class PrincipalComponent implements OnInit {
                 this.idCaja = 0 as any;
                 this.idOperacion = 0 as any;
                 this.fechaCrea = null;
-                this.clearCajaAbierta();
+
+                this.router.navigate(['/facturacion/recaudacion/aperturar-caja']);
                 return;
               }
+
 
               const apertura = [...rows].sort((a, b) => {
                 const dB = new Date(b.fechaCrea).getTime();
@@ -208,10 +163,9 @@ export class PrincipalComponent implements OnInit {
 
 
               this.fechaCrea = apertura.fechaCrea ? new Date(apertura.fechaCrea) : null;
-              this.persistCajaAbierta();
             },
             error: () => {
-              this.toastr.error('No se pudo obtener el detalle de la caja abierta.');
+              this.router.navigate(['/facturacion/recaudacion/aperturar-caja']);
             }
           });
       },
