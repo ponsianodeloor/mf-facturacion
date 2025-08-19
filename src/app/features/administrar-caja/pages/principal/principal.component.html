@@ -1,0 +1,18 @@
+<div class="breadcrum">
+  <app-breadcrums [breadcrumbItems]="breadcrumbItems"></app-breadcrums>
+</div>
+<div class="actions">
+  <button mat-raised-button color="primary" (click)="openNewCajaDialog()">
+    <mat-icon>add</mat-icon>
+    Nueva Caja
+  </button>
+</div>
+<div class="table">
+  <app-tabla
+    [data]="data"
+    [displayedColumns]="displayedColumns"
+    [tableParams]="tableParams"
+    [noPaginated]="true"
+    (selectRow)="onSelectRow($event)"
+  ></app-tabla>
+</div>

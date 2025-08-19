@@ -152,6 +152,25 @@
   }
 }
 
+.acciones-caja {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.btn-cerrar-caja {
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+  padding: 10px 20px;
+  transition: all 0.2s ease;
+}
+
+.btn-cerrar-caja:hover {
+
+  transform: translateY(-2px);
+}
+
 
 
 
