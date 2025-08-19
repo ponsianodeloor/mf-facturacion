@@ -30,6 +30,8 @@ export const environment = {
   MS_APERTURACIERRA: '/api/CajaAperturaCierre',
   MS_ACTUALIZARESTADOCAJA: '/api/CajaNotaria',
 
+  EP_CAJA_NOTARIA_TELE: '/caja-notaria',
+
 
   //ENDPOINTS
   ENDPOINT_REPORTE_AGENDAMIENTO: '/reporte-agendamiento-recaudacion',

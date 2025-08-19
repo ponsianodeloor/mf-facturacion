@@ -37,6 +37,8 @@ export class RecaudacionService {
   private endpoint_get_valores_pagados_filtros = environment.ENDPOINT_GET_VALORES_PAGADOS_FILTROS
   private endpointPostPesnotActoGeneratePdf = environment.ENDPOINT_POST_PESNOT_ACTO_GENERATE_PDF;
 
+  private apiTeleCaja = environment.API_TELEMATICO+environment.MS_GESTION_NOTARIAS_SERVIVCE+environment.EP_CAJA_NOTARIA_TELE
+
   constructor(private http: HttpClient) { }
 
 
@@ -208,4 +210,22 @@ export class RecaudacionService {
       params: httpParams
     });
   }
+
+
+  // Endpoints desarrollados en PHP en el servior api-telematico
+
+  getAllCajasNotaria(idNotaria: number): Observable<any> {
+    const params = new HttpParams()
+      .set('idNotaria', idNotaria.toString());
+    return this.http.get(`${this.apiTeleCaja}/all`, { params });
+  }
+
+  storeCajaNotaria(data: any): Observable<any> {
+    return this.http.post(`${this.apiTeleCaja}/store`, data);
+  }
+
+  toggleStatusCajaNotaria(id: number): Observable<any> {
+    return this.http.patch(`${this.apiTeleCaja}/${id}/toggle-status`, {});
+  }
+
 }
