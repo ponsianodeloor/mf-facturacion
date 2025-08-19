@@ -15,6 +15,7 @@ import { BreadcrumbItem } from '../../../../shared/components/breadcrums/breadcr
 export class AperturaCajaComponent {
   tipoOperacion: string = "Abrir";
   totalApertura: number;
+  saldo: number;
   idPersona: string;
   idNotaria: number;
   cajaAbierta: number;
@@ -59,28 +60,36 @@ export class AperturaCajaComponent {
         this.cajaAbierta = data.find((x: any) => x.nemonico === 'CAJA_ABIERTA')?.id || 0;
         this.cajaPausada = data.find((x: any) => x.nemonico === 'CAJA_PAUSADA')?.id || 0;
         this.cajaCerrada = data.find((x: any) => x.nemonico === 'CAJA_CERRADA')?.id || 0;
-
+        console.log('this.cajaAbierta= ', this.cajaAbierta);
 
         //--*********************---------------//
         this.recaudacionService.getCajasApertura(Number(this.idNotaria), this.cajaAbierta, this.idPersona).subscribe({
           next: (data) => {
             const num = data.data.length;
+            //console.log('Numero= ', num);
+
             if (num > 0) {
-              console.log('Data= ', data.data);
+              //console.log('Data= ', data.data[0].id);
               this.cajaSeleccionada = data.data[0].idCaja;
               this.tieneCajaAbierta = true;
               Swal.fire({
                 icon: 'warning',
-                title: 'Ya tiene una caja abierta',
+                title: 'Tiene una caja abierta',
                 confirmButtonText: 'Aceptar'
               });
+              const datosCaja = {
+                total: data.data[0].saldo.toFixed(2),
+                caja: Number(this.cajaSeleccionada ?? 0),
+                notaria: Number(this.idNotaria),
+                idOperacion: Number(data.data[0].id)
+              };
+              //console.log('Voy a enviar a recaudacion:', datosCaja);
               this.router.navigate(['/facturacion/recaudacion'], {
-                state: {
-                  total: this.total.toFixed(2),
-                  caja: Number(this.cajaSeleccionada ?? 0),
-                  notaria: Number(this.idNotaria)
-                }
+                state: datosCaja
+
               });
+
+
               return;
             }
             else {
@@ -247,7 +256,7 @@ export class AperturaCajaComponent {
                       total: this.total.toFixed(2),
                       caja: Number(this.cajaSeleccionada ?? 0),
                       notaria: Number(this.idNotaria),
-                      idOperacion: this.idOperacion ?? 1
+                      idOperacion: this.idOperacion
                     }
                   });
                 });
