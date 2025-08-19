@@ -13,7 +13,8 @@ import { ReporteAgendamiento } from '../../../../shared/interfaces/reporte-agend
 import { ModalPagoSolicitudComponent } from '../../components/modals/modal-pago-solicitud/modal-pago-solicitud.component';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
-import { AperturaState } from '../../../../shared/interfaces/apertura-state';
+import {AperturaState} from '../../../../shared/interfaces/apertura-state';
+import {CedulaNotValidator} from "../../../../core/validator/cedulaNot.validator";
 
 
 @Component({
@@ -23,39 +24,34 @@ import { AperturaState } from '../../../../shared/interfaces/apertura-state';
 })
 export class PrincipalComponent implements OnInit {
 
+  private readonly LS_CAJA_KEY = 'cajaAbierta';
+  private readonly V_ESTADOS_COBRO = environment.V_ESTADOS_COBRO;
+
+
   itemBreadCrum: BreadcrumbItem[] = [
     { name: 'Home', active: false },
     { name: 'Recaudaciones', active: true }
   ];
-
-  // ===== Filtros =====
   form: FormGroup;
   estadoCobroSearchCtrl = new FormControl<string>('');
-
-  // ===== Estados =====
   cargando = false;
 
-  // ===== Datos =====
   listaSolicitudes: ReporteAgendamiento[] = [];
   solicitudesPaginadas: ReporteAgendamiento[][] = [];
   estadosCobro: AuxCatalogByFatherMnemonic[] = [];
   estosCobroFiltrados: AuxCatalogByFatherMnemonic[] = [];
-  dataSolicitudVerificacion: ReporteAgendamiento;
-  cajaAbierta = 0;
-  detalleCajaAbierta: any = null;
 
+  cajaAbierta = 0;
   idNotaria!: number;
   idCaja!: number;
-  id: number | null = null;            // mostrará el "NÚMERO DE LA CAJA"
+  idOperacion!: number;
+  id: number | null = null;
   fechaCrea: Date | null = null;
   total = 0;
-  idOperacion: number;
+
   caja!: number;
   notaria!: number;
-
-
   cajaSeleccionada = 0;
-
 
   pageSize = 4;
   pageIndex = 0;
@@ -66,8 +62,6 @@ export class PrincipalComponent implements OnInit {
   sortField: keyof ReporteAgendamiento | string = 'fechaEmision';
   sortDirection: 'asc' | 'desc' = 'desc';
 
-  private readonly V_ESTADOS_COBRO = environment.V_ESTADOS_COBRO;
-
   constructor(
     private dialog: MatDialog,
     private toastr: ToastrService,
@@ -76,65 +70,88 @@ export class PrincipalComponent implements OnInit {
     private recaudacionService: RecaudacionService,
     private router: Router,
   ) {
-
     this.form = this.fb.group({
-      identificacion: [null],
+      identificacion: [null, CedulaNotValidator.validate],
       fechaEmision: [null],
       estadoCobrado: [null]
     });
+
+  }
+
+  ngOnInit(): void {
 
     this.estadoCobroSearchCtrl.valueChanges
       .pipe(startWith(''))
       .subscribe(term => this.filtrarEstados(term ?? ''));
 
-
     this.leerEstadoDeApertura();
-  }
 
-  ngOnInit(): void {
-
-    const state = history.state as {
-      total?: string;
-      caja?: number;
-      notaria?: number;
-      idOperacion?: number;
-    };
-
+    const state = history.state as { total?: string; caja?: number; notaria?: number; idOperacion?: number; };
     if (state) {
       this.total = state.total ? Number(state.total) : 0;
       this.caja = state.caja ?? 0;
       this.notaria = state.notaria ?? 0;
       this.idOperacion = state.idOperacion ?? 0;
+
+      if (this.caja) {
+        this.idCaja = this.caja;
+        this.cajaSeleccionada = this.caja;
+      }
+      if (this.notaria) this.idNotaria = this.notaria;
+      if (this.idOperacion) this.id = this.idOperacion;
     }
 
-    /*console.log('llego', {
-      recibidoDesdeApertura: true,
-      total: this.total,
-      idCaja: this.idCaja,
-      cajaSeleccionada: this.cajaSeleccionada,
-      idNotaria: this.idNotaria,
-      idOperacion: this.idOperacion
-    });*/
-
+    this.restoreCajaAbierta();
     this.cargarEstadosCobro();
     this.datosCaja();
     this.cargarSolicitudes();
   }
 
+  private persistCajaAbierta(): void {
+    const payload = {
+      idCaja: this.idCaja ?? 0,
+      idOperacion: this.idOperacion ?? 0,
+      idNotaria: this.idNotaria ?? 0,
+      fechaCrea: this.fechaCrea ? this.fechaCrea.toISOString() : null,
+    };
+    localStorage.setItem(this.LS_CAJA_KEY, JSON.stringify(payload));
+  }
+
+  private restoreCajaAbierta(): boolean {
+    const raw = localStorage.getItem(this.LS_CAJA_KEY);
+    if (!raw) return false;
+
+    try {
+      const s = JSON.parse(raw || '{}');
+      if (!s?.idOperacion) return false;
+
+      this.idCaja = Number(s.idCaja || 0);
+      this.idOperacion = Number(s.idOperacion || 0);
+      this.id = this.idOperacion; // mostrar 8
+      this.idNotaria = Number(s.idNotaria || this.idNotaria || 0);
+      this.fechaCrea = s.fechaCrea ? new Date(s.fechaCrea) : null;
+      this.cajaSeleccionada = this.idCaja;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private clearCajaAbierta(): void {
+    localStorage.removeItem(this.LS_CAJA_KEY);
+  }
 
   private leerEstadoDeApertura(): void {
-
     const fromNav = this.router.getCurrentNavigation()?.extras?.state as AperturaState | undefined;
     const fromHistory = (history.state ?? {}) as AperturaState;
     const st: AperturaState = { ...fromHistory, ...fromNav };
 
-    if (st.caja != null) {
+    if (st?.caja != null) {
       this.idCaja = Number(st.caja);
       this.cajaSeleccionada = this.idCaja;
     }
-    if (st.notaria != null) this.idNotaria = Number(st.notaria);
-    if (st.total != null) this.total = Number(st.total);
-
+    if (st?.notaria != null) this.idNotaria = Number(st.notaria);
+    if (st?.total != null) this.total = Number(st.total);
 
     if (!this.idNotaria) {
       const userRaw = localStorage.getItem('userSelected');
@@ -143,17 +160,7 @@ export class PrincipalComponent implements OnInit {
         catch { this.toastr.error('No se pudo leer la notaría del usuario.'); }
       }
     }
-
-    console.log({
-      recibidoDesdeApertura: true,
-      total: this.total,
-      idCaja: this.idCaja,
-      cajaSeleccionada: this.cajaSeleccionada,
-      idNotaria: this.idNotaria,
-      idOperacion: this.idOperacion
-    });
   }
-
 
   private getIdPersonaFromUserSelected(): string {
     const raw = localStorage.getItem('userSelected');
@@ -167,7 +174,6 @@ export class PrincipalComponent implements OnInit {
     }
   }
 
-
   datosCaja(): void {
     this.catalogoAuxiliarService.getCatalogoAuxiliar('ESTADO_CAJA').subscribe({
       next: (data: any[]) => {
@@ -180,9 +186,13 @@ export class PrincipalComponent implements OnInit {
           .subscribe({
             next: (resp: any) => {
               const rows: any[] = Array.isArray(resp?.data) ? resp.data : [];
+
               if (!rows.length) {
                 this.id = null;
+                this.idCaja = 0 as any;
+                this.idOperacion = 0 as any;
                 this.fechaCrea = null;
+                this.clearCajaAbierta();
                 return;
               }
 
@@ -192,29 +202,24 @@ export class PrincipalComponent implements OnInit {
                 return dB - dA || (b.id - a.id);
               })[0];
 
-              this.id = Number(apertura.id);
-              this.fechaCrea = apertura.fechaCrea
-                ? new Date(apertura.fechaCrea)
-                : null;
+              this.idCaja = Number(apertura.idCaja);
+              this.idOperacion = Number(apertura.id);
+              this.id = this.idOperacion;
 
-              console.log('Apertura seleccionada para mostrar:', apertura, { id: this.id, fechaCrea: this.fechaCrea });
+
+              this.fechaCrea = apertura.fechaCrea ? new Date(apertura.fechaCrea) : null;
+              this.persistCajaAbierta();
             },
-            error: (err) => {
-              console.error(err);
+            error: () => {
               this.toastr.error('No se pudo obtener el detalle de la caja abierta.');
-              this.id = null;
-              this.fechaCrea = null;
             }
           });
-
       },
-      error: (err) => {
-        console.error(err);
+      error: () => {
         this.toastr.error('No se pudo obtener el catálogo de estados de caja.');
       }
     });
   }
-
 
   private cargarEstadosCobro(): void {
     this.catalogoAuxiliarService.getCatalogoAuxiliar(this.V_ESTADOS_COBRO)
@@ -231,11 +236,11 @@ export class PrincipalComponent implements OnInit {
       : this.estadosCobro.filter(e => (e.nombre ?? '').toLowerCase().includes(t));
   }
 
+
   limpiarFecha(event: Event): void {
     event.stopPropagation();
     this.form.get('fechaEmision')?.setValue(null);
   }
-
 
   onPageChange(event: PageEvent): void {
     this.pageSize = event.pageSize;
@@ -247,7 +252,6 @@ export class PrincipalComponent implements OnInit {
     const maxIndex = Math.max(Math.ceil(this.totalRegistros / this.pageSize) - 1, 0);
     if (this.pageIndex > maxIndex) this.pageIndex = 0;
   }
-
 
 
   cargarSolicitudes(): void {
@@ -289,8 +293,7 @@ export class PrincipalComponent implements OnInit {
         this.solicitudesPaginadas = this.chunk(this.listaSolicitudes, this.columnasPorFila);
         this.cargando = false;
       },
-      error: (err) => {
-        console.error(err);
+      error: () => {
         this.cargando = false;
       }
     });
@@ -301,6 +304,7 @@ export class PrincipalComponent implements OnInit {
     for (let i = 0; i < arr.length; i += size) res.push(arr.slice(i, i + size));
     return res;
   }
+
 
   async openPagar(solicitud: ReporteAgendamiento): Promise<void> {
 
@@ -365,5 +369,31 @@ export class PrincipalComponent implements OnInit {
     }
   }
 
+  cerrarCaja() {
+    //console.log('Data= ', data.data[0].id);
+    // console.log('this.cajaSeleccionada= ', this.cajaSeleccionada);
+    Swal.fire({
+      icon: 'warning',
+      title: '¿Seguro que desea cerrar la caja?',
+      showCancelButton: true,
+      confirmButtonText: 'Aceptar',
+      cancelButtonText: 'Cancelar'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const datosCaja = {
+          total: this.total,
+          caja: this.cajaSeleccionada,
+          notaria: Number(this.idNotaria),
+          idOperacion: Number(this.idOperacion)
+        };
+
+        this.router.navigate(['/facturacion/recaudacion/cerrar-caja'], {
+          state: datosCaja
+        });
+      }
+    });
+
+
+  }
 
 }
