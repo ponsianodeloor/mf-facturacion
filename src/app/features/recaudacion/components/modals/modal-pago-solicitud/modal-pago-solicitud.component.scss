@@ -2,75 +2,109 @@
 // Kept only rules referenced from the component HTML; duplicates removed.
 .modal-container {
   padding: 0;
-/*   min-width: 800px;
-  max-width: 1000px; */
-
-/*   h2 {
-    margin: 0;
-    padding: 5px;
-    border-bottom: 1px solid #e0e0e0;
-    color: #333;
-    font-size: 24px;
-    font-weight: 500;
-  } */
+  width: 100%;
+  max-width: 1250px;
+  min-width: 320px;
 
   h2[mat-dialog-title] {
     display: flex;
     align-items: center;
     justify-content: space-between;
     border-bottom: 1px solid #e0e0e0;
-    font-size: 1.5rem;
+    font-size: 1.2rem;
     font-weight: 500;
-    padding-top: 5px;
+    padding: 8px 16px;
+    margin: 0;
+
+    @media (max-width: 1250px) {
+      font-size: 1rem;
+      padding: 6px 12px;
+    }
+
     .close-button {
       margin-left: auto;
+      min-width: 40px;
+      width: 40px;
+      height: 40px;
     }
   }
 
   mat-dialog-content {
     padding: 0;
-    overflow: hidden;
+    overflow-y: auto;
+    max-height: 80vh;
   }
 
   .payment-layout {
     display: flex;
-    min-height: 600px;
+    min-height: 500px;
+    flex-direction: row;
+
+    @media (max-width: 1250px) {
+      //flex-direction: column;
+      min-height: 0;
+    }
   }
 
   .left-column {
     flex: 1;
-    padding: 20px;
+    padding: 16px;
     background-color: #f8f9fa;
     border-right: 1px solid #e0e0e0;
+    min-height: 400px;
+
+    @media (max-width: 1250px) {
+      border-right: none;
+      border-bottom: 1px solid #e0e0e0;
+      min-height: 300px;
+    }
+
+    @media (max-width: 1250px) {
+      padding: 12px;
+    }
   }
 
   .right-column {
     flex: 1;
-    padding: 20px;
+    padding: 16px;
     background-color: #fff;
     position: relative;
+    min-height: 400px;
+
+    @media (max-width: 1250px) {
+      padding: 12px;
+    }
   }
 
   /* Customer Info */
   .customer-info {
-    margin-bottom: 30px;
+    margin-bottom: 20px;
 
     h3 {
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 600;
-      margin-bottom: 15px;
+      margin-bottom: 12px;
       color: #333;
+
+      @media (max-width: 1250px) {
+        font-size: 0.8rem;
+        margin-bottom: 8px;
+      }
     }
 
     .customer-details {
       display: flex;
-      align-items: center;
-      gap: 15px;
+      align-items: flex-start;
+      gap: 12px;
+
+      @media (max-width: 1250px) {
+        gap: 8px;
+      }
     }
 
     .customer-avatar {
-      width: 50px;
-      height: 50px;
+      width: 45px;
+      height: 45px;
       border-radius: 50%;
       background-color: #2196f3;
       display: flex;
@@ -78,7 +112,14 @@
       justify-content: center;
       color: white;
       font-weight: bold;
-      font-size: 16px;
+      font-size: 14px;
+      flex-shrink: 0;
+
+      @media (max-width: 1250px) {
+        width: 40px;
+        height: 40px;
+        font-size: 12px;
+      }
     }
 
     .customer-info-block {
@@ -86,7 +127,8 @@
       display: flex;
       flex-direction: column;
       width: 100%;
-      gap: 6px;
+      gap: 4px;
+      min-width: 0;
     }
 
     .customer-row {
@@ -98,26 +140,41 @@
 
     .customer-row-nombre {
       justify-content: flex-start;
-      font-size: 1.2rem;
+      font-size: 1rem;
       font-weight: 700;
-      letter-spacing: 2px;
+      letter-spacing: 1px;
       color: #222;
+
+      @media (max-width: 1250px) {
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+      }
     }
 
     .customer-row-dos-columnas {
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+
+      @media (max-width: 1250px) {
+        gap: 8px;
+      }
     }
 
     /* class used in HTML: customer-col-solicitud */
     .customer-col-solicitud {
       flex: 1 1 0%;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       color: #444;
       font-weight: 500;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      min-width: 0;
+
+      @media (max-width: 1250px) {
+        font-size: 0.7rem;
+      }
     }
 
     .customer-col-fecha {
@@ -125,9 +182,13 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       color: #888;
       gap: 0;
+
+      @media (max-width: 1250px) {
+        font-size: 0.7rem;
+      }
     }
 
     .customer-row-acto {
@@ -135,108 +196,182 @@
     }
 
     .customer-acto {
-      font-size: 1.1rem;
+      font-size: 0.95rem;
       color: #888;
-      letter-spacing: 1px;
+      letter-spacing: 0.5px;
       font-weight: 400;
       word-break: break-word;
+      line-height: 1.2;
+
+      @media (max-width: 1250px) {
+        font-size: 0.5rem;
+      }
     }
 
     .customer-names {
-      font-size: 1.2rem;
+      font-size: 1rem;
       font-weight: 700;
       margin: 0;
       word-break: break-word;
-      letter-spacing: 2px;
+      letter-spacing: 1px;
+      line-height: 1.2;
+
+      @media (max-width: 1250px) {
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+      }
     }
 
     .date-info {
       color: #888;
+      line-height: 1.1;
     }
   }
 
   /* Transaction details */
   .transaction-details {
     h3 {
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 600;
-      margin-bottom: 15px;
+      margin-bottom: 12px;
       color: #333;
+
+      @media (max-width: 1250px) {
+        font-size: 0.8rem;
+        margin-bottom: 8px;
+      }
     }
 
     .items-list {
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .item-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 0;
+      padding: 8px 0;
       border-bottom: 1px solid #eee;
+
+      @media (max-width: 1250px) {
+        padding: 6px 0;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
     }
 
     .item-info {
       flex: 1;
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
 
     .item-name {
       font-weight: 500;
       color: #333;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
+      font-size: 0.85rem;
+      word-break: break-word;
+      line-height: 1.2;
+
+      @media (max-width: 1250px) {
+        font-size: 0.6rem;
+        margin-bottom: 2px;
+      }
     }
 
     .item-price {
       color: #666;
-      font-size: 14px;
+      font-size: 0.75rem;
+
+      @media (max-width: 1250px) {
+        font-size: 0.7rem;
+      }
     }
 
     .item-quantity {
       font-weight: 500;
       color: #333;
+      font-size: 0.85rem;
+      margin-left: 8px;
+      flex-shrink: 0;
+
+      @media (max-width: 1250px) {
+        font-size: 0.7rem;
+        margin-left: 4px;
+      }
     }
 
     .totals {
       border-top: 1px solid #ddd;
-      padding-top: 15px;
+      padding-top: 12px;
     }
 
     .total-row {
       display: flex;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+
+      @media (max-width: 1250px) {
+        font-size: 0.7rem;
+        margin-bottom: 6px;
+      }
     }
 
     .total-row.final-total {
-      font-size: 18px;
+      font-size: 1rem;
       font-weight: 600;
-      margin-top: 10px;
-      padding-top: 10px;
+      margin-top: 8px;
+      padding-top: 8px;
       border-top: 1px solid #ddd;
+
+      @media (max-width: 1250px) {
+        font-size: 0.7rem;
+        margin-top: 6px;
+        padding-top: 6px;
+      }
     }
   }
 
   /* Payment method column */
   .payment-method-section {
     h3 {
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 600;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       color: #333;
+
+      @media (max-width: 1250px) {
+        font-size: 0.8rem;
+        margin-bottom: 12px;
+      }
     }
+            @media (max-width: 1250px) {
+              mat-form-field {
+                flex: 1; // Cada campo ocupa la mitad del ancho
+                max-width: 200px;
+                font-size: 0.7rem;
+              }
+            }
 
     .loading-container {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 150px;
+      min-height: 120px;
 
       p {
-        margin-top: 15px;
+        margin-top: 12px;
         color: #666;
+        font-size: 0.85rem;
+
+        @media (max-width: 1250px) {
+          font-size: 0.7rem;
+          margin-top: 8px;
+        }
       }
     }
 
@@ -245,11 +380,16 @@
 
       .pay-now-button {
         width: 100%;
-        padding: 15px;
-        font-size: 16px;
+        padding: 12px;
+        font-size: 14px;
         font-weight: 600;
         background-color: #ffc107;
         color: #333;
+
+        @media (max-width: 1250px) {
+          padding: 0.7rem;
+          font-size: 13px;
+        }
 
         &:hover {
           background-color: #ffb300;
@@ -260,26 +400,77 @@
   }
 
   mat-dialog-actions {
-    padding-top: 5px;
-    padding-bottom: 10px;
-    padding-left: 20px;
-    padding-right: 20px;
+    padding: 8px 16px 12px 16px;
     border-top: 1px solid #e0e0e0;
     display: flex;
     justify-content: flex-end;
 
-/*     button {
-      margin-left: 10px;
-      padding-top: 10px;
-    } */
+    @media (max-width: 1250px) {
+      padding: 6px 12px 10px 12px;
+    }
+
+    button {
+      font-size: 0.85rem;
+      padding: 6px 16px;
+
+      @media (max-width: 1250px) {
+        font-size: 0.7rem;
+        padding: 5px 12px;
+      }
+    }
   }
 
   .result-table {
-    max-height: 150px;
+    max-height: 120px;
     overflow-y: auto;
+    margin-bottom: 12px;
+
+    @media (max-width: 1250px) {
+      font-size: 0.7rem;
+      max-height: 100px;
+      margin-bottom: 8px;
+    }
+  }
+
+  .total-acomulado {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    padding: 8px;
+    background-color: #f5f5f5;
+    border-radius: 4px;
+    text-align: center;
+
+    @media (max-width: 1250px) {
+      font-size: 0.7rem;
+      margin-bottom: 8px;
+      padding: 6px;
+    }
   }
 }
 
 .button-container {
-  padding-top: 20px;
+  padding-top: 16px;
+
+  @media (max-width: 1250px) {
+    padding-top: 12px;
+  }
+}
+
+// Utility classes for responsive design
+.w-100 {
+  width: 100%;
+}
+
+// Scroll improvements for small screens
+@media (max-width: 1250px) {
+  .modal-container {
+    .payment-layout {
+      overflow-x: hidden;
+    }
+
+    mat-dialog-content {
+      max-height: 70vh;
+    }
+  }
 }

@@ -8,7 +8,7 @@
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
 
         <!-- Primera fila: Valor Pago centrado -->
-        <div class="form-row centered">
+        <div class="form-row two-columns">
           <mat-form-field appearance="outline" class="required">
             <mat-label>Valor Pago</mat-label>
             <input
@@ -26,10 +26,7 @@
               >El valor debe ser mayor o igual a 0</mat-error
             >
           </mat-form-field>
-        </div>
 
-
-        <div class="form-actions">
           <button
             mat-raised-button
             color="primary"
@@ -40,6 +37,7 @@
             OK
           </button>
         </div>
+
       </form>
     </mat-card-content>
   </mat-card>

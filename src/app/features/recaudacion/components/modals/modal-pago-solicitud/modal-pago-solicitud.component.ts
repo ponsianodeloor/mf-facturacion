@@ -349,6 +349,7 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
       id,
       estadoCobrado,
       idCaja: this.data.idCaja || 1, // Si viene undefined se pone 1
+      idOperacion: this.data.idOperacion || 1, // Si viene undefined se pone 1
       pagos: this.dataSource.map(item => ({
         valorPagado: item.valorPago,
         idCatalogoMedioPago: item.idCatalogoMedioPago,
