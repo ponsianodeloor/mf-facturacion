@@ -255,8 +255,8 @@ export class RecaudacionService {
     return this.http.post(`${this.apiTeleCaja}/store`, data);
   }
 
-  toggleStatusCajaNotaria(id: number): Observable<any> {
-    return this.http.patch(`${this.apiTeleCaja}/${id}/toggle-status`, {});
+  toggleStatusCajaNotaria(id: number, toogle: string): Observable<any> {
+    return this.http.patch(`${this.apiTeleCaja}/${id}/toggle-status`, {toogle});
   }
 
 }

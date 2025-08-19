@@ -94,6 +94,19 @@ export class FormCajaComponent implements OnInit {
 
   onSubmit(): void {
     if (this.cajaForm.valid) {
+      let estado = this.cajaForm.get('estado').value
+      if(this.data.estado != estado){
+        this.recaudacionService.toggleStatusCajaNotaria(this.data.id, estado).subscribe({
+          next: (value) => {
+              console.log(value);
+              this.toastr.info('El estado ah sido modificado a '+ estado=='A' ? 'Habilitado' : 'Deshabilitado')
+          },
+          error:(err) =>{
+              console.warn(err);
+          },
+        });
+      }
+
       const cajaData: Caja = this.cajaForm.getRawValue();
 
       // Determinar si es creación o edición basado en la presencia del id
