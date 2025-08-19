@@ -9,9 +9,10 @@ import {
 import { ColumnDefinition, TableSearchPaginated } from '../../../../shared/components/tabla-search/table';
 import {RecaudacionService} from "../../../../shared/services/recaudacion.service";
 import { response } from 'express';
-import {ValoresPagadosResponse, CajaNotariaDataResponse} from '../../api/valores-pagados'
+import {ValoresPagadosResponse, CajaNotariaDataResponse,ValoresPagadosFiltroFechaCaja} from '../../api/valores-pagados'
 import { ToastrService } from "ngx-toastr";
 import * as XLSX from 'xlsx';
+import { CatalogoAuxiliarService } from '../../../../shared/services/catalogo-auxiliar.service';
 
 @Component({
   selector: 'app-principal',
@@ -33,10 +34,10 @@ export class PrincipalComponent implements OnInit{
   cajaSearchCtrl = this.fb.control('');
   cajasFiltrados: CajaNotariaDataResponse[] = [];
   idNotaria: string;
-  data: ValoresPagadosResponse[] = [];
+  data: ValoresPagadosFiltroFechaCaja[] = [];
   tableParams: TableSearchPaginated = {
     page: 1,
-    pageSize: 10,
+    pageSize: this.pageSize,
     searchQuery: {},
     sortBy: '',
     sortDirection: 'desc',
@@ -47,36 +48,27 @@ export class PrincipalComponent implements OnInit{
     from: 0,
     to: 0,
   };
-  dataSource: ValoresPagadosResponse[] = [];
+  dataSource: ValoresPagadosFiltroFechaCaja[] = [];
   displayedColumns: ColumnDefinition[] = [
-        { name: 'id', type: 'number', header: 'ID' },
-        { name: 'idSolicitudActos', type: 'string', header: 'Solicitud Actos' },
-        { name: 'idCatalagoMedioPago', type: 'string', header: 'Medio de Pago' },
-        { name: 'valorPagado', type: 'currency', header: 'Valor Pagado' },
-        { name: 'fechaPago', type: 'date', header: 'Fecha de Pago' },
-        { name: 'observacionPago', type: 'string', header: 'Observación' },
-        { name: 'estado', type: 'string', header: 'Estado' },
-        { name: 'fechaCrea', type: 'date', header: 'Fecha de Creación' },
-        { name: 'fechaModifica', type: 'date', header: 'Fecha de Modificación' },
-        { name: 'idPersonaCrea', type: 'string', header: 'Persona Crea' },
-        { name: 'idPersonaModifica', type: 'string', header: 'Persona Modifica' },
-        { name: 'ipCrea', type: 'string', header: 'IP Crea' },
-        { name: 'equipoCrea', type: 'string', header: 'Equipo Crea' },
-        { name: 'ipModifica', type: 'string', header: 'IP Modifica' },
-        { name: 'equipoModifica', type: 'string', header: 'Equipo Modifica' },
-        { name: 'motivoModifica', type: 'string', header: 'Motivo Modificación' },
-        { name: 'idArchivoFlujoAgenda', type: 'string', header: 'Archivo Flujo Agenda' },
-        { name: 'tipoTransaccion', type: 'string', header: 'Tipo Transacción' },
-        { name: 'idCatalogoBanco', type: 'number', header: 'Banco' },
-        { name: 'refTransferencia', type: 'string', header: 'Referencia Transferencia' },
-        { name: 'idCaja', type: 'number', header: 'Caja' },
-        { name: 'idOperacion', type: 'number', header: 'Operación' }
-      ];
+    { name: 'idSolicitudActos', type: 'string', header: 'Solicitud Acto' },
+    { name: 'idCatalagoMedioPago', type: 'string', header: 'Medio de Pago' },
+    { name: 'valorPagado', type: 'currency', header: 'Valor Pagado' },
+    { name: 'fechaPago', type: 'date', header: 'Fecha de Pago' },
+    { name: 'observacionPago', type: 'string', header: 'Observación' },
+    { name: 'tipoTransaccion', type: 'string', header: 'Tipo Transacción' },
+    { name: 'idCatalogoBanco', type: 'number', header: 'Banco' },
+    { name: 'refTransferencia', type: 'string', header: 'Referencia Transferencia' },
+    { name: 'idCaja', type: 'number', header: 'Caja' },
+    { name: 'idOperacion', type: 'number', header: 'Operación' }
+  ];
+  mediosPagoMap = new Map<number, string>();
+  bancosMap = new Map<number, string>();
 
   constructor(
     private fb: FormBuilder,
     private recaudacionService: RecaudacionService,
     private toastr: ToastrService,
+    private catalogoAuxiliarService: CatalogoAuxiliarService
   ) {}
 
   ngOnInit(): void {
@@ -95,6 +87,14 @@ export class PrincipalComponent implements OnInit{
       caja: [null, Validators.required],
     });
     this.obtenerCajas();
+    this.catalogoAuxiliarService.getCatalogoAuxiliar('MEDIO-PAGO-SOLICITUD-ACTAS')
+    .subscribe((mediosPago: any[]) => {
+      mediosPago.forEach(m => this.mediosPagoMap.set(m.id, m.nombre));
+    });
+    this.catalogoAuxiliarService.getCatalogoAuxiliar('BANCOS')
+    .subscribe((bancos: any[]) => {
+      bancos.forEach(m => this.bancosMap.set(m.id, m.nombre));
+    });
   }
 
   cargarDatos() {
@@ -121,7 +121,11 @@ export class PrincipalComponent implements OnInit{
         this.tableParams.pageIndex = meta.current_page - 1;
         this.tableParams.from = meta.from;
         this.tableParams.to = meta.to;
-        this.dataSource = data;
+        this.dataSource = data.map(item => ({
+        ...item,
+        idCatalagoMedioPago: this.mediosPagoMap.get(Number(item.idCatalagoMedioPago)) || item.idCatalagoMedioPago,
+        idCatalogoBanco: this.bancosMap.get(Number(item.idCatalogoBanco)) || item.idCatalogoBanco,
+      }));
     });
   }
 
@@ -161,7 +165,7 @@ export class PrincipalComponent implements OnInit{
     const data: Blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
     const url = window.URL.createObjectURL(data);
     const now = new Date();
-  const timestamp = now.toLocaleString('sv').replace(/[-:\s]/g, '').slice(0, 15);
+    const timestamp = now.toLocaleString('sv').replace(/[-:\s]/g, '').slice(0, 15);
     const a = document.createElement('a');
     a.href = url;
     a.download = `ReporteRecaudacion_${timestamp}.xlsx`;
