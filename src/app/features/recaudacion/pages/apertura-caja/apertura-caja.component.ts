@@ -63,17 +63,14 @@ export class AperturaCajaComponent {
         this.cajaAbierta = data.find((x: any) => x.nemonico === 'CAJA_ABIERTA')?.id || 0;
         this.cajaPausada = data.find((x: any) => x.nemonico === 'CAJA_PAUSADA')?.id || 0;
         this.cajaCerrada = data.find((x: any) => x.nemonico === 'CAJA_CERRADA')?.id || 0;
-        console.log('this.cajaAbierta= ', this.cajaAbierta);
 
         //--*********************---------------//
         this.recaudacionService.getCajasApertura(Number(this.idNotaria), this.cajaAbierta, this.idPersona).subscribe({
           next: (data) => {
             const num = data.data.length;
-            console.log('data= ', data);
 
             if (num > 0) {
               this.idcajaSeleccionada = data.data[0].idCaja;
-              console.log('this.idcajaSeleccionada= ', this.idcajaSeleccionada);
 
               this.tieneCajaAbierta = true;
               Swal.fire({
@@ -88,13 +85,10 @@ export class AperturaCajaComponent {
                 idOperacion: Number(data.data[0].id),
                 idSeleccionada: this.idSeleccionada
               };
-              console.log('Voy a enviar a recaudacion:', datosCaja);
               this.router.navigate(['/facturacion/recaudacion'], {
                 state: datosCaja
 
               });
-
-
               return;
             }
             else {
@@ -128,9 +122,6 @@ export class AperturaCajaComponent {
             console.error('Error al obtener cajas:', err);
           }
         });
-
-        console.log('this.tieneCajaAbierta= ', this.tieneCajaAbierta);
-
         //--*********************---------------//
 
       },
@@ -155,9 +146,6 @@ export class AperturaCajaComponent {
       // Guardas los valores en variables separadas
       this.idcajaSeleccionada = this.cajaSeleccionada.idCaja;
       this.idSeleccionada = this.cajaSeleccionada.id;
-
-      console.log('idCaja:', this.idcajaSeleccionada);
-      console.log('id:', this.idSeleccionada);
     }
 
   }
@@ -259,14 +247,9 @@ export class AperturaCajaComponent {
                 //equipoCrea: 'PC'
               }))
             };
-
-            console.log('payload', payload);
-
-            // Grabar denominaciones
             this.recaudacionService.putDenominacion(payload).subscribe({
               next: respDenominacion => {
-                console.log('Caja Denominacion', respDenominacion);
-                // Actualizar estado de la caja
+
                 this.recaudacionService.getActualizarEstadoCaja(Number(this.idSeleccionada), this.cajaAbierta.toString())
                   .subscribe(respActualizacion => {
 
@@ -280,7 +263,6 @@ export class AperturaCajaComponent {
                   showConfirmButton: false,
                   timer: 1500
                 }).then(() => {
-                  console.log('idOperacion', respDenominacion);
                   const datosCaja = {
                     total: this.totalApertura.toFixed(2),
                     caja: Number(this.idcajaSeleccionada ?? 0),
@@ -291,13 +273,6 @@ export class AperturaCajaComponent {
 
                   this.router.navigate(['/facturacion/recaudacion'], {
                     state: datosCaja
-
-                    /*{
-                      total: this.total.toFixed(2),
-                      caja: Number(this.idcajaSeleccionada ?? 0),
-                      notaria: Number(this.idNotaria),
-                      idOperacion: respDenominacion.id
-                    }*/
                   });
                 });
 
@@ -306,7 +281,7 @@ export class AperturaCajaComponent {
             });
 
           } else {
-            console.log('El usuario canceló la apertura de la caja');
+            
           }
         });
 
@@ -332,8 +307,6 @@ export class AperturaCajaComponent {
       cancelButtonText: 'Cancelar'
     }).then((result) => {
       if (result.isConfirmed) {
-        console.log('Caja creada');
-        // Aquí agregar la lógica real para crear la caja
         Swal.fire('Correcto', 'La caja ha sido creada correctamente', 'success');
       }
     });
@@ -364,33 +337,27 @@ export class AperturaCajaComponent {
     let valor = Number(r.valor);
 
     if (r.tipoDinero === 1) {
-      // Aproximar al valor permitido de monedas
+
       const cercano = this.valoresPermitidosMoneda.reduce((prev, curr) =>
         Math.abs(curr - valor) < Math.abs(prev - valor) ? curr : prev
       );
       r.valor = cercano;
 
-      // Si el valor es diferente de 1, forzar unidad a centavo
       if (r.valor !== 1) {
         r.unidad = 'centavo';
       } else {
         if (!r.unidad) r.unidad = 'centavo'; // por defecto
       }
     } else if (r.tipoDinero === 2) {
-      // Aproximar al valor permitido de billetes
+
       const cercano = this.valoresPermitidosBillete.reduce((prev, curr) =>
         Math.abs(curr - valor) < Math.abs(prev - valor) ? curr : prev
       );
       r.valor = cercano;
-
-      // Todos los billetes no tienen unidad, opcional: podrías limpiar la unidad
       r.unidad = null;
     }
 
-    // Ajustar la unidad automáticamente según tipoDinero
     this.onTipoDineroChange(r, index);
-
-    // Recalcular subtotal
     this.calcularSubtotal(index);
 
   }
