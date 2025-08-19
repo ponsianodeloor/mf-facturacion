@@ -96,13 +96,23 @@
         </div>
     </div>
 
+    <div class="total-row-container">
+        <div class="total-wrapper">
+            <span class="total-label">Total ingresado:</span>
+            <span class="total-value">{{ total | currency:'USD':'symbol' }}</span>
+        </div>
 
+        <div class="total-wrapper">
+            <small>Total recaudado + saldo inicial= {{ totalEsperado | currency:'USD':'symbol' }}</small>
+        </div>
+
+    </div>
 
     <!-- Fila total -->
     <div class="total-row-container">
         <div class="total-wrapper">
-            <span class="total-label">Total:</span>
-            <span class="total-value">{{ total | currency:'USD':'symbol' }}</span>
+            <span class="total-label">Diferencia:</span>
+            <span class="total-value">{{ diferencia | currency:'USD':'symbol' }}</span>
         </div>
         <button mat-mini-fab color="primary" (click)="agregarFila()" matTooltip="Agregar fila">
             <mat-icon>add</mat-icon>
@@ -114,7 +124,7 @@
 
         <!-- Botón agregar solo una vez -->
 
-        <button mat-stroked-button color="primary" (click)="grabar()" [disabled]="!puedeCerrarCaja">
+        <button mat-stroked-button color="primary" (click)="grabar()" [disabled]="puedeCerrarCaja">
             Cerrar Caja
         </button>
         <button mat-stroked-button color="accent" (click)="cancelar()">Cancelar</button>
