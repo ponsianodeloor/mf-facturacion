@@ -1,0 +1,49 @@
+@import '../../../../../styles.scss';   
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px; 
+  padding-top: 26px;
+}
+
+
+.form-field {
+  width: 100%;
+}
+.form-card {
+  width: 600px;
+  height: 400px;
+}
+
+.form-actions {
+  display: flex;
+ justify-content: space-between;
+  gap: 12px;
+  margin-top: 85px;
+  align-items: center;
+}
+
+
+.submit-button,
+.cancel-button {
+  min-width: 120px;
+  height: 40px;
+}
+
+::ng-deep .mat-mdc-card-header {
+  background: #e0e0e0;
+  padding: 7px !important;
+}
+
+::ng-deep .mat-mdc-card-title {
+  display: flex;
+  align-items: baseline; 
+  gap: 6px;
+}
+
+::ng-deep .mat-mdc-card-title .mat-icon {
+  font-size: 20px;       
+  line-height: 1;        
+  vertical-align: middle; 
+}

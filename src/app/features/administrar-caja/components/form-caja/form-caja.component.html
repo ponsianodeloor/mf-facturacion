@@ -13,11 +13,7 @@
         <!-- Campo ID Caja -->
         <mat-form-field appearance="outline" class="form-field">
           <mat-label>ID de Caja</mat-label>
-          <input
-            matInput
-            formControlName="idCaja"
-            placeholder="Ingrese el ID de la caja"
-            type="text">
+          <input matInput formControlName="idCaja" placeholder="Ingrese el ID de la caja" type="text">
           <mat-icon matSuffix>confirmation_number</mat-icon>
           <mat-error *ngIf="cajaForm.get('idCaja')?.hasError('required') && cajaForm.get('idCaja')?.touched">
             {{ getErrorMessage('idCaja') }}
@@ -42,27 +38,20 @@
         </mat-form-field>
 
         <!-- Botones de acción -->
-         <div class="form-actions">
-           <button
-             mat-raised-button
-             color="primary"
-             type="submit"
-             [disabled]="cajaForm.invalid"
-             class="submit-button">
-             <mat-icon>save</mat-icon>
-             Guardar
-           </button>
+        <div class="form-actions">
 
-           <button
-             mat-stroked-button
-             type="button"
-             (click)="onCancel()"
-             class="cancel-button">
-             <mat-icon>close</mat-icon>
-             Cancelar
-           </button>
-         </div>
+          <button mat-stroked-button type="button" (click)="onCancel()" class="button-secundary-normal">
+            <mat-icon>close</mat-icon>
+            Cancelar
+          </button>
 
+          <button mat-raised-button color="primary" type="submit" [disabled]="cajaForm.invalid"
+            class="button-primary-normal">
+            <mat-icon>save</mat-icon>
+            Guardar
+          </button>
+          
+        </div>
       </form>
     </mat-card-content>
   </mat-card>
