@@ -24,7 +24,6 @@
           <mat-icon>close</mat-icon>
         </button>
 
-        <!-- Aquí la corrección -->
         <mat-error *ngIf="form.get('identificacion')?.invalid && form.get('identificacion')?.touched">
           {{ form.get('identificacion')?.errors?.['cedulaNotValida'] }}
         </mat-error>
