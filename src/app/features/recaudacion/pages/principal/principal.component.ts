@@ -303,24 +303,19 @@ export class PrincipalComponent implements OnInit {
   }
 
   async openPagar(solicitud: ReporteAgendamiento): Promise<void> {
-    //const idOperacion = this.idOperacion;
-    const idOperacion = 1;
 
     const estadoCobradoActual = await this.executeGetEstadoCobroSolicitudActo(solicitud?.id);
-    //console.log('Estado Cobrado Actualizado:', estadoCobradoActual);
-    //console.log('Solicitud recibida Actualizada:', this.dataSolicitudVerificacion);
 
     const estadoCobradoItem = this.estadosCobro.find(
       (estado) => estado.id === estadoCobradoActual
     );
-    //console.log('Estado Cobrado Item:', estadoCobradoItem);
 
     if (estadoCobradoItem?.nemonico === environment.ESTADO_POR_COBRAR) {
       const dialogRef = this.dialog.open(ModalPagoSolicitudComponent, {
         width: '60%',
         height: '80%',
         disableClose: true,
-        data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCaja: this.idCaja, idOperacion: idOperacion }
+        data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCaja: this.idCaja, idOperacion: this.idOperacion }
       });
       dialogRef.afterClosed().subscribe(() => {
         this.cargarSolicitudes();
@@ -341,7 +336,7 @@ export class PrincipalComponent implements OnInit {
           width: '60%',
           height: '80%',
           disableClose: true,
-          data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCaja: this.idCaja, idOperacion: idOperacion }
+          data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCaja: this.idCaja, idOperacion: this.idOperacion }
         });
         dialogRef.afterClosed().subscribe(() => {
           this.cargarSolicitudes();
