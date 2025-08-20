@@ -13,7 +13,7 @@ export class CajaDialogService {
 
   openCajaDialog(data?: Caja): Observable<Caja | undefined> {
     const dialogRef = this.dialog.open(FormCajaComponent, {
-      disableClose: false,
+      disableClose: true,
       autoFocus: true,
       data: data || {}
     });

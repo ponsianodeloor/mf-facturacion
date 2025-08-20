@@ -1,8 +1,7 @@
 export interface Caja {
   id?: number;
-  idCaja: number;
+  nombre: string;
   idNotaria: number;
-  estadoCaja?: number | string;
   observacion?: string;
   estado: number | string;
 }
