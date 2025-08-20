@@ -123,8 +123,11 @@ export class FormCajaComponent implements OnInit {
     });
   }
 
-  private saveCaja(cajaData: Caja, isEditing: boolean): void {
-    this.recaudacionService.storeCajaNotaria(cajaData).subscribe({
+    private saveCaja(cajaData: Caja, isEditing: boolean): void {
+    // Limpiar el objeto antes de enviarlo
+    const cleanCajaData = this.cleanCajaData(cajaData, isEditing);
+
+    this.recaudacionService.storeCajaNotaria(cleanCajaData).subscribe({
       next: (res) => {
         this.dialogRef.close(res);
         const message = isEditing
@@ -139,6 +142,25 @@ export class FormCajaComponent implements OnInit {
         this.toastr.error(err.error?.message || message, 'Error');
       },
     });
+  }
+
+  private cleanCajaData(cajaData: Caja, isEditing: boolean): any {
+    if (isEditing) {
+      // Para edición, mantener todos los campos incluyendo el id
+      return cajaData;
+    } else {
+      // Para creación, eliminar el campo id y campos vacíos
+      const { id, ...cleanData } = cajaData;
+
+      // También eliminar campos con valores vacíos para optimizar
+      Object.keys(cleanData).forEach(key => {
+        if (cleanData[key] === '' || cleanData[key] === null || cleanData[key] === undefined) {
+          delete cleanData[key];
+        }
+      });
+
+      return cleanData;
+    }
   }
 
   private markFormGroupTouched(): void {
