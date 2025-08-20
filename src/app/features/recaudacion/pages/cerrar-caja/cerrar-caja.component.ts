@@ -467,13 +467,25 @@ export class CerrarCajaComponent {
   cargarValoresPagados() {
     this.recaudacionService.getSumaValoresPagados(this.caja, this.idOperacion).subscribe({
       next: (respSuma: any) => {
+        if (respSuma.message != '') {
+          this.sumaMovimientos = 0.00
+        }
+
         this.sumaMovimientos = respSuma || 0.00;
+
         this.valoresPagados = [
           { campoA: this.idOperacion, campoB: this.sumaMovimientos }
         ];
         this.validarCierreCaja();
       },
-      error: err => console.error('Error al obtener suma:', err)
+      error: err => {
+        this.sumaMovimientos = 0.00;
+        this.valoresPagados = [
+          { campoA: this.idOperacion, campoB: 0.00 }
+        ];
+
+      }
+
     });
     this.validarCierreCaja();
   }
