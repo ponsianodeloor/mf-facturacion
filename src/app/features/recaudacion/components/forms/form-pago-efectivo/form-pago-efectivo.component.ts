@@ -25,14 +25,37 @@ export class FormPagoEfectivoComponent {
 
   form: FormGroup;
 
-  constructor(private fb: FormBuilder,private toastr: ToastrService) {
+  constructor(private fb: FormBuilder, private toastr: ToastrService) {
     this.form = this.fb.group({
       valorPago: [null, [Validators.required, Validators.min(0)]],
       idCatalogoMedioPago: [null],
       idCatalogoBanco: [null],
-      refTransferencia: [null]
+      refTransferencia: [null],
+      valorReal: [null, [Validators.required, Validators.min(0)]],
+      valorDiferencia: [null]
     });
 
+    // Suscribirse a cambios en valorReal
+    this.form.get('valorReal')?.valueChanges.subscribe((valorReal) => {
+      this.calcularValores(valorReal);
+    });
+  }
+
+  private calcularValores(valorReal: any): void {
+    console.log('3Calculando valores con valorReal:', valorReal);
+    const valorRealNum = Number(valorReal) || 0;
+
+    if (valorRealNum >= this.cantTotal) {
+      // Si el valor ingresado es mayor o igual al total
+      this.form.get('valorDiferencia')?.setValue(valorRealNum - this.cantTotal, { emitEvent: false });
+      this.form.get('valorPago')?.setValue(this.cantTotal, { emitEvent: false });
+      this.form.get('valorReal')?.setErrors(null);
+    } else {
+      // Si el valor ingresado es menor al total, mostrar mensaje de error
+      this.form.get('valorReal')?.setErrors({ insuficiente: true });
+      this.form.get('valorDiferencia')?.setValue(null, { emitEvent: false });
+      this.form.get('valorPago')?.setValue(null, { emitEvent: false });
+    }
   }
 
   ngOnInit(): void {

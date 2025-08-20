@@ -211,26 +211,18 @@ export class ModalPagoSolicitudComponent implements OnInit {
     if (!dateString) return '';
 
     const date = new Date(dateString);
-    const diasSemana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+/*     const diasSemana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
     const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-
-    const diaSemana = diasSemana[date.getDay()];
+ */
+    const diaSemana = date.getDay();
     const dia = date.getDate();
-    const mes = meses[date.getMonth()];
+    const mes = date.getMonth();
     const ano = date.getFullYear();
 
-    return `${diaSemana}, ${mes} ${dia}, ${ano}`;
+    return `${dia}/${mes}/${ano}`;
   }
 
-  formatTimeToSpanish(dateString: string): string {
-    if (!dateString) return '';
 
-    const date = new Date(dateString);
-    const horas = date.getHours().toString().padStart(2, '0');
-    const minutos = date.getMinutes().toString().padStart(2, '0');
-
-    return `${horas}:${minutos}`;
-  }
 
   onClose(): void {
     const estadoCobradoItem = this.data.estadosCobro.find(

@@ -10,11 +10,11 @@
 
   <mat-dialog-content>
     <div class="payment-layout">
-      <!-- Columna Izquierda - Información de la Transacción y Detalles -->
+      <!-- Columna Izquierda - Información de la Facturación y Detalles -->
       <div class="left-column">
-        <!-- Información de la Transacción -->
+        <!-- Información de la Facturación -->
         <div class="customer-info">
-          <h3>Información de la Transacción</h3>
+          <h3>Información de la Facturación</h3>
 
           <div class="customer-details">
             <div class="customer-avatar">
@@ -28,10 +28,9 @@
 
               <!-- Segunda fila: dos columnas -->
               <div class="customer-row customer-row-dos-columnas">
-                <div class="customer-col-solicitud">Solicitud # {{ dataSolicitud.id }} </div>
+                <div class="customer-col-solicitud">Solicitud # {{ dataSolicitud.id }} Factura # {{ dataSolicitud.id }} </div>
                 <div class="customer-col-fecha">
                   <span class="date-info">{{ formatDateToSpanish(dataSolicitud.fechaEmision) }}</span>
-                  <span class="date-info">{{ formatTimeToSpanish(dataSolicitud.fechaEmision) }}</span>
                 </div>
               </div>
 
@@ -49,13 +48,18 @@
         <!-- Detalle de la Transacción -->
         <div class="transaction-details">
           <h3>Detalle de la Transacción</h3>
-          <div class="items-list">
+          <div class="items-container">
+            <!-- Encabezados -->
+            <div class="items-header">
+              <div class="header-acto">Acto</div>
+              <div class="header-cantidad">Cantidad</div>
+              <div class="header-valor">Valor Unitario</div>
+            </div>
+            <!-- Filas de datos -->
             <div *ngFor="let detalle of solicitudActoDetalles" class="item-row">
-              <div class="item-info">
-                <span class="item-name">{{ detalle.nombreActoNotarial }}</span>
-                <span class="item-price">${{ detalle.valorUnitario | number:'1.2-2' }}</span>
-              </div>
-              <span class="item-quantity">{{ detalle.cantidad }}x</span>
+              <div class="item-acto">{{ detalle.nombreActoNotarial }}</div>
+              <div class="item-cantidad">{{ detalle.cantidad }}</div>
+              <div class="item-valor">${{ detalle.valorUnitario | number:'1.2-2' }}</div>
             </div>
           </div>
 

@@ -262,6 +262,14 @@ export class PrincipalComponent implements OnInit {
 
   async openPagar(solicitud: ReporteAgendamiento): Promise<void> {
 
+const dialogRef = this.dialog.open(ModalPagoSolicitudComponent, {
+        width: '60%',
+        height: '80%',
+        disableClose: true,
+        data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCaja: this.idCaja, idOperacion: this.idOperacion }
+      });
+
+
     const estadoCobradoActual = await this.executeGetEstadoCobroSolicitudActo(solicitud?.id);
 
     const estadoCobradoItem = this.estadosCobro.find(
