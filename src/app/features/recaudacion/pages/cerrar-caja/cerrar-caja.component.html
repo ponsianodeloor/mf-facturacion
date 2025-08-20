@@ -34,7 +34,9 @@
 
         <ng-container matColumnDef="campoB">
             <th mat-header-cell *matHeaderCellDef> VALOR </th>
-            <td mat-cell *matCellDef="let element"> {{element.campoB}} </td>
+            <td mat-cell *matCellDef="let element">
+                {{ (element.campoB != null ? element.campoB : 0) | number:'1.2-2' }}
+            </td>
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="['campoA','campoB']"></tr>
@@ -107,11 +109,12 @@
         </div>
     </div>
     <br>
-  
+
     <!-- Mostrar textarea solo si hay diferencia -->
     <div class="total-wrapper" *ngIf="totalEsperado !== total">
         <label for="observaciones">Observaciones:</label>
-        <textarea id="observaciones" rows="3" style="width: 600px;" placeholder="Ingrese observaciones sobre la diferencia."></textarea>
+        <textarea id="observaciones" rows="3" style="width: 600px;"
+            placeholder="Ingrese observaciones sobre la diferencia."></textarea>
     </div>
     <!-- Fila total -->
     <div class="total-row-container">
