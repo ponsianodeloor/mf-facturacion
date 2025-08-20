@@ -10,22 +10,34 @@
     <mat-card-content>
       <form [formGroup]="cajaForm" (ngSubmit)="onSubmit()" class="form">
 
-        <!-- Campo ID Caja -->
+        <!-- Campo Nombre de Caja -->
         <mat-form-field appearance="outline" class="form-field">
           <mat-label>Nombre de Caja</mat-label>
           <input
-            appNumerico
             matInput
-            formControlName="idCaja"
-            placeholder="Ingrese la caja"
+            formControlName="nombre"
+            placeholder="Ingrese el nombre de la caja"
             type="text">
-          <mat-icon matSuffix>confirmation_number</mat-icon>
-          <mat-error *ngIf="cajaForm.get('idCaja')?.hasError('required') && cajaForm.get('idCaja')?.touched">
-            {{ getErrorMessage('idCaja') }}
+          <mat-icon matSuffix>account_balance</mat-icon>
+          <mat-error *ngIf="cajaForm.get('nombre')?.hasError('required') && cajaForm.get('nombre')?.touched">
+            {{ getErrorMessage('nombre') }}
           </mat-error>
-          <mat-error *ngIf="cajaForm.get('idCaja')?.hasError('minlength') && cajaForm.get('idCaja')?.touched">
-            {{ getErrorMessage('idCaja') }}
+          <mat-error *ngIf="cajaForm.get('nombre')?.hasError('minlength') && cajaForm.get('nombre')?.touched">
+            {{ getErrorMessage('nombre') }}
           </mat-error>
+        </mat-form-field>
+
+        <!-- Campo Observación -->
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Observación</mat-label>
+          <textarea
+            appObservaciones
+            matInput
+            formControlName="observacion"
+            placeholder="Ingrese una observación (opcional)"
+            rows="3">
+          </textarea>
+          <mat-icon matSuffix>description</mat-icon>
         </mat-form-field>
 
         <!-- Campo Estado de Caja -->
@@ -52,7 +64,7 @@
             <mat-icon>save</mat-icon>
             Guardar
           </button>
-          
+
         </div>
       </form>
     </mat-card-content>

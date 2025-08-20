@@ -63,94 +63,82 @@ export class FormCajaComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.catalogoAuxiliarService
-      .getCatalogoAuxiliar(environment.NEMONICO_ESTADO_CAJA)
-      .subscribe({
-        next: (res) => {
-          this.estadoCreated = res.find(
-            (item: any) =>
-              item.nemonico === environment.NEMONICO_ESTADO_CAJA_CREATE
-          )?.id;
-          this.updateFormWithServiceData();
-        },
-        error: (err) => {
-          console.error('Error al obtener el catálogo auxiliar:', err);
-          this.estadoCreated = 0;
-          this.updateFormWithServiceData();
-        },
-      });
+    this.updateFormWithServiceData();
   }
 
   private initBasicForm(): void {
     this.cajaForm = this.fb.group({
-      id: [null], // Agregar campo id para mantenerlo en edición
-      idCaja: ['', [Validators.required, Validators.minLength(1)]],
+      id: [null],
+      nombre: ['', [Validators.required, Validators.minLength(3)]],
       idNotaria: [this.idNotaria],
-      estadoCaja: [0],
       observacion: [''],
       estado: ['A'],
     });
   }
 
   private updateFormWithServiceData(): void {
-    if (this.cajaForm) {
-      // Usar setValue para asegurar que todos los campos se actualicen, incluyendo el id
-      this.cajaForm.setValue({
-        id: this.data?.id || null,
-        idCaja: this.data?.idCaja || '',
-        idNotaria: this.data?.idNotaria || this.idNotaria,
-        estadoCaja: this.data?.estadoCaja || this.estadoCreated,
-        observacion: this.data?.observacion || '',
-        estado: this.data?.estado || 'A',
+    if (this.cajaForm && this.data) {
+      this.cajaForm.patchValue({
+        id: this.data.id || null,
+        nombre: this.data.nombre || '',
+        idNotaria: this.data.idNotaria || this.idNotaria,
+        observacion: this.data.observacion || '',
+        estado: this.data.estado || 'A',
       });
     }
   }
 
   onSubmit(): void {
     if (this.cajaForm.valid) {
-      let estado = this.cajaForm.get('estado').value;
-      if (this.data.estado != estado) {
-        this.recaudacionService
-          .toggleStatusCajaNotaria(this.data.id, estado)
-          .subscribe({
-            next: (value) => {
-              console.log(value);
-              this.toastr.info(
-                'El estado ah sido modificado a ' + estado == 'A'
-                  ? 'Habilitado'
-                  : 'Deshabilitado'
-              );
+      const cajaData: Caja = this.cajaForm.getRawValue();
+      const isEditing = cajaData.id !== null && cajaData.id !== undefined;
+      const estadoChanged = this.data?.estado !== cajaData.estado;
 
-              const cajaData: Caja = this.cajaForm.getRawValue();
-
-              // Determinar si es creación o edición basado en la presencia del id
-              const isEditing =
-                cajaData.id !== null && cajaData.id !== undefined;
-
-              this.recaudacionService.storeCajaNotaria(cajaData).subscribe({
-                next: (res) => {
-                  this.dialogRef.close(res);
-                  const message = isEditing
-                    ? 'Caja actualizada correctamente'
-                    : 'Caja creada correctamente';
-                  this.toastr.success(message, 'Éxito');
-                },
-                error: (err) => {
-                  const message = isEditing
-                    ? 'Error al actualizar la caja'
-                    : 'Error al crear la caja';
-                  this.toastr.error(err.error?.message || message, 'Error');
-                },
-              });
-            },
-            error: (err) => {
-              console.warn(err);
-            },
-          });
+      // Si es edición y el estado cambió, primero actualizar el estado
+      if (isEditing && estadoChanged) {
+        this.updateCajaStatus(cajaData.id, cajaData.estado, () => {
+          this.saveCaja(cajaData, isEditing);
+        });
+      } else {
+        // Si no hay cambio de estado o es creación, guardar directamente
+        this.saveCaja(cajaData, isEditing);
       }
     } else {
       this.markFormGroupTouched();
     }
+  }
+
+  private updateCajaStatus(cajaId: number, newEstado: string | number, onSuccess: () => void): void {
+    this.recaudacionService.toggleStatusCajaNotaria(cajaId, String(newEstado)).subscribe({
+      next: () => {
+        const estadoLabel = newEstado === 'A' ? 'Habilitado' : 'Deshabilitado';
+        this.toastr.info(`El estado ha sido modificado a ${estadoLabel}`);
+        onSuccess();
+      },
+      error: (err) => {
+        console.warn('Error al cambiar estado:', err);
+        this.toastr.warning('Error al cambiar el estado de la caja');
+        onSuccess(); // Continuar con el guardado aunque falle el cambio de estado
+      },
+    });
+  }
+
+  private saveCaja(cajaData: Caja, isEditing: boolean): void {
+    this.recaudacionService.storeCajaNotaria(cajaData).subscribe({
+      next: (res) => {
+        this.dialogRef.close(res);
+        const message = isEditing
+          ? 'Caja actualizada correctamente'
+          : 'Caja creada correctamente';
+        this.toastr.success(message, 'Éxito');
+      },
+      error: (err) => {
+        const message = isEditing
+          ? 'Error al actualizar la caja'
+          : 'Error al crear la caja';
+        this.toastr.error(err.error?.message || message, 'Error');
+      },
+    });
   }
 
   private markFormGroupTouched(): void {
@@ -161,7 +149,13 @@ export class FormCajaComponent implements OnInit {
   }
 
   resetForm(): void {
-    this.cajaForm.reset();
+    this.cajaForm.reset({
+      id: null,
+      nombre: '',
+      idNotaria: this.idNotaria,
+      observacion: '',
+      estado: 'A',
+    });
   }
 
   onCancel(): void {

@@ -10,6 +10,10 @@ import {
   Output,
   SimpleChanges,
   ViewChild,
+  ElementRef,
+  ChangeDetectionStrategy,
+  OnDestroy,
+  ViewEncapsulation,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {DomSanitizer} from '@angular/platform-browser';
@@ -53,8 +57,10 @@ const EDIT_ICON_PO_SELECTED = `
   ],
   templateUrl: './tabla-search.component.html',
   styleUrls: ['./tabla-search.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.ShadowDom,
 })
-export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit {
+export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   @Output() eventUpdated = new EventEmitter<void>();
   @Input() data: any[] = [];
   @Input() noPaginated: boolean = false;
@@ -72,6 +78,9 @@ export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit {
   searchQuery: string = '';
   public dataSource: MatTableDataSource<any> = new MatTableDataSource();
   acciones_button: boolean = false;
+
+  // ID único para el paginador para evitar conflictos
+  private uniqueId: string;
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
   @Output() filterChanged = new EventEmitter<{
@@ -98,10 +107,51 @@ export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit {
 
   constructor(
     private cdr: ChangeDetectorRef,
+    private elementRef: ElementRef,
     private paginatorIntl: MatPaginatorIntl,
     iconRegistry: MatIconRegistry, sanitizer: DomSanitizer
   ) {
+    // Generar ID único para este componente
+    this.uniqueId = 'tabla-' + Math.random().toString(36).substr(2, 9);
     iconRegistry.addSvgIconLiteral('thumbs-up', sanitizer.bypassSecurityTrustHtml(EDIT_ICON_PO_SELECTED));
+  }
+
+  // Método para obtener el ID único del componente
+  getUniqueId(): string {
+    return this.uniqueId;
+  }
+
+  // Método para aislar el paginador
+  private isolatePaginator(): void {
+    if (this.paginator) {
+      // Asegurar que el paginador tenga un ID único
+      const paginatorElement = this.elementRef.nativeElement.querySelector('mat-paginator');
+      if (paginatorElement) {
+        paginatorElement.id = `${this.uniqueId}-paginator`;
+        paginatorElement.setAttribute('data-tabla-id', this.uniqueId);
+
+        // Aislar el paginador del resto de la aplicación
+        paginatorElement.setAttribute('data-isolated-paginator', 'true');
+        paginatorElement.style.isolation = 'isolate';
+
+        // Agregar clase específica para este paginador
+        paginatorElement.classList.add(`paginator-${this.uniqueId}`);
+      }
+    }
+  }
+
+  // Método para registrar este componente y evitar conflictos
+  private registerComponent(): void {
+    // Agregar atributos de aislamiento al elemento raíz
+    const rootElement = this.elementRef.nativeElement;
+    rootElement.setAttribute('data-tabla-component', this.uniqueId);
+    rootElement.setAttribute('data-isolated', 'true');
+
+    // Agregar clase CSS específica para este componente
+    rootElement.classList.add(`tabla-${this.uniqueId}`);
+
+    // Asegurar que el componente esté aislado
+    rootElement.style.isolation = 'isolate';
   }
 
   configurePaginatorLabels() {
@@ -119,6 +169,9 @@ export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   ngOnInit(): void {
+    // Registrar el componente para aislamiento
+    this.registerComponent();
+
     this.dataSource.data = this.data;
     this.configurePaginatorLabels();
     this.displayedColumnNames = this.displayedColumns.map((col) => col.name);
@@ -149,6 +202,8 @@ export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit {
   ngAfterViewInit() {
     // Inicialización del sort personalizado
     this.initializeCustomSort();
+    // Aislar el paginador para evitar conflictos
+    this.isolatePaginator();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -495,5 +550,21 @@ try {
 
   isColumnSortable(columnName: string): boolean {
     return this.sorterableColumns.includes(columnName);
+  }
+
+  ngOnDestroy(): void {
+    // Limpiar recursos y referencias
+    if (this.paginator) {
+      // Desconectar el paginador
+      this.paginator.disabled = true;
+    }
+
+    // Limpiar el dataSource
+    if (this.dataSource) {
+      this.dataSource.disconnect();
+    }
+
+    // Limpiar suscripciones si las hay
+    this.cdr.detach();
   }
 }

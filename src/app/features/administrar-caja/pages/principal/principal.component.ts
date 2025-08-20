@@ -43,7 +43,7 @@ export class PrincipalComponent implements OnInit {
       header: 'Acciones',
       type: 'action',
       actions: 'edit',
-      width: '70px'
+      width: '100px'
     },
     {
       name: 'idCaja',
