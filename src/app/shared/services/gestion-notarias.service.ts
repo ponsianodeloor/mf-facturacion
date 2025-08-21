@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import {environment} from "../../../environments/environment";
 import {HttpClient} from "@angular/common/http";
+import {Observable} from "rxjs";
+import {AuxCatalogByFatherMnemonic} from "../interfaces/aux-catalog-by-father-mnemonic";
 
 @Injectable({
   providedIn: 'root'
@@ -16,4 +18,9 @@ export class GestionNotariasService {
   constructor(
     private http: HttpClient,
   ) { }
+
+  getByMnemonicFather(fatherMnemonic: string): Observable<AuxCatalogByFatherMnemonic[]> {
+    return this.http.get <AuxCatalogByFatherMnemonic[]>(
+      `${this.apiTelematico}${this.msGestionNotariasService}${this.catalgoAuxiliar}${this.endpointGetByNemonicoPadre}/${fatherMnemonic}`);
+  }
 }
