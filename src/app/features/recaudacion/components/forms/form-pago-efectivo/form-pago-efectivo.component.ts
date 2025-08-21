@@ -30,7 +30,7 @@ export class FormPagoEfectivoComponent {
       valorPago: [null, [Validators.required, Validators.min(0)]],
       idCatalogoMedioPago: [null],
       idCatalogoBanco: [null],
-      refTransferencia: [null],
+      referencia: [null],
       valorReal: [null, [Validators.required, Validators.min(0)]],
       valorDiferencia: [null]
     });

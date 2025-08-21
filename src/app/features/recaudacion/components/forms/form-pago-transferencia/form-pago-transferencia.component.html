@@ -46,13 +46,13 @@
             <mat-label>Referencia de la Transferencia</mat-label>
             <input
               matInput
-              formControlName="refTransferencia"
+              formControlName="referencia"
               placeholder="Ingrese la referencia de la transferencia"
             />
-            <mat-error *ngIf="form.get('refTransferencia')?.hasError('required')"
+            <mat-error *ngIf="form.get('referencia')?.hasError('required')"
               >La referencia es requerida</mat-error
             >
-            <mat-error *ngIf="form.get('refTransferencia')?.hasError('maxLength')"
+            <mat-error *ngIf="form.get('referencia')?.hasError('maxLength')"
               >La referencia no puede exceder los 50 caracteres</mat-error
             >
           </mat-form-field>

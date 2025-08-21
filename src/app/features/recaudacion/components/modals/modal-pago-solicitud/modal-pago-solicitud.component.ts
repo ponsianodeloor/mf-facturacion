@@ -64,7 +64,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
   displayedColumns: ColumnDefinition[] = [
       { name: 'tipoPago', type: 'string', header: 'Tipo' },
       { name: 'nombreBanco', type: 'string', header: 'Banco' },
-      { name: 'refTransferencia', type: 'string', header: 'Referencia' },
+      { name: 'referencia', type: 'string', header: 'Referencia' },
       { name: 'valorPago', type: 'currency', header: 'Valor' },
     ];
   tableParams!: TableSearchPaginated;
@@ -344,7 +344,7 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
         valorPagado: item.valorPago,
         idCatalogoMedioPago: item.idCatalogoMedioPago,
         idCatalogoBanco: item.idCatalogoBanco,
-        refTransferencia: item.refTransferencia
+        referencia: item.referencia
       }))
     };
 

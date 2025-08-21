@@ -33,7 +33,7 @@ export class FormPagoTransferenciaComponent {
       valorPago: [null, [Validators.required, Validators.min(0)]],
       idCatalogoMedioPago: [null],
       idCatalogoBanco: [null, Validators.required],
-      refTransferencia: [null, [Validators.required, Validators.maxLength(50)]]
+      referencia: [null, [Validators.required, Validators.maxLength(50)]]
     });
   }
 

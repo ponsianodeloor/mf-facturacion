@@ -11,7 +11,7 @@ export interface DetalleValoresPagados {
   valorPagado: number;
   idCatalogoMedioPago: number;
   idCatalogoBanco: number;
-  refTransferencia: string;
+  referencia: string;
 }
 
 export interface SolicitudActoDetalle{
