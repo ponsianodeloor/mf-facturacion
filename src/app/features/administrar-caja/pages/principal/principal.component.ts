@@ -46,14 +46,9 @@ export class PrincipalComponent implements OnInit {
       width: '100px'
     },
     {
-      name: 'idCaja',
+      name: 'nombre',
       header: 'nombre',
       type: 'string',
-    },
-    {
-      name: 'estadoCaja',
-      header: 'Estado Caja',
-      type: 'string'
     },
     {
       name: 'observacion',
