@@ -4,27 +4,15 @@
 
 <div class="content_body">
   <div class="select_caja">
-    <label for="caja-select" class="form-label">Seleccionar Caja:</label>
-    <select
-      id="caja-select"
-      class="form-select"
-      (change)="onCajaChange($event)"
-      [value]="cajaSeleccionada?.id || ''">
-      <option value="" disabled selected>-- Seleccione una caja --</option>
-      <option
-        *ngFor="let caja of cajas"
-        [value]="caja.id"
-        [disabled]="caja.estado !== 1">
-        {{ caja.nombre }} {{ caja.estado !== 1 ? '(No disponible)' : '' }}
-      </option>
-    </select>
-
-    <div *ngIf="cajaSeleccionada" class="mt-2">
-      <small class="text-muted">
-        Caja seleccionada: <strong>{{ cajaSeleccionada.nombre }}</strong>
-        <span *ngIf="cajaSeleccionada.observacion"> - {{ cajaSeleccionada.observacion }}</span>
-      </small>
-    </div>
+    <mat-form-field>
+      <mat-label>Seleccionar Caja</mat-label>
+      <mat-select>
+        <mat-option value="">-- Seleccionar --</mat-option>
+        @for (caja of cajas; track caja.id) {
+        <mat-option [value]="caja.id">{{caja.nombre}}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
   </div>
   <div class="money"></div>
 </div>
