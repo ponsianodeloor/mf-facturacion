@@ -39,6 +39,7 @@ export class RecaudacionService {
   private endpointPostPesnotActoGeneratePdf = environment.ENDPOINT_POST_PESNOT_ACTO_GENERATE_PDF;
 
   private apiTeleCaja = environment.API_TELEMATICO + environment.MS_GESTION_NOTARIAS_SERVIVCE + environment.EP_CAJA_NOTARIA_TELE
+  private apiTeleCajaAperturaCierra = environment.API_TELEMATICO + environment.MS_GESTION_NOTARIAS_SERVIVCE + environment.EP_CAJA_APERTURA_CIERRA
 
   constructor(private http: HttpClient) { }
 
@@ -78,28 +79,6 @@ export class RecaudacionService {
     return this.http.get(`${this.apiDashboard}${this.msActualizarEstadoCaja}`);
   }
 
-
-  getCajasParametros(idNotaria: number, estadosCaja: number, idPersona: string): Observable<any> {
-    const url = `${this.apiDashboard}${this.msActualizarEstadoCaja}?where[idNotaria]=${idNotaria}&where[estadoCaja]=${estadosCaja}&where[idPersonaCrea]=${idPersona}`;
-    return this.http.get(url);
-  }
-
-  getCajaEstado(estadosCaja: number, idCaja: number): Observable<any> {
-    const url = `${this.apiDashboard}${this.msAperturaCierre}?where[estadoCaja]=${estadosCaja}&where[idCaja]=${idCaja}`;
-    return this.http.get(url);
-  }
-
-  getCajaIdcaja(idCaja: number): Observable<any> {
-
-    const url = `${this.apiDashboard}${this.msActualizarEstadoCaja}?where[idCaja]=${idCaja}`;
-    return this.http.get(url);
-  }
-
-  getCajasApertura(idNotaria: number, estadosCaja: number, idPersona: string): Observable<any> {
-    const url = `${this.apiDashboard}${this.msAperturaCierre}?where[idNotaria]=${idNotaria}&where[estadoCaja]=${estadosCaja}&where[idPersonaCrea]=${idPersona}`;
-    return this.http.get(url);
-  }
-
   updateAperturaCierreEstadoCaja(id: number, idCaja: number, estadoCaja: number): Observable<any> {
     const url = `${this.apiDashboard}${this.msAperturaCierre}/${id}`;
     const body = {
@@ -108,26 +87,6 @@ export class RecaudacionService {
     };
 
     return this.http.put(url, body);
-  }
-
-  getOperacionId(idCaja: number, idOperacion: number, estadoCaja: number): Observable<any> {
-    const url = `${this.apiDashboard}${this.msAperturaCierre}?where[idCaja]=${idCaja}&where[id]=${idOperacion}&where[estadoCaja]=${estadoCaja}`;
-    return this.http.get(url);
-  }
-
-  // recaudacion.service.ts
-  getCajasAperturaDetalle(
-    idNotaria: number,
-    estadoCaja: number,
-    idPersona: string,
-    idCaja: number
-  ) {
-    const url = `${this.apiDashboard}${this.msAperturaCierre}` +
-      `?where[idNotaria]=${idNotaria}` +
-      `&where[estadoCaja]=${estadoCaja}` +
-      `&where[idPersonaCrea]=${idPersona}` +
-      `&where[idCaja]=${idCaja}`;
-    return this.http.get(url);
   }
 
   getCajasIdNotaria(idNotaria: number): Observable<any> {
@@ -255,6 +214,36 @@ export class RecaudacionService {
 
   toggleStatusCajaNotaria(id: number, toogle: string): Observable<any> {
     return this.http.patch(`${this.apiTeleCaja}/${id}/toggle-status`, { toogle });
+  }
+
+  getListNotOpen(idNotaria: number): Observable<any> {
+    const params = new HttpParams()
+      .set('idNotaria', idNotaria.toString());
+    return this.http.get(`${this.apiTeleCaja}/cajas-no-abiertas`, { params });
+  }
+
+  getAllAperturaCierre(): Observable<any> {
+    return this.http.get(`${this.apiTeleCajaAperturaCierra}/all`);
+  }
+
+  aperturarCaja(data: any): Observable<any> {
+    return this.http.post(`${this.apiTeleCajaAperturaCierra}/aperturar`, data);
+  }
+
+  validarCajaAbierta(data: any): Observable<any> {
+    return this.http.post(`${this.apiTeleCajaAperturaCierra}/validar-caja-abierta`, data);
+  }
+
+  getAperturaCierreById(id: number): Observable<any> {
+    return this.http.get(`${this.apiTeleCajaAperturaCierra}/${id}`);
+  }
+
+  cerrarCaja(id: number, data: any): Observable<any> {
+    return this.http.post(`${this.apiTeleCajaAperturaCierra}/${id}/cerrar`, data);
+  }
+
+  validarCajaAbiertaPorCaja(idCaja: number): Observable<any> {
+    return this.http.get(`${this.apiTeleCajaAperturaCierra}/validar-caja-abierta/${idCaja}`);
   }
 
 }

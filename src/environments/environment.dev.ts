@@ -32,6 +32,7 @@ export const environment = {
   MS_ACTUALIZARESTADOCAJA: '/api/CajaNotaria',
 
   EP_CAJA_NOTARIA_TELE: '/caja-notaria',
+  EP_CAJA_APERTURA_CIERRA: '/caja-apertura-cierre',
 
 
   //ENDPOINTS

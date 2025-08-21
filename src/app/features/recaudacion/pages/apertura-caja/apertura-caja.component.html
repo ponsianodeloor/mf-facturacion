@@ -2,98 +2,29 @@
     <app-breadcrums [breadcrumbItems]="itemBreadCrum"></app-breadcrums>
 </div>
 
-<div class="container">
+<div class="content_body">
+  <div class="select_caja">
+    <label for="caja-select" class="form-label">Seleccionar Caja:</label>
+    <select
+      id="caja-select"
+      class="form-select"
+      (change)="onCajaChange($event)"
+      [value]="cajaSeleccionada?.id || ''">
+      <option value="" disabled selected>-- Seleccione una caja --</option>
+      <option
+        *ngFor="let caja of cajas"
+        [value]="caja.id"
+        [disabled]="caja.estado !== 1">
+        {{ caja.nombre }} {{ caja.estado !== 1 ? '(No disponible)' : '' }}
+      </option>
+    </select>
 
-    <h2>{{tipoOperacion}} la caja</h2>
-
-    <!-- Selección de caja -->
-    <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Seleccione una caja</mat-label>
-        <mat-select [(ngModel)]="cajaSeleccionada" (selectionChange)="onCajaChange()">
-            <mat-option [value]="null">-- Seleccione --</mat-option>
-            <mat-option *ngFor="let caja of cajas" [value]="caja">
-                {{ caja.idCaja }}
-            </mat-option>
-        </mat-select>
-    </mat-form-field>
-
-    <!-- <button mat-raised-button color="primary" (click)="crearCaja()">Crear Caja</button> -->
-
-    <mat-divider></mat-divider>
-
-    <!-- Lista de registros -->
-    <div *ngIf="cajaSeleccionada">
-        <h4 class="titulo-detalle">Detalle de efectivo inicial</h4>
-        <div *ngFor="let registro of registros; let i = index" class="row">
-
-            <!-- Tipo de dinero -->
-            <mat-form-field appearance="outline" class="small-field">
-                <mat-label>Tipo</mat-label>
-                <mat-select [(ngModel)]="registro.tipoDinero" (selectionChange)="onTipoDineroChange(registro, i)">
-                    <mat-option [value]="1">Monedas</mat-option>
-                    <mat-option [value]="2">Billetes</mat-option>
-                </mat-select>
-            </mat-form-field>
-
-            <!-- Cantidad -->
-            <mat-form-field appearance="outline" class="tiny-field">
-                <mat-label>Cantidad</mat-label>
-                <input matInput type="number" [(ngModel)]="registros[i].cantidad" (input)="validarCantidad(i)" min="1"
-                    max="1000" step="1" onkeypress="return event.charCode >= 48 && event.charCode <= 57"
-                    onpaste="return false" ondrop="return false" />
-            </mat-form-field>
-
-
-
-            <!-- Valor -->
-            <mat-form-field appearance="outline" class="tiny-field">
-                <mat-label>Valor</mat-label>
-                <input matInput type="number" step="1" [(ngModel)]="registro.valor"
-                    (selectionChange)="onTipoDineroChange(registro, i)" (blur)="aproximarValor(i)">
-            </mat-form-field>
-
-            <mat-form-field appearance="outline" class="small-field">
-                <mat-label>Unidad</mat-label>
-                <mat-select [(ngModel)]="registro.unidad" (selectionChange)="calcularSubtotal(i)">
-                    <mat-option value="centavo" [disabled]="registro.tipoDinero === 2">Centavo</mat-option>
-                    <mat-option value="dolar" [disabled]="registro.tipoDinero === 1 && registro.valor !== 1">Dólar</mat-option>
-                </mat-select>
-            </mat-form-field>
-
-            <!-- Botón eliminar -->
-            <button mat-icon-button color="warn" (click)="eliminarFila(i)" matTooltip="Eliminar"
-                *ngIf="registros.length > 1">
-                <mat-icon>delete</mat-icon>
-            </button>
-
-            <!-- Subtotal -->
-            <div class="subtotal">
-                {{ registro.subtotal | currency:'USD':'symbol' }}
-            </div>
-        </div>
-
-
-
-        <!-- Fila total -->
-        <div class="total-row-container">
-            <div class="total-wrapper">
-                <span class="total-label">Total:</span>
-                <span class="total-value">{{ total | currency:'USD':'symbol' }}</span>
-            </div>
-            <button mat-mini-fab color="primary" (click)="agregarFila()" matTooltip="Agregar fila">
-                <mat-icon>add</mat-icon>
-            </button>
-        </div>
-
-        <!-- Botones Grabar / Cancelar -->
-        <div class="actions">
-
-            <!-- Botón agregar solo una vez -->
-
-            <button mat-stroked-button color="primary" (click)="grabar()">Abrir Caja</button>
-            <button mat-stroked-button color="accent" (click)="cancelar()">Cancelar</button>
-        </div>
-
+    <div *ngIf="cajaSeleccionada" class="mt-2">
+      <small class="text-muted">
+        Caja seleccionada: <strong>{{ cajaSeleccionada.nombre }}</strong>
+        <span *ngIf="cajaSeleccionada.observacion"> - {{ cajaSeleccionada.observacion }}</span>
+      </small>
     </div>
-
+  </div>
+  <div class="money"></div>
 </div>
