@@ -169,14 +169,14 @@ export class RecaudacionService {
     );
   }
 
-  getSolicitudActoDetalle(idSolicitudActos: number, page: number, size: number, sortBy: string, sortDirection: string,): Observable<SolicitudActoDetalle[]> {
+  getSolicitudActoDetalle(idSolicitudActos: number): Observable<SolicitudActoDetalle[]> {
 
     let params = new HttpParams()
       .set('idSolicitudActos', idSolicitudActos.toString())
-      .set('page', page.toString())
+/*       .set('page', page.toString())
       .set('size', size.toString())
       .set('sortBy', sortBy)
-      .set('sortDirection', sortDirection);
+      .set('sortDirection', sortDirection); */
 
     const url = `${this.apitelematico}${this.msSolicitudActoDetalle}${this.endpointGetSolicitudActoDetalle}`;
 

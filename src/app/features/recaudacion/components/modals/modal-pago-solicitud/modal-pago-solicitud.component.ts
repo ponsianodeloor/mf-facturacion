@@ -170,12 +170,12 @@ export class ModalPagoSolicitudComponent implements OnInit {
 
   loadSolicitudActoDetalle(): void {
     const solicitudId = this.dataSolicitud?.id || 0; // Example parameter
-    const page = 1; // Default page
+/*     const page = 1; // Default page
     const size = 10; // Default size
     const sortBy = 'id'; // Example sorting field
     const sortDirection = 'desc'; // Example sorting direction
-
-    this.recaudacionService.getSolicitudActoDetalle(solicitudId, page, size, sortBy, sortDirection).subscribe({
+ */
+    this.recaudacionService.getSolicitudActoDetalle(solicitudId).subscribe({
       next: (response: any) => {
         //this.solicitudActoDetalles = response;
         //console.log('Solicitud Acto Detalle loaded:', response.data);
