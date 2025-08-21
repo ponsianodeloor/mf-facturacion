@@ -3,6 +3,8 @@ import Swal from 'sweetalert2';
 import { Router } from '@angular/router';
 import { BreadcrumbItem } from '../../../../shared/components/breadcrums/breadcrumbItem.model';
 import { Caja } from '../../../administrar-caja/api/caja';
+import { RecaudacionService } from '../../../../shared/services/recaudacion.service';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-apertura-caja',
@@ -13,9 +15,12 @@ export class AperturaCajaComponent implements OnInit {
 
   cajas: Caja[] = [];
   cajaSeleccionada: Caja | null = null;
+  idNotaria = JSON.parse(localStorage.getItem('userSeleced')).idNotaria;
 
   constructor(
     private router: Router,
+    private recaudacionService: RecaudacionService,
+    private toastr: ToastrService,
   ) {
 
   }
@@ -30,11 +35,7 @@ export class AperturaCajaComponent implements OnInit {
   ];
 
   cargarCajas(): void {
-    this.cajas = [
-      { id: 1, nombre: 'Caja Principal', idNotaria: 1, estado: 1 },
-      { id: 2, nombre: 'Caja Secundaria', idNotaria: 1, estado: 1 },
-      { id: 3, nombre: 'Caja de Emergencia', idNotaria: 1, estado: 1 }
-    ];
+    this.recaudacionService.getListNotOpen(this.idNotaria)
   }
 
   onCajaChange(event: any): void {
