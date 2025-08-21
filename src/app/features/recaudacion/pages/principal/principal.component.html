@@ -2,8 +2,10 @@
   <app-breadcrums [breadcrumbItems]="itemBreadCrum"></app-breadcrums>
 </div>
 <div class="descripcion-caja">
+  <h6 class="mb-0 fw-bold">NOMBRE DE LA CAJA: {{ nombreCaja }}</h6>
   <h6 class="mb-0 fw-bold">NÚMERO DE LA CAJA: {{ id }}</h6>
   <h6 class="mb-0 fw-bold">FECHA DE APERTURA DE LA CAJA: {{ fechaCrea | date:'dd/MM/yyyy' }}</h6>
+
 </div>
 <br>
 
@@ -164,17 +166,10 @@
         mat-raised-button
         color="primary"
         (click)="cerrarCaja()"
-        [disabled]="!puedeCerrarCaja"
         matTooltip="Debe existir al menos una solicitud pagada para cerrar la caja">
         <mat-icon>lock</mat-icon>
         Cerrar caja
       </button>
-
-      <div *ngIf="!puedeCerrarCaja" class="text-warn mt-2">
-        No hay solicitudes pagadas. Verifique antes de cerrar la caja.
-      </div>
-
-
     </div>
   </div>
 </div>

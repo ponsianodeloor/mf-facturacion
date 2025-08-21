@@ -28,9 +28,8 @@ export class PrincipalComponent implements OnInit {
   private idEstadoPagado?: number;
   private prioridadEstadoId?: number;
 
-  puedeCerrarCaja = false;
-  cargando = false;
 
+  cargando = false;
   totalPagadas = 0;
   totalRegistros = 0;
 
@@ -64,7 +63,7 @@ export class PrincipalComponent implements OnInit {
   get page(): number { return this.pageIndex + 1; }
   pageSizeOptions = [4, 8, 16];
   columnasPorFila = 2;
-
+  nombreCaja = '';
 
   constructor(
     private dialog: MatDialog,
@@ -85,15 +84,8 @@ export class PrincipalComponent implements OnInit {
 
   ngOnInit(): void {
    // this.initFiltrosEstados();
-    this.leerEstadoDeApertura();
-
-   /* if (!this.idNotaria) {
-
-      this.router.navigate(['/facturacion/recaudacion/aperturar-caja']);
-      return;
-    }*/
-    this.cargarMinFechaFactura();
     this.datosCaja();
+    this.cargarMinFechaFactura();
     this.cargarEstadosCobro(() => this.cargarSolicitudes());
 
   }
@@ -131,52 +123,59 @@ export class PrincipalComponent implements OnInit {
     });
   }
 
-  private leerEstadoDeApertura(): void {
-    const fromNav = this.router.getCurrentNavigation()?.extras?.state as AperturaState | undefined;
-    const fromHistory = (history.state ?? {}) as AperturaState;
-    const st: AperturaState = { ...fromHistory, ...fromNav };
 
-    if (st?.caja != null) {
-      this.idCaja = Number(st.caja);
-      this.cajaSeleccionada = this.idCaja;
-    }
-    if (st?.notaria != null) this.idNotaria = Number(st.notaria);
-    if (st?.total != null) this.total = Number(st.total);
 
-    if (!this.idNotaria) {
-      const userRaw = localStorage.getItem('userSelected');
-      if (userRaw) {
-        try { this.idNotaria = Number(JSON.parse(userRaw).idNotaria); }
-        catch { this.toastr.error('No se pudo leer la notaría del usuario.'); }
-      }
+  private userSelected(): { idNotaria: number; idPersona: string } {
+    try {
+      const u = JSON.parse(localStorage.getItem('userSelected') || '{}');
+      const idNotaria = Number(u.idNotaria) || 0;
+      const idPersona =
+        (u.idPersona ?? u.personaId ?? u.id ?? u.identificacion ?? u.cedula ?? '').toString();
+      return { idNotaria, idPersona };
+    } catch {
+      return { idNotaria: 0, idPersona: '' };
     }
   }
 
-  private getIdPersonaFromUserSelected(): string {
-    const raw = localStorage.getItem('userSelected');
-    if (!raw) return '';
-    try {
-      const u = JSON.parse(raw);
-      const idPersona = u.idPersona ?? u.personaId ?? u.id ?? u.identificacion ?? u.cedula;
-      return (idPersona !== undefined && idPersona !== null) ? String(idPersona) : '';
-    } catch {
-      return '';
-    }
+
+  private toDate(val?: string | null): Date | null {
+    if (!val) return null;
+    const d = new Date((val || '').replace(' ', 'T'));
+    return isNaN(d.getTime()) ? null : d;
   }
 
   datosCaja(): void {
-    this.catalogoAuxiliarService.getCatalogoAuxiliar('ESTADO_CAJA').subscribe({
-      next: (data: any[]) => {
-        this.cajaAbierta = data.find(x => x.nemonico === 'CAJA_ABIERTA')?.id || 0;
+    const { idNotaria, idPersona } = this.userSelected();
+    this.idNotaria = idNotaria;
 
-        const idPersona = this.getIdPersonaFromUserSelected();
-        console.log('aqui debe ir a validar cajas abiertas')
+    const payload = { idNotaria, idCajero: idPersona }; // <-- usa las variables, no this.idPersona
+
+    this.recaudacionService.validarCajaAbierta(payload).subscribe({
+      next: (resp: any) => {
+        if (!resp.tieneCajaAbierta) {
+          this.toastr.info(resp?.message || 'No hay caja abierta. Aperture una caja para continuar.');
+          this.router.navigate(['/facturacion/recaudacion/aperturar-caja']);
+          return;
+        }
+
+        const c = resp?.cajaAbierta;
+        if (!c) {
+          this.id = null;
+          this.fechaCrea = null;
+          this.nombreCaja = '';
+          return;
+        }
+
+        this.id         = Number(c.id) || null;
+        this.fechaCrea  = this.toDate(c.fechaAbre);
+        this.nombreCaja = c.caja?.nombre ?? '';
+
+
       },
-      error: () => {
-        this.toastr.error('No se pudo obtener el catálogo de estados de caja.');
-      }
+      error: () => this.toastr.error('No se pudo obtener el detalle de apertura de caja.')
     });
   }
+
 
 
   private cargarEstadosCobro(then?: () => void): void {
@@ -243,13 +242,12 @@ export class PrincipalComponent implements OnInit {
         this.listaSolicitudes = data;
         this.totalRegistros   = data.length;
         this.totalPagadas     = this.idEstadoPagado ? data.filter(s => s.estadoCobrado === this.idEstadoPagado).length : 0;
-        this.puedeCerrarCaja  = this.totalPagadas > 0;
         if (!data.length) this.pageIndex = 0;
         this.solicitudesPaginadas = this.chunk(data, this.columnasPorFila);
         this.cargando = false;
       },
       error: (err) => {
-           this.cargando = false; this.totalPagadas = 0; this.puedeCerrarCaja = false;
+           this.cargando = false; this.totalPagadas = 0;
       }
     });
   }
