@@ -133,41 +133,7 @@ export class PrincipalComponent implements OnInit {
         this.cajaAbierta = data.find(x => x.nemonico === 'CAJA_ABIERTA')?.id || 0;
 
         const idPersona = this.getIdPersonaFromUserSelected();
-
-        this.recaudacionService
-          .getCajasAperturaDetalle(this.idNotaria, this.cajaAbierta, idPersona, this.idCaja)
-          .subscribe({
-            next: (resp: any) => {
-              const rows: any[] = Array.isArray(resp?.data) ? resp.data : [];
-
-              if (!rows.length) {
-                this.id = null;
-                this.idCaja = 0 as any;
-                this.idOperacion = 0 as any;
-                this.fechaCrea = null;
-
-                this.router.navigate(['/facturacion/recaudacion/aperturar-caja']);
-                return;
-              }
-
-
-              const apertura = [...rows].sort((a, b) => {
-                const dB = new Date(b.fechaCrea).getTime();
-                const dA = new Date(a.fechaCrea).getTime();
-                return dB - dA || (b.id - a.id);
-              })[0];
-
-              this.idCaja = Number(apertura.idCaja);
-              this.idOperacion = Number(apertura.id);
-              this.id = this.idOperacion;
-
-
-              this.fechaCrea = apertura.fechaCrea ? new Date(apertura.fechaCrea) : null;
-            },
-            error: () => {
-              this.router.navigate(['/facturacion/recaudacion/aperturar-caja']);
-            }
-          });
+        console.log('aqui debe ir a validar cajas abiertas')
       },
       error: () => {
         this.toastr.error('No se pudo obtener el catálogo de estados de caja.');
