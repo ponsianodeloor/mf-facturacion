@@ -6,7 +6,7 @@
   <div class="select_caja">
     <mat-form-field appearance="outline" class="required">
       <mat-label>Seleccionar Caja</mat-label>
-      <mat-select [(ngModel)]="cajaSeleccionada" (selectionChange)="onCajaChange()">
+      <mat-select [(ngModel)]="cajaSeleccionada">
         @for (caja of cajas; track caja.id) {
         <mat-option [value]="caja.id">{{caja.nombre}}</mat-option>
         }
@@ -21,9 +21,21 @@
         <mat-icon>close</mat-icon>
       </button>
     </mat-form-field>
+
+    <div class="total-general" *ngIf="cajaSeleccionada">
+      <h2>Total General: <span class="total-general-amount">$0.00</span></h2>
+    </div>
+
+    <button
+      *ngIf="cajaSeleccionada"
+      mat-raised-button
+      class="abrir-caja-btn"
+      (click)="abrirCaja()">
+      Abrir Caja
+    </button>
   </div>
 
-  <div class="money">
+  <div class="money" *ngIf="cajaSeleccionada">
     <div class="money-section">
       <h3>Monedas</h3>
       <div class="table-container">
@@ -44,6 +56,7 @@
               </td>
               <td>
                 <input
+                  appNumerico
                   type="number"
                   min="0"
                   class="cantidad-moneda"
@@ -87,6 +100,7 @@
               </td>
               <td>
                 <input
+                  appNumerico
                   type="number"
                   min="0"
                   class="cantidad-billete"
@@ -108,10 +122,6 @@
           </tfoot>
         </table>
       </div>
-    </div>
-
-    <div class="total-general">
-      <h2>Total General: <span class="total-general-amount">$0.00</span></h2>
     </div>
   </div>
 </div>

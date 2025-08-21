@@ -83,7 +83,6 @@ export class AperturaCajaComponent implements OnInit {
   obtenerIdCajero(): void {
     try {
       const idPersona = localStorage.getItem('idPersona');
-      console.log(idPersona)
       if (idPersona) {
         this.idCajero = Number(idPersona);
       }
@@ -115,7 +114,6 @@ export class AperturaCajaComponent implements OnInit {
     this.catalogoAuxiliarService.getCatalogoAuxiliar(environment.V_MONEY_DENOMINACIONES_MONEDA).subscribe({
       next: (value) => {
         this.monedas = value;
-        console.log('monedas:', this.monedas)
       },
       error: (err) => {
         console.error('Error al cargar el catalogo de moneda billete:', err);
@@ -124,7 +122,6 @@ export class AperturaCajaComponent implements OnInit {
     this.catalogoAuxiliarService.getCatalogoAuxiliar(environment.V_MONEY_DENOMINACIONES_BILLETE).subscribe({
       next: (value) => {
         this.billetes = value;
-        console.log('billetes:', this.billetes)
       },
       error: (err) => {
         console.error('Error al cargar el catalogo de moneda billete:', err);
@@ -213,15 +210,41 @@ export class AperturaCajaComponent implements OnInit {
     return input ? parseInt(input.value) || 0 : 0;
   }
 
-  onCajaChange(): void {
-    // Este método se ejecuta cuando cambia la selección de caja
-    // Puedes agregar lógica adicional aquí si es necesario
-    console.log('Caja seleccionada:', this.cajaSeleccionada);
-  }
-
   limpiarSeleccion(): void {
     this.cajaSeleccionada = "";
-    this.onCajaChange();
+  }
+
+  abrirCaja(): void {
+    if (this.cajaSeleccionada) {
+      const datosAperturaCaja = {
+        caja: {
+          id: this.cajaSeleccionada,
+          nombre: this.cajas.find(c => c.id === this.cajaSeleccionada)?.nombre || 'N/A'
+        },
+        denominaciones: {
+          monedas: this.monedas.map(moneda => ({
+            id: moneda.id,
+            orden: moneda.orden,
+            cantidad: this.obtenerCantidadMoneda(moneda.id),
+          })),
+          billetes: this.billetes.map(billete => ({
+            id: billete.id,
+            orden: billete.orden,
+            cantidad: this.obtenerCantidadBillete(billete.id),
+          }))
+        },
+        totales: {
+          totalMonedas: this.totalMonedas,
+          totalBilletes: this.totalBilletes,
+          totalGeneral: this.totalGeneral
+        },
+        timestamp: new Date().toISOString(),
+        datosFormulario: this.obtenerDatosFormulario()
+      };
+      if(datosAperturaCaja.totales.totalGeneral === 0) {
+        this.toastr.warning('No puede abrir una caja en $0.00')
+      }else console.log('Datos de Apertura de Caja:', datosAperturaCaja);
+    }
   }
 
   obtenerDatosFormulario(): any {
