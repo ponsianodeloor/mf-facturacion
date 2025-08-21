@@ -15,7 +15,7 @@ export class AperturaCajaComponent implements OnInit {
 
   cajas: Caja[] = [];
   cajaSeleccionada: Caja | null = null;
-  idNotaria = JSON.parse(localStorage.getItem('userSeleced')).idNotaria;
+  idNotaria = JSON.parse(localStorage.getItem('userSelected')).idNotaria || 0;
 
   constructor(
     private router: Router,
@@ -35,7 +35,14 @@ export class AperturaCajaComponent implements OnInit {
   ];
 
   cargarCajas(): void {
-    this.recaudacionService.getListNotOpen(this.idNotaria)
+    this.recaudacionService.getAllCajasNotaria(this.idNotaria).subscribe({
+      next: (value) => {
+        console.log(value)
+      },
+      error:(err) =>{
+        console.log(err)
+      },
+    });
   }
 
   onCajaChange(event: any): void {
