@@ -62,7 +62,15 @@ export interface ValoresPagadosFiltroFechaCaja {
     tipoTransaccion: string;
     idCatalogoBanco: number;
     banco_descripcion: string;
-    refTransferencia: string;
+    referencia: string;
     idCaja: string;
     idOperacion: string;
+}
+
+export interface CajaNotariaAllResponse {
+    id: number;
+    nombre: string;
+    idNotaria: string;
+    observacion: string;
+    estado: string;
 }
