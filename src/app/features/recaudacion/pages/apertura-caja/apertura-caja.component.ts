@@ -14,8 +14,8 @@ import { ToastrService } from 'ngx-toastr';
 export class AperturaCajaComponent implements OnInit {
 
   cajas: Caja[] = [];
-  cajaSeleccionada: Caja | null = null;
-  idNotaria = JSON.parse(localStorage.getItem('userSelected')).idNotaria || 0;
+  idNotaria = 0;
+  idCajero = 0;
 
   constructor(
     private router: Router,
@@ -26,6 +26,9 @@ export class AperturaCajaComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.obtenerIdNotaria();
+    this.obtenerIdCajero();
+    this.validacionCajaAbiertaNotariaPersona();
     this.cargarCajas();
   }
 
@@ -34,20 +37,65 @@ export class AperturaCajaComponent implements OnInit {
     { name: 'Recaudaciones', active: true }
   ];
 
-  cargarCajas(): void {
-    this.recaudacionService.getAllCajasNotaria(this.idNotaria).subscribe({
+  validacionCajaAbiertaNotariaPersona(): void {
+    const validacion = {
+      idNotaria: this.idNotaria,
+      idCajero: this.idCajero
+    }
+    this.recaudacionService.validarCajaAbierta(validacion).subscribe({
       next: (value) => {
-        console.log(value)
+        if (value.tieneCajaAbierta) {
+          this.router.navigate(['/facturacion/recaudacion']);
+          this.toastr.error('No se puede aperturar una caja que ya está abierta', 'Error');
+        }
       },
-      error:(err) =>{
+      error: (err) => {
         console.log(err)
-      },
-    });
+      }
+    })
   }
 
-  onCajaChange(event: any): void {
-    const cajaId = event.target.value;
-    this.cajaSeleccionada = this.cajas.find(caja => caja.id === Number(cajaId)) || null;
-    console.log('Caja seleccionada:', this.cajaSeleccionada);
+  obtenerIdNotaria(): void {
+    try {
+      const userSelected = localStorage.getItem('userSelected');
+      if (userSelected) {
+        const user = JSON.parse(userSelected);
+        this.idNotaria = user.idNotaria || 0;
+      }
+    } catch (error) {
+      console.error('Error al obtener idNotaria:', error);
+      this.idNotaria = 0;
+    }
+  }
+
+  obtenerIdCajero(): void {
+    try {
+      const idPersona = localStorage.getItem('idPersona');
+      console.log(idPersona)
+      if (idPersona) {
+        this.idCajero = Number(idPersona);
+      }
+    } catch (error) {
+      console.error('Error al obtener idCajero:', error);
+      this.idCajero = 0;
+    }
+  }
+
+  cargarCajas(): void {
+    if (this.idNotaria > 0) {
+      this.recaudacionService.getListNotOpen(this.idNotaria).subscribe({
+        next: (value) => {
+          this.cajas = value && typeof value === 'object' ? Object.values(value) : [];
+        },
+        error: (err) => {
+          console.error('Error al cargar cajas:', err);
+          this.toastr.error('Error al cargar las cajas', 'Error');
+          this.cajas = [];
+        },
+      });
+    } else {
+      console.warn('idNotaria no válido:', this.idNotaria);
+      this.cajas = [];
+    }
   }
 }
