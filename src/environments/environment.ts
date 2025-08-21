@@ -15,7 +15,6 @@ export const environment = {
   NOTARIAS_SERVICE_PESNOT: '/NOTARIAS-PESNOT-SERVICE/api',
   MICROSERVICE_CJ_FIRMA_ELECTRONICA: '/CJ-FIRMA-ELECTRONICA/api',
   MS_DINARP: '/CONSULTA-EXTERNO-SERVICE/api/consulta-externo/entidad/query/rc/',
-  MS_CATALOGO_AUXILIAR: '/gestion-notarias-service/api/catalogo-auxiliar',
   MS_CATALOGO_PESNOT: '/NOTARIAS-PESNOT-SERVICE/api/pesnot/query/catalog/obtenerPorNemonico',
   MS_PESNOT_SERVICE: '/PESNOT-SERVICE/api',
   MS_GESTION_NOTARIAS_SERVIVCE: '/gestion-notarias-service/api',
@@ -26,7 +25,7 @@ export const environment = {
   MS_PESNOT_ACTO_SERVICE: '/PESNOT-SERVICE/api/pesnot-acto',
   MS_PESNOT_VALORES_PAGADOS: '/gestion-notarias-service/api/valores-pagados',
 
-  CATALOGO_AUXILIAR: '/catalogo-auxiliar',
+  EP_CATALOGO_AUXILIAR: '/catalogo-auxiliar',
 
   //endpoints for PARAMETROS_SISTEMA_PESNOT
   ENDPOINT_GET_IVA: '/valor-by-codigo/Tarifas del Iva/descripcion/4',
@@ -60,6 +59,8 @@ export const environment = {
   V_TIPO_DEPOSITO: 'TIPO-DEPOSITO',
   V_BANCO: 'BANCOS',
   V_ESTADOS_COBRO: 'ESTADO_RECAUDACION',
+  V_MONEY_DENOMINACIONES_BILLETE: 'DENOMINACION-BILLETE',
+  V_MONEY_DENOMINACIONES_MONEDA: 'DENOMINACION-MONEDA',
   NEMONICO_MEDIOS_PAGO: 'MEDIO-PAGO-SOLICITUD-ACTAS',
   NEMONICO_ESTADO_CAJA: 'ESTADO_CAJA',
   NEMONICO_ESTADO_CAJA_CREATE: 'CAJA_CERRADA',

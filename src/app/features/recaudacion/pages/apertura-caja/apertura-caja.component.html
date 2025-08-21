@@ -2,17 +2,116 @@
     <app-breadcrums [breadcrumbItems]="itemBreadCrum"></app-breadcrums>
 </div>
 
-<div class="content_body">
+<div class="content_body" [class.has-selection]="cajaSeleccionada">
   <div class="select_caja">
-    <mat-form-field>
+    <mat-form-field appearance="outline" class="required">
       <mat-label>Seleccionar Caja</mat-label>
-      <mat-select>
-        <mat-option value="">-- Seleccionar --</mat-option>
+      <mat-select [(ngModel)]="cajaSeleccionada" (selectionChange)="onCajaChange()">
         @for (caja of cajas; track caja.id) {
         <mat-option [value]="caja.id">{{caja.nombre}}</mat-option>
         }
       </mat-select>
+      <button
+        *ngIf="cajaSeleccionada"
+        matSuffix
+        mat-icon-button
+        (click)="limpiarSeleccion()"
+        class="clear-button"
+        type="button">
+        <mat-icon>close</mat-icon>
+      </button>
     </mat-form-field>
   </div>
-  <div class="money"></div>
+
+  <div class="money">
+    <div class="money-section">
+      <h3>Monedas</h3>
+      <div class="table-container">
+        <table class="money-table">
+          <thead>
+            <tr>
+              <th>Denominación</th>
+              <th>Cantidad</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (moneda of monedas; track moneda.id) {
+            <tr>
+              <td>
+                <label>{{moneda.nombre}}</label>
+                <input type="hidden" [value]="moneda.id" class="id-moneda">
+              </td>
+              <td>
+                <input
+                  type="number"
+                  min="0"
+                  class="cantidad-moneda"
+                  [id]="'cantidad-moneda-' + moneda.id"
+                  (input)="calcularTotalMonedas()"
+                  placeholder="0">
+              </td>
+              <td>
+                <span class="subtotal-moneda" [id]="'subtotal-moneda-' + moneda.id">$0.00</span>
+              </td>
+            </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2"><strong>Total Monedas:</strong></td>
+              <td><strong class="total-monedas">$0.00</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="money-section">
+      <h3>Billetes</h3>
+      <div class="table-container">
+        <table class="money-table">
+          <thead>
+            <tr>
+              <th>Denominación</th>
+              <th>Cantidad</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (billete of billetes; track billete.id) {
+            <tr>
+              <td>
+                <label>{{billete.nombre}}</label>
+                <input type="hidden" [value]="billete.id" class="id-billete">
+              </td>
+              <td>
+                <input
+                  type="number"
+                  min="0"
+                  class="cantidad-billete"
+                  [id]="'cantidad-billete-' + billete.id"
+                  (input)="calcularTotalBilletes()"
+                  placeholder="0">
+              </td>
+              <td>
+                <span class="subtotal-billete" [id]="'subtotal-billete-' + billete.id">$0.00</span>
+              </td>
+            </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2"><strong>Total Billetes:</strong></td>
+              <td><strong class="total-billetes">$0.00</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="total-general">
+      <h2>Total General: <span class="total-general-amount">$0.00</span></h2>
+    </div>
+  </div>
 </div>

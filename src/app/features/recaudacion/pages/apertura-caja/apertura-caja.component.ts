@@ -5,6 +5,8 @@ import { BreadcrumbItem } from '../../../../shared/components/breadcrums/breadcr
 import { Caja } from '../../../administrar-caja/api/caja';
 import { RecaudacionService } from '../../../../shared/services/recaudacion.service';
 import { ToastrService } from 'ngx-toastr';
+import { CatalogoAuxiliarService } from '../../../../shared/services/catalogo-auxiliar.service';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-apertura-caja',
@@ -16,11 +18,19 @@ export class AperturaCajaComponent implements OnInit {
   cajas: Caja[] = [];
   idNotaria = 0;
   idCajero = 0;
+  estadoApertura = 0;
+  monedas: any[] = [];
+  billetes: any[] = [];
+  totalMonedas: number = 0;
+  totalBilletes: number = 0;
+  totalGeneral: number = 0;
+  cajaSeleccionada: any = "";
 
   constructor(
     private router: Router,
     private recaudacionService: RecaudacionService,
     private toastr: ToastrService,
+    private catalogoAuxiliarService: CatalogoAuxiliarService
   ) {
 
   }
@@ -28,7 +38,9 @@ export class AperturaCajaComponent implements OnInit {
   ngOnInit(): void {
     this.obtenerIdNotaria();
     this.obtenerIdCajero();
-    this.validacionCajaAbiertaNotariaPersona();
+    //this.validacionCajaAbiertaNotariaPersona();
+    this.cargarCatalogoDeMonedaBillete();
+    this.cargarCatalogoDeEstadoCajaApertura();
     this.cargarCajas();
   }
 
@@ -46,7 +58,7 @@ export class AperturaCajaComponent implements OnInit {
       next: (value) => {
         if (value.tieneCajaAbierta) {
           this.router.navigate(['/facturacion/recaudacion']);
-          this.toastr.error('No se puede aperturar una caja que ya está abierta', 'Error');
+          this.toastr.info('Usted ya tiene una caja abierta.', 'Info');
         }
       },
       error: (err) => {
@@ -97,5 +109,142 @@ export class AperturaCajaComponent implements OnInit {
       console.warn('idNotaria no válido:', this.idNotaria);
       this.cajas = [];
     }
+  }
+
+  cargarCatalogoDeMonedaBillete(): void {
+    this.catalogoAuxiliarService.getCatalogoAuxiliar(environment.V_MONEY_DENOMINACIONES_MONEDA).subscribe({
+      next: (value) => {
+        this.monedas = value;
+        console.log('monedas:', this.monedas)
+      },
+      error: (err) => {
+        console.error('Error al cargar el catalogo de moneda billete:', err);
+      }
+    });
+    this.catalogoAuxiliarService.getCatalogoAuxiliar(environment.V_MONEY_DENOMINACIONES_BILLETE).subscribe({
+      next: (value) => {
+        this.billetes = value;
+        console.log('billetes:', this.billetes)
+      },
+      error: (err) => {
+        console.error('Error al cargar el catalogo de moneda billete:', err);
+      }
+    });
+  }
+
+  cargarCatalogoDeEstadoCajaApertura(): void {
+    this.catalogoAuxiliarService.getCatalogoAuxiliar(environment.NEMONICO_ESTADO_CAJA).subscribe({
+      next: (value) => {
+        this.estadoApertura = value.find((item) => item.nemonico === 'CAJA_ABIERTA').id
+      },
+      error: (err) => {
+        console.error('Error al cargar el catalogo de moneda billete:', err);
+      }
+    })
+  }
+
+  calcularTotalMonedas(): void {
+    this.totalMonedas = 0;
+    this.monedas.forEach(moneda => {
+      const cantidad = this.obtenerCantidadMoneda(moneda.id);
+      const valor = parseFloat(moneda.nombre);
+      const subtotal = cantidad * valor;
+
+      // Actualizar el subtotal en la vista
+      const subtotalElement = document.getElementById(`subtotal-moneda-${moneda.id}`);
+      if (subtotalElement) {
+        subtotalElement.textContent = `$${subtotal.toFixed(2)}`;
+      }
+
+      this.totalMonedas += subtotal;
+    });
+
+    // Actualizar el total de monedas en la vista
+    const totalMonedasElement = document.querySelector('.total-monedas');
+    if (totalMonedasElement) {
+      totalMonedasElement.textContent = `$${this.totalMonedas.toFixed(2)}`;
+    }
+
+    this.calcularTotalGeneral();
+  }
+
+  calcularTotalBilletes(): void {
+    this.totalBilletes = 0;
+    this.billetes.forEach(billete => {
+      const cantidad = this.obtenerCantidadBillete(billete.id);
+      const valor = parseFloat(billete.nombre);
+      const subtotal = cantidad * valor;
+
+      // Actualizar el subtotal en la vista
+      const subtotalElement = document.getElementById(`subtotal-billete-${billete.id}`);
+      if (subtotalElement) {
+        subtotalElement.textContent = `$${subtotal.toFixed(2)}`;
+      }
+
+      this.totalBilletes += subtotal;
+    });
+
+    // Actualizar el total de billetes en la vista
+    const totalBilletesElement = document.querySelector('.total-billetes');
+    if (totalBilletesElement) {
+      totalBilletesElement.textContent = `$${this.totalBilletes.toFixed(2)}`;
+    }
+
+    this.calcularTotalGeneral();
+  }
+
+  calcularTotalGeneral(): void {
+    this.totalGeneral = this.totalMonedas + this.totalBilletes;
+
+    // Actualizar el total general en la vista
+    const totalGeneralElement = document.querySelector('.total-general-amount');
+    if (totalGeneralElement) {
+      totalGeneralElement.textContent = `$${this.totalGeneral.toFixed(2)}`;
+    }
+  }
+
+  private obtenerCantidadMoneda(idMoneda: number): number {
+    const input = document.getElementById(`cantidad-moneda-${idMoneda}`) as HTMLInputElement;
+    return input ? parseInt(input.value) || 0 : 0;
+  }
+
+  private obtenerCantidadBillete(idBillete: number): number {
+    const input = document.getElementById(`cantidad-billete-${idBillete}`) as HTMLInputElement;
+    return input ? parseInt(input.value) || 0 : 0;
+  }
+
+  onCajaChange(): void {
+    // Este método se ejecuta cuando cambia la selección de caja
+    // Puedes agregar lógica adicional aquí si es necesario
+    console.log('Caja seleccionada:', this.cajaSeleccionada);
+  }
+
+  limpiarSeleccion(): void {
+    this.cajaSeleccionada = "";
+    this.onCajaChange();
+  }
+
+  obtenerDatosFormulario(): any {
+    const datosMonedas = this.monedas.map(moneda => ({
+      idMoneda: moneda.id,
+      cantidad: this.obtenerCantidadMoneda(moneda.id),
+      valor: parseFloat(moneda.nombre),
+      subtotal: this.obtenerCantidadMoneda(moneda.id) * parseFloat(moneda.nombre)
+    }));
+
+    const datosBilletes = this.billetes.map(billete => ({
+      idBillete: billete.id,
+      cantidad: this.obtenerCantidadBillete(billete.id),
+      valor: parseFloat(billete.nombre),
+      subtotal: this.obtenerCantidadBillete(billete.id) * parseFloat(billete.nombre)
+    }));
+
+    return {
+      monedas: datosMonedas,
+      billetes: datosBilletes,
+      totalMonedas: this.totalMonedas,
+      totalBilletes: this.totalBilletes,
+      totalGeneral: this.totalGeneral
+    };
   }
 }
