@@ -11,7 +11,7 @@ export class GestionNotariasService {
 
   private apiTelematico = environment.API_TELEMATICO;
   private msGestionNotariasService = environment.MS_GESTION_NOTARIAS_SERVICE;
-  private catalogoAuxiliar = environment.CATALOGO_AUXILIAR;
+  private catalogoAuxiliar = environment.EP_CATALOGO_AUXILIAR;
 
   private endpointGetByNemonicoPadre = environment.ENDPOINT_GET_BY_NEMONICO_PADRE;
 
