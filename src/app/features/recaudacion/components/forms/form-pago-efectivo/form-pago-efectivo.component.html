@@ -30,8 +30,8 @@
           <mat-form-field appearance="outline" class="required">
             <mat-label>Vuelto</mat-label>
             <input
-              appMoney
               matInput
+              readonly="true"
               formControlName="valorDiferencia"
               type="text"
               placeholder="0"
@@ -44,18 +44,17 @@
 
         <!-- Primera fila: Valor Pago centrado -->
         <div class="form-row two-columns">
-          <mat-form-field appearance="outline" class="required">
+<!--           <mat-form-field appearance="outline" class="required">
             <mat-label>Valor Pago</mat-label>
             <input
-              appMoney
               matInput
+              readonly="true"
               formControlName="valorPago"
               type="text"
               placeholder="0"
             />
             <mat-icon matSuffix>attach_money</mat-icon>
-
-          </mat-form-field>
+          </mat-form-field> -->
         </div>
         <div class="form-actions">
           <button

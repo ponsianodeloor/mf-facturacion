@@ -254,15 +254,18 @@ export class ModalPagoSolicitudComponent implements OnInit {
   // Método para manejar los datos del formulario
   onFormDataSaved(formData: any): void {
     // Agregar el nuevo registro al array
-    //console.log('Datos del formulario guardados:', formData);
-    //console.log('===============================');
+    console.log('Datos del formulario guardados:', formData);
+    console.log('===============================');
     this.dataSource = [...this.dataSource, formData];
-    //console.log('Todos los registros:', this.dataSource);
+    console.log('Todos los registros:', this.dataSource);
     this.calculateTotalAcomulado();
   }
 
   calculateTotalAcomulado(): void {
+    console.log('Calculando total acomulado...');
+    console.log('Datos de la tabla:', this.dataSource);
     this.totalAcomulado = this.dataSource.reduce((sum, item) => sum + (parseFloat(item.valorPago) || 0), 0);
+    console.log('Total acomulado:', this.totalAcomulado);
   }
 
 
