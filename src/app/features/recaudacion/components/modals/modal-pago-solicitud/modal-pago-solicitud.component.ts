@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTableModule } from '@angular/material/table';
 import { CommonModule } from '@angular/common';
 import { CatalogoAuxiliarService } from '../../../../../shared/services/catalogo-auxiliar.service';
 import { RecaudacionService } from '../../../../../shared/services/recaudacion.service';
@@ -30,6 +31,7 @@ import { TablaSearchComponent } from "../../../../../shared/components/tabla-sea
     MatListModule,
     MatIconModule,
     MatProgressSpinnerModule,
+    MatTableModule,
     FormPagoEfectivoComponent,
     MatFormFieldModule,
     MatSelectModule,
@@ -294,7 +296,7 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
     this.recaudacionService.postUpdateSolicitudActaEstadoCobrado(idSolicitudActos, estadoCobrado).subscribe({
       next: (response) => {
         //console.log('Estado cobrado actualizado exitosamente:', response);
-        this.toastr.success('Estado cobrado actualizado exitosamente.');
+        //this.toastr.success('Estado cobrado actualizado exitosamente.');
       },
       error: (error) => {
         console.error('Error al actualizar estado cobrado:', error);

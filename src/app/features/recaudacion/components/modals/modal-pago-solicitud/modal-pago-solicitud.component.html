@@ -30,7 +30,7 @@
               <div class="customer-row customer-row-dos-columnas">
                 <div class="customer-col-solicitud">Solicitud # {{ dataSolicitud.id }} Factura # {{ dataSolicitud.id }} </div>
                 <div class="customer-col-fecha">
-                  <span class="date-info">{{ formatDateToSpanish(dataSolicitud.fechaEmision) }}</span>
+                  <span class="date-info">Fecha Emisión:{{ formatDateToSpanish(dataSolicitud.fechaEmision) }}</span>
                 </div>
               </div>
 
@@ -48,20 +48,28 @@
         <!-- Detalle de la Transacción -->
         <div class="transaction-details">
           <h3>Detalle de la Transacción</h3>
-          <div class="items-container">
-            <!-- Encabezados -->
-            <div class="items-header">
-              <div class="header-acto">Acto</div>
-              <div class="header-cantidad">Cantidad</div>
-              <div class="header-valor">Valor Unitario</div>
-            </div>
-            <!-- Filas de datos -->
-            <div *ngFor="let detalle of solicitudActoDetalles" class="item-row">
-              <div class="item-acto">{{ detalle.nombreActoNotarial }}</div>
-              <div class="item-cantidad">{{ detalle.cantidad }}</div>
-              <div class="item-valor">${{ detalle.valorUnitario | number:'1.2-2' }}</div>
-            </div>
-          </div>
+          <mat-table [dataSource]="solicitudActoDetalles" class="items-table">
+            <!-- Columna Acto -->
+            <ng-container matColumnDef="acto">
+              <mat-header-cell *matHeaderCellDef>Acto</mat-header-cell>
+              <mat-cell *matCellDef="let detalle">{{ detalle.nombreActoNotarial }}</mat-cell>
+            </ng-container>
+
+            <!-- Columna Cantidad -->
+            <ng-container matColumnDef="cantidad">
+              <mat-header-cell *matHeaderCellDef>Cantidad</mat-header-cell>
+              <mat-cell *matCellDef="let detalle">{{ detalle.cantidad }}</mat-cell>
+            </ng-container>
+
+            <!-- Columna Valor Unitario -->
+            <ng-container matColumnDef="valorUnitario">
+              <mat-header-cell *matHeaderCellDef>Valor Unitario</mat-header-cell>
+              <mat-cell *matCellDef="let detalle">${{ detalle.valorUnitario | number:'1.2-2' }}</mat-cell>
+            </ng-container>
+
+            <mat-header-row *matHeaderRowDef="['acto', 'cantidad', 'valorUnitario']"></mat-header-row>
+            <mat-row *matRowDef="let row; columns: ['acto', 'cantidad', 'valorUnitario'];" class="item-row"></mat-row>
+          </mat-table>
 
           <div class="totals">
             <div class="total-row">

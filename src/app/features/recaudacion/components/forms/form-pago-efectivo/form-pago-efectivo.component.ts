@@ -52,13 +52,15 @@ export class FormPagoEfectivoComponent {
       this.form.get('valorReal')?.setErrors(null);
     } else {
       // Si el valor ingresado es menor al total, mostrar mensaje de error
-      this.form.get('valorReal')?.setErrors({ insuficiente: true });
-      this.form.get('valorDiferencia')?.setValue(null, { emitEvent: false });
-      this.form.get('valorPago')?.setValue(null, { emitEvent: false });
+      //this.form.get('valorReal')?.setErrors({ insuficiente: true });
+      this.form.get('valorDiferencia')?.setValue(0, { emitEvent: false });
+      this.form.get('valorPago')?.setValue(valorRealNum, { emitEvent: false });
     }
   }
 
   ngOnInit(): void {
+    // Deshabilitar el campo valorPago desde el FormGroup para evitar errores con el atributo disabled
+    this.form.get('valorPago')?.disable();
     console.log('Datos recibidos del formulario padre:', this.data);
     console.log('Cantidad Acomulada:', this.data.acomulado);
     console.log('Cantidad Total:', this.data.total);
