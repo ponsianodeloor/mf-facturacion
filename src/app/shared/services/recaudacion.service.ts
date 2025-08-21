@@ -49,7 +49,6 @@ export class RecaudacionService {
     page: number,
     size: number,
     sortBy: string,
-    sortDirection: string,
     estadoCobrado?: string,
     fechaEmision?: Date,
     identificacion?: string,
@@ -59,7 +58,6 @@ export class RecaudacionService {
       .set('page', page.toString())
       .set('size', size.toString())
       .set('sortBy', sortBy)
-      .set('sortDirection', sortDirection);
 
     if (estadoCobrado) {
       params = params.set('estadoCobrado', estadoCobrado);
