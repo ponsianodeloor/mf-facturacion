@@ -39,6 +39,7 @@ export class RecaudacionService {
   private endpointPostPesnotActoGeneratePdf = environment.ENDPOINT_POST_PESNOT_ACTO_GENERATE_PDF;
 
   private apiTeleCaja = environment.API_TELEMATICO + environment.MS_GESTION_NOTARIAS_SERVIVCE + environment.EP_CAJA_NOTARIA_TELE
+  private apiTeleCajaAperturaCierra = environment.API_TELEMATICO + environment.MS_GESTION_NOTARIAS_SERVIVCE + environment.EP_CAJA_APERTURA_CIERRA
 
   constructor(private http: HttpClient) { }
 
@@ -256,5 +257,13 @@ export class RecaudacionService {
   toggleStatusCajaNotaria(id: number, toogle: string): Observable<any> {
     return this.http.patch(`${this.apiTeleCaja}/${id}/toggle-status`, { toogle });
   }
+
+  getListNotOpen(idNotaria: number): Observable<any> {
+    const params = new HttpParams()
+      .set('idNotaria', idNotaria.toString());
+    return this.http.get(`${this.apiTeleCaja}/cajas-no-abiertas`, { params });
+  }
+
+
 
 }
