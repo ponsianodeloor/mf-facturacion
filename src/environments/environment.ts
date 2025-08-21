@@ -10,6 +10,7 @@ export const environment = {
   API_DASHBOARD: "https://desa-dashboard-pesnot.funcionjudicial.gob.ec",
 
   //MS_{MICRO SERVICIO}
+  MS_GESTION_NOTARIAS_SERVICE: '/gestion-notarias-service/api',
   REPOSITORIO_SERVICE: '/REPOSITORIO-SERVICE/api',
   NOTARIAS_SERVICE_PESNOT: '/NOTARIAS-PESNOT-SERVICE/api',
   MICROSERVICE_CJ_FIRMA_ELECTRONICA: '/CJ-FIRMA-ELECTRONICA/api',
@@ -24,6 +25,8 @@ export const environment = {
   MS_GESTION_NOTARIAS_SERVICE_REPORTE_AGENDAMIENTO_RECAUDACION: '/gestion-notarias-service/api/reporte-agendamiento-recaudacion',
   MS_PESNOT_ACTO_SERVICE: '/PESNOT-SERVICE/api/pesnot-acto',
   MS_PESNOT_VALORES_PAGADOS: '/gestion-notarias-service/api/valores-pagados',
+
+  CATALOGO_AUXILIAR: '/catalogo-auxiliar',
 
   //endpoints for PARAMETROS_SISTEMA_PESNOT
   ENDPOINT_GET_IVA: '/valor-by-codigo/Tarifas del Iva/descripcion/4',
@@ -50,6 +53,8 @@ export const environment = {
   ENDPOINT_GET_VALORES_PAGADOS_FILTROS: '/valores-pagados/recaudacion/paginated',
   //endpoints for MS_PESNOT_ACTO
   ENDPOINT_POST_PESNOT_ACTO_GENERATE_PDF: '/command/generate-pdf/recibo-recaudacion',
+
+  ENDPOINT_GET_BY_NEMONICO_PADRE: '/by-nemonico-padre',
 
   //VARIABLE O CONSTANTE
   V_TIPO_DEPOSITO: 'TIPO-DEPOSITO',
