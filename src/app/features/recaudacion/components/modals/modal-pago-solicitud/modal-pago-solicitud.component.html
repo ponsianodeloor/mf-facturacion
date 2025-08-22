@@ -1,7 +1,7 @@
 <div class="modal-container">
 
     <h2 mat-dialog-title>
-      Pago de la Solicitud del Acta
+      RECAUDACIÓN
       <button mat-icon-button class="close-button" (click)="onClose()">
         <mat-icon>close</mat-icon>
       </button>
@@ -14,12 +14,12 @@
       <div class="left-column">
         <!-- Información de la Facturación -->
         <div class="customer-info">
-          <h3>Información de la Facturación</h3>
+          <h3>FACTURA</h3>
 
           <div class="customer-details">
-            <div class="customer-avatar">
+<!--             <div class="customer-avatar">
               <span>{{ (dataSolicitud.apellidosNombres || 'Cliente').substring(0, 2).toUpperCase() }}</span>
-            </div>
+            </div> -->
             <div class="customer-info-block">
               <!-- Primera fila: solo apellidosNombres -->
               <div class="customer-row customer-row-nombre">
@@ -28,7 +28,7 @@
 
               <!-- Segunda fila: dos columnas -->
               <div class="customer-row customer-row-dos-columnas">
-                <div class="customer-col-solicitud">Solicitud # {{ dataSolicitud.id }} Factura # {{ dataSolicitud.id }} </div>
+                <div class="customer-col-solicitud">Solicitud # {{ dataSolicitud.id }} Factura # {{ dataSolicitud.numeroFacturaCompleto }} </div>
                 <div class="customer-col-fecha">
                   <span class="date-info">Fecha Emisión:{{ formatDateToSpanish(dataSolicitud.fechaEmision) }}</span>
                 </div>
@@ -36,7 +36,7 @@
 
               <!-- Tercera fila: nombreActo -->
               <div class="customer-row customer-row-acto">
-                <div class="customer-acto">{{ dataSolicitud.nombreActo || 'Acto Notarial' }}</div>
+                <div class="customer-acto">SERVICIO: {{ dataSolicitud.nombreActo || 'Acto Notarial' }}</div>
               </div>
             </div>
           </div>
@@ -51,7 +51,7 @@
           <mat-table [dataSource]="solicitudActoDetalles" class="items-table">
             <!-- Columna Acto -->
             <ng-container matColumnDef="acto">
-              <mat-header-cell *matHeaderCellDef>Acto</mat-header-cell>
+              <mat-header-cell *matHeaderCellDef>Componentes</mat-header-cell>
               <mat-cell *matCellDef="let detalle">{{ detalle.nombreActoNotarial }}</mat-cell>
             </ng-container>
 
@@ -167,7 +167,7 @@
 
             <!-- Mostrar el total acomulado de valorPago -->
             <div class="total-acomulado">
-              Total acomulado: ${{ totalAcomulado | number:'1.2-2' }}
+              Total acumulado: ${{ totalAcomulado | number:'1.2-2' }}
             </div>
 
             <!-- Botón Recaudar dentro del cuadrante rojo -->

@@ -43,11 +43,11 @@
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="required">
-            <mat-label>Referencia de la Transferencia</mat-label>
+            <mat-label>Referencia</mat-label>
             <input
               matInput
               formControlName="referencia"
-              placeholder="Ingrese la referencia de la transferencia"
+              placeholder="Ingrese la referencia"
             />
             <mat-error *ngIf="form.get('referencia')?.hasError('required')"
               >La referencia es requerida</mat-error
