@@ -59,7 +59,7 @@ export class CloseAccountCashFormComponent implements OnInit {
   loading = false;
 
   // Valor esperado de cierre (puede venir de servicio)
-  expectedCloseValue: number = 250.75;
+  expectedCloseValue: number = 0.00;
 
   userSelected: UserSelected = {
     idPersona: 0,
@@ -170,8 +170,12 @@ export class CloseAccountCashFormComponent implements OnInit {
     return new Promise((resolve, reject) => {
       this.pesnotService.getIncomePaymentByIdCash(idCashOpeningClosing).subscribe({
         next: (data) => {
-          // Aquí puedes manejar la respuesta, por ejemplo:
           this.vsIncomePayment = data;
+          // Sumar solo los valores con formaDePago "Efectivo"
+          const efectivoTotal = (this.vsIncomePayment || [])
+            .filter(item => item.formaDePago === 'Efectivo')
+            .reduce((acc, item) => acc + Number(item.valorRecaudado || 0), 0);
+          this.expectedCloseValue += efectivoTotal;
           resolve();
         },
         error: (error) => {
@@ -187,6 +191,7 @@ export class CloseAccountCashFormComponent implements OnInit {
       this.gestionNotariasService.postValidateOpenCash(payload).subscribe({
         next: async (data) => {
           this.validateOpenCashResponse = data;
+          this.expectedCloseValue = Number(this.validateOpenCashResponse.totalValorApertura) || 0;
           await this.getIncomePaymentByIdCashAsync(this.validateOpenCashResponse.cajaAbierta.id);
           resolve();
         },

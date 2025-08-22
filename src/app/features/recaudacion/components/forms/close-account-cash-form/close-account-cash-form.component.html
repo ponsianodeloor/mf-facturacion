@@ -73,8 +73,9 @@
 
   <div class="tables-container">
     <div class="table-wrapper">
-      <h2>Totales</h2>
+      <h2>Total Efectivo</h2>
       <div style="margin-top: 24px;">
+        <div><strong>Valor Apertura:</strong> {{ validateOpenCashResponse.totalValorApertura | number:'1.2-2' }}</div>
         <div><strong>Total Efectivo:</strong> {{ totalCounted | number:'1.2-2' }}</div>
         <div><strong>Esperado:</strong> {{ expectedCloseValue | number:'1.2-2' }}</div>
         <div [style.color]="difference === 0 ? 'green' : 'red'">
