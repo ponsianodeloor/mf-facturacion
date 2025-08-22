@@ -298,8 +298,8 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
         //this.toastr.success('Estado actualizado exitosamente.');
       },
       error: (error) => {
-        console.error('Error al actualizar estado:', error);
-        this.toastr.error('Error al actualizar estado.');
+        console.error( error);
+        //this.toastr.error('Error al actualizar estado.');
       }
     });
   }
