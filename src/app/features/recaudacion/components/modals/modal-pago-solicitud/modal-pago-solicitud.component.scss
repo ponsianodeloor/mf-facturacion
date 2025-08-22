@@ -3,7 +3,7 @@
 .modal-container {
   padding: 0;
   width: 100%;
-  max-width: 1250px;
+  //max-width: 1250px;
   min-width: 320px;
 
   h2[mat-dialog-title] {
@@ -242,6 +242,31 @@
       }
     }
 
+    // Estilos específicos para la tabla de detalles
+    .items-table {
+      width: 100%;
+
+      // Configuración específica de columnas
+      .mat-column-acto {
+        //flex: 0 0 60%;
+        max-width: 60%;
+      }
+
+      .mat-column-cantidad {
+        //flex: 0 0 20%;
+        max-width: 20%;
+        text-align: right !important;
+        justify-content: flex-end !important;
+      }
+
+      .mat-column-valorUnitario {
+        max-width: 20%;
+        text-align: right !important;
+        justify-content: flex-end !important;
+      }
+
+    }
+
     .items-list {
       margin-bottom: 16px;
       max-height: 180px; // Ajusta la altura máxima según tu diseño
@@ -385,8 +410,8 @@
         padding: 12px;
         font-size: 14px;
         font-weight: 600;
-        background-color: #ffc107;
-        color: #333;
+        background-color: #056ac8;
+        color: white;
 
         @media (max-width: 1250px) {
           padding: 0.7rem;
@@ -394,7 +419,7 @@
         }
 
         &:hover {
-          background-color: #ffb300;
+          background-color: #0784f9;
         }
       }
 
