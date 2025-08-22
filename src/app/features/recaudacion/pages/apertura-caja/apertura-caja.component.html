@@ -4,6 +4,7 @@
 
 <div class="content_body" [class.has-selection]="cajaSeleccionada">
   <div class="select_caja">
+    <div class="fecha_now">Fecha: {{now_date}}</div>
     <mat-form-field appearance="outline" class="required">
       <mat-label>Seleccionar Caja</mat-label>
       <mat-select [(ngModel)]="cajaSeleccionada">
@@ -39,88 +40,100 @@
     <div class="money-section">
       <h3>Monedas</h3>
       <div class="table-container">
-        <table class="money-table">
-          <thead>
-            <tr>
-              <th>Denominación</th>
-              <th>Cantidad</th>
-              <th>Subtotal</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (moneda of monedas; track moneda.id) {
-            <tr>
-              <td>
-                <label>{{moneda.nombre}}</label>
-                <input type="hidden" [value]="moneda.id" class="id-moneda">
-              </td>
-              <td>
-                <input
-                  appNumerico
-                  type="number"
-                  min="0"
-                  class="cantidad-moneda"
-                  [id]="'cantidad-moneda-' + moneda.id"
-                  (input)="calcularTotalMonedas()"
-                  placeholder="0">
-              </td>
-              <td>
-                <span class="subtotal-moneda" [id]="'subtotal-moneda-' + moneda.id">$0.00</span>
-              </td>
-            </tr>
-            }
-          </tbody>
-          <tfoot>
-            <tr>
-              <td colspan="2"><strong>Total Monedas:</strong></td>
-              <td><strong class="total-monedas">$0.00</strong></td>
-            </tr>
-          </tfoot>
+        <table cdk-table [dataSource]="monedas" class="money-table">
+          <!-- Denominación Column -->
+          <ng-container cdkColumnDef="denominacion">
+            <th cdk-header-cell *cdkHeaderCellDef> Denominación </th>
+            <td cdk-cell *cdkCellDef="let moneda">
+              <label>{{moneda.nombre}}</label>
+              <input type="hidden" [value]="moneda.id" class="id-moneda">
+            </td>
+          </ng-container>
+
+                     <!-- Cantidad Column -->
+           <ng-container cdkColumnDef="cantidad">
+             <th cdk-header-cell *cdkHeaderCellDef> Cantidad </th>
+             <td cdk-cell *cdkCellDef="let moneda">
+               <mat-form-field appearance="outline" class="cantidad-field">
+                 <input
+                   appNumerico
+                   matInput
+                   type="number"
+                   min="0"
+                   class="cantidad-moneda"
+                   [id]="'cantidad-moneda-' + moneda.id"
+                   (input)="calcularTotalMonedas()"
+                   placeholder="0">
+               </mat-form-field>
+             </td>
+           </ng-container>
+
+          <!-- Subtotal Column -->
+          <ng-container cdkColumnDef="subtotal">
+            <th cdk-header-cell *cdkHeaderCellDef> Subtotal </th>
+            <td cdk-cell *cdkCellDef="let moneda">
+              <span class="subtotal-moneda" [id]="'subtotal-moneda-' + moneda.id">$0.00</span>
+            </td>
+          </ng-container>
+
+          <tr cdk-header-row *cdkHeaderRowDef="displayedColumnsMonedas"></tr>
+          <tr cdk-row *cdkRowDef="let row; columns: displayedColumnsMonedas;"></tr>
         </table>
+
+        <tr class="table-footer-row">
+          <td colspan="2" class="footer-label"><strong>Total Monedas:</strong></td>
+          <td class="footer-total"><strong class="total-monedas">$0.00</strong></td>
+        </tr>
       </div>
     </div>
 
     <div class="money-section">
       <h3>Billetes</h3>
       <div class="table-container">
-        <table class="money-table">
-          <thead>
-            <tr>
-              <th>Denominación</th>
-              <th>Cantidad</th>
-              <th>Subtotal</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (billete of billetes; track billete.id) {
-            <tr>
-              <td>
-                <label>{{billete.nombre}}</label>
-                <input type="hidden" [value]="billete.id" class="id-billete">
-              </td>
-              <td>
-                <input
-                  appNumerico
-                  type="number"
-                  min="0"
-                  class="cantidad-billete"
-                  [id]="'cantidad-billete-' + billete.id"
-                  (input)="calcularTotalBilletes()"
-                  placeholder="0">
-              </td>
-              <td>
-                <span class="subtotal-billete" [id]="'subtotal-billete-' + billete.id">$0.00</span>
-              </td>
-            </tr>
-            }
-          </tbody>
-          <tfoot>
-            <tr>
-              <td colspan="2"><strong>Total Billetes:</strong></td>
-              <td><strong class="total-billetes">$0.00</strong></td>
-            </tr>
-          </tfoot>
+        <table cdk-table [dataSource]="billetes" class="money-table">
+          <!-- Denominación Column -->
+          <ng-container cdkColumnDef="denominacion">
+            <th cdk-header-cell *cdkHeaderCellDef> Denominación </th>
+            <td cdk-cell *cdkCellDef="let billete">
+              <label>{{billete.nombre}}</label>
+              <input type="hidden" [value]="billete.id" class="id-billete">
+            </td>
+          </ng-container>
+
+                     <!-- Cantidad Column -->
+           <ng-container cdkColumnDef="cantidad">
+             <th cdk-header-cell *cdkHeaderCellDef> Cantidad </th>
+             <td cdk-cell *cdkCellDef="let billete">
+               <mat-form-field appearance="outline" class="cantidad-field">
+                 <input
+                   appNumerico
+                   matInput
+                   type="number"
+                   min="0"
+                   class="cantidad-billete"
+                   [id]="'cantidad-billete-' + billete.id"
+                   (input)="calcularTotalBilletes()"
+                   placeholder="0">
+               </mat-form-field>
+             </td>
+           </ng-container>
+
+          <!-- Subtotal Column -->
+          <ng-container cdkColumnDef="subtotal">
+            <th cdk-header-cell *cdkHeaderCellDef> Subtotal </th>
+            <td cdk-cell *cdkCellDef="let billete">
+              <span class="subtotal-billete" [id]="'subtotal-billete-' + billete.id">$0.00</span>
+            </td>
+          </ng-container>
+
+          <tr cdk-header-row *cdkHeaderRowDef="displayedColumnsBilletes"></tr>
+          <tr cdk-row *cdkRowDef="let row; columns: displayedColumnsBilletes;"></tr>
         </table>
+
+        <tr class="table-footer-row">
+          <td colspan="2" class="footer-label"><strong>Total Billetes:</strong></td>
+          <td ><strong class="total-billetes">$0.00</strong></td>
+        </tr>
       </div>
     </div>
   </div>

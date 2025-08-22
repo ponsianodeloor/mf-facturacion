@@ -22,4 +22,25 @@
   .cantidad-moneda{
     max-width: 60px;
   }
+
+  .cantidad-field {
+    width: 100px;
+
+    .mat-mdc-form-field {
+      width: 100%;
+    }
+
+    .mat-mdc-text-field-wrapper {
+      padding: 0;
+    }
+
+    .mat-mdc-form-field-infix {
+      padding: 8px 0;
+      min-height: auto;
+    }
+
+    .mat-mdc-form-field-subscript-wrapper {
+      display: none;
+    }
+  }
 }
