@@ -1,0 +1,13 @@
+/* Layout two tables side by side, each taking 50% width */
+.tables-container {
+  display: flex;
+  gap: 16px;
+}
+
+.table-wrapper {
+  width: 50%;
+}
+
+.table-wrapper table {
+  width: 100%;
+}
