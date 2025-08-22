@@ -18,6 +18,8 @@ import {MatFormField} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
 import {MatButton} from "@angular/material/button";
 import {MatDivider} from "@angular/material/divider";
+import {UserSelected} from "../../../../../shared/interfaces/user-selected";
+import {ValidarCajaAbierta, ValidarCajaAbiertaResponse} from "../../../../../shared/interfaces/validar-caja-abierta";
 
 @Component({
   selector: 'app-close-account-cash-form',
@@ -60,6 +62,46 @@ export class CloseAccountCashFormComponent implements OnInit {
   // Valor esperado de cierre (puede venir de servicio)
   expectedCloseValue: number = 250.75;
 
+  userSelected: UserSelected = {
+    idPersona: 0,
+    nombres: '',
+    apellidos: '',
+    correoElectronico: '',
+    idCargo: 0,
+    cargo: '',
+    idDependencia: 0,
+    nombreDependencia: '',
+    idPuesto: 0,
+    idPuestoFuncionario: 0,
+    nombrePuesto: '',
+    esPrincipal: false,
+    idAcronimoNotaria: '',
+    idNotaria: 0
+  };
+
+  validateOpenCash: ValidarCajaAbierta = {
+    idNotaria: 0,
+    idCajero: 0
+  }
+
+  validateOpenCashResponse: ValidarCajaAbiertaResponse = {
+    message: '',
+    cajaAbierta: {
+      id: 0,
+      idCaja: '',
+      idCajero: '',
+      idNotaria: '',
+      fechaAbre: '',
+      fechaCierra: null,
+      estadoCaja: '',
+      saldoAbre: '',
+      saldoCierra: null,
+      saldoDiferencia: null,
+      estado: ''
+    },
+    tieneCajaAbierta: false,
+    totalValorApertura: ''
+  };
 
   displayedColumns = ['denominacion', 'cantidad', 'subtotal'];
 
@@ -77,10 +119,24 @@ export class CloseAccountCashFormComponent implements OnInit {
     this.loading = true;
     try {
       await this.initForm();
+      await this.getUserSelectedFromLocalStorage();
     } catch (e) {
       this.toastrService.error('Error al inicializar el formulario', 'Error');
     } finally {
       this.loading = false;
+    }
+  }
+
+  //Obtiene el usuario seleccionado del localStorage
+  async getUserSelectedFromLocalStorage() {
+    const userSelected = localStorage.getItem('userSelected');
+    if (userSelected) {
+      this.userSelected = JSON.parse(userSelected);
+      this.validateOpenCash.idNotaria = this.userSelected.idNotaria;
+      this.validateOpenCash.idCajero = this.userSelected.idPersona;
+      await this.postValidateOpenCashAsync(this.validateOpenCash);
+    }else{
+      this.toastrService.error('No se ha seleccionado un usuario', 'Error', { timeOut: 3000 });
     }
   }
 
@@ -101,6 +157,22 @@ export class CloseAccountCashFormComponent implements OnInit {
         },
         error: (error) => {
           this.toastrService.error('Error al cargar los catálogos auxiliares', 'Error');
+          reject(error);
+        }
+      });
+    });
+  }
+
+  postValidateOpenCashAsync(payload: ValidarCajaAbierta): Promise<void> {
+    return new Promise((resolve, reject) => {
+      this.gestionNotariasService.postValidateOpenCash(payload).subscribe({
+        next: (data) => {
+          // Aquí puedes manejar la respuesta, por ejemplo:
+          this.validateOpenCashResponse = data;
+          resolve();
+        },
+        error: (error) => {
+          this.toastrService.error('Error al validar caja abierta', 'Error');
           reject(error);
         }
       });
