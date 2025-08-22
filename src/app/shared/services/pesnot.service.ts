@@ -13,14 +13,15 @@ export class PesnotService {
   private msPesnotService = environment.MS_PESNOT_SERVICE;
   private pesnotActo = environment.PESNOT_ACTO;
 
-  private endpointGetVsIngresosMedioPagoByIdCaja = environment.ENDPOINT_GET_VS_INGRESOS_MEDIO_PAGO_BY_ID_CAJA;
+  private endpointGetVsIngresosMedioPagoByIdCajaAperturaCierre
+    = environment.ENDPOINT_GET_VS_INGRESOS_MEDIO_PAGO_BY_ID_CAJA_APERTURA_CIERRE;
 
   constructor(
     private http: HttpClient,
   ) { }
 
-  getIncomePaymentByIdCash(idCash: number): Observable<VsIngresosMedioPago[]> {
+  getIncomePaymentByIdCash(idCashOpeningClosing: number): Observable<VsIngresosMedioPago[]> {
     return this.http.get <VsIngresosMedioPago[]>(
-      `${this.apiPesnot}${this.msPesnotService}${this.pesnotActo}${this.endpointGetVsIngresosMedioPagoByIdCaja}/${idCash}`);
+      `${this.apiPesnot}${this.msPesnotService}${this.pesnotActo}${this.endpointGetVsIngresosMedioPagoByIdCajaAperturaCierre}/${idCashOpeningClosing}`);
   }
 }

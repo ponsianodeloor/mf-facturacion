@@ -17,9 +17,7 @@ import { Caja } from '../../api/caja';
 import { RecaudacionService } from '../../../../shared/services/recaudacion.service';
 import { ToastrService } from 'ngx-toastr';
 import { CatalogoAuxiliarService } from '../../../../shared/services/catalogo-auxiliar.service';
-import { environment } from '../../../../../environments/environment';
 import {
-  NumericoDirective,
   ObservacionesDirective,
 } from '../../../../core/validator/input-directives';
 
@@ -35,7 +33,6 @@ import {
     MatButtonModule,
     MatCardModule,
     MatIconModule,
-    NumericoDirective,
     ObservacionesDirective,
   ],
   templateUrl: './form-caja.component.html',
@@ -133,13 +130,13 @@ export class FormCajaComponent implements OnInit {
         const message = isEditing
           ? 'Caja actualizada correctamente'
           : 'Caja creada correctamente';
-        this.toastr.success(message, 'Éxito');
+        this.toastr.success(message);
       },
       error: (err) => {
         const message = isEditing
           ? 'Error al actualizar la caja'
           : 'Error al crear la caja';
-        this.toastr.error(err.error?.message || message, 'Error');
+        this.toastr.error(err.message || message, 'Error');
       },
     });
   }

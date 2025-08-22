@@ -71,11 +71,36 @@
     </div>
   </div>
 
-  <div style="margin-top: 24px;">
-    <div><strong>Total contado:</strong> {{ totalCounted | number:'1.2-2' }}</div>
-    <div><strong>Esperado:</strong> {{ expectedCloseValue | number:'1.2-2' }}</div>
-    <div [style.color]="difference === 0 ? 'green' : 'red'">
-      <strong>Diferencia:</strong> {{ difference | number:'1.2-2' }}
+  <div class="tables-container">
+    <div class="table-wrapper">
+      <h2>Totales</h2>
+      <div style="margin-top: 24px;">
+        <div><strong>Total Efectivo:</strong> {{ totalCounted | number:'1.2-2' }}</div>
+        <div><strong>Esperado:</strong> {{ expectedCloseValue | number:'1.2-2' }}</div>
+        <div [style.color]="difference === 0 ? 'green' : 'red'">
+          <strong>Diferencia:</strong> {{ difference | number:'1.2-2' }}
+        </div>
+      </div>
+    </div>
+    <div class="table-wrapper">
+      <h2>Total Recaudado</h2>
+      <table mat-table [dataSource]="vsIncomePayment" class="mat-elevation-z8">
+
+        <!-- Columna Forma de Pago -->
+        <ng-container matColumnDef="formaDePago">
+          <th mat-header-cell *matHeaderCellDef> Forma de Pago </th>
+          <td mat-cell *matCellDef="let element"> {{element.formaDePago}} </td>
+        </ng-container>
+
+        <!-- Columna Valor Recaudado -->
+        <ng-container matColumnDef="valorRecaudado">
+          <th mat-header-cell *matHeaderCellDef> Valor Recaudado </th>
+          <td mat-cell *matCellDef="let element"> {{element.valorRecaudado | number:'1.2-2'}} </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedIncomeColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedIncomeColumns;"></tr>
+      </table>
     </div>
   </div>
 

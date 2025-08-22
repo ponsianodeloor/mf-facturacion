@@ -28,6 +28,7 @@ export const environment = {
 
   CATALOGO_AUXILIAR: '/catalogo-auxiliar',
   PESNOT_ACTO: '/pesnot-acto',
+  CAJA_APERTURA_CIERRE: '/caja-apertura-cierre',
 
   //endpoints for PARAMETROS_SISTEMA_PESNOT
   ENDPOINT_GET_IVA: '/valor-by-codigo/Tarifas del Iva/descripcion/4',
@@ -57,7 +58,8 @@ export const environment = {
   ENDPOINT_POST_PESNOT_ACTO_GENERATE_PDF: '/command/generate-pdf/recibo-recaudacion',
   ENDPOINT_GET_PARAMETERS_BY_CODE: '/pesnot/query/parametros_sistema/codigo',
   ENDPOINT_GET_BY_NEMONICO_PADRE: '/by-nemonico-padre',
-  ENDPOINT_GET_VS_INGRESOS_MEDIO_PAGO_BY_ID_CAJA: '/query/vs-ingresos-medio-pago/caja',
+  ENDPOINT_GET_VS_INGRESOS_MEDIO_PAGO_BY_ID_CAJA_APERTURA_CIERRE: '/query/vs-ingresos-medio-pago/caja-apertura-cierre',
+  ENDPOINT_POST_VALIDAR_CAJA_ABIERTA: '/validar-caja-abierta',
 
   //VARIABLE O CONSTANTE
   V_TIPO_DEPOSITO: 'TIPO-DEPOSITO',
