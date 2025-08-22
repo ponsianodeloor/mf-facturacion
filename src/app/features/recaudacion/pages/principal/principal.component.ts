@@ -274,7 +274,7 @@ export class PrincipalComponent implements OnInit {
         width: '60%',
         height: '80%',
         disableClose: true,
-        data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCaja: this.idCaja, idOperacion: this.idOperacion }
+        data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCajaAperturaCierre: this.id }
       });
       dialogRef.afterClosed().subscribe((res?: any) => {
         if (res?.pagoRealizado === true || res === true) {
@@ -297,7 +297,7 @@ export class PrincipalComponent implements OnInit {
           width: '60%',
           height: '80%',
           disableClose: true,
-          data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCaja: this.idCaja, idOperacion: this.idOperacion }
+          data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCajaAperturaCierre: this.id }
         });
         dialogRef.afterClosed().subscribe(() => {
 
