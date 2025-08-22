@@ -60,6 +60,7 @@ export const environment = {
   ENDPOINT_GET_BY_NEMONICO_PADRE: '/by-nemonico-padre',
   ENDPOINT_GET_VS_INGRESOS_MEDIO_PAGO_BY_ID_CAJA_APERTURA_CIERRE: '/query/vs-ingresos-medio-pago/caja-apertura-cierre',
   ENDPOINT_POST_VALIDAR_CAJA_ABIERTA: '/validar-caja-abierta',
+  ENDPOINT_POST_CAJA_APERTURA_CIERRE: '/caja-apertura-cierre',
 
   //VARIABLE O CONSTANTE
   V_TIPO_DEPOSITO: 'TIPO-DEPOSITO',
