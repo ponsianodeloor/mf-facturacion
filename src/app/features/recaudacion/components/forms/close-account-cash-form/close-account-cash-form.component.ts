@@ -14,7 +14,7 @@ import {
   MatRow, MatRowDef,
   MatTable
 } from "@angular/material/table";
-import {MatFormField} from "@angular/material/form-field";
+import {MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
 import {MatButton} from "@angular/material/button";
 import {MatDivider} from "@angular/material/divider";
@@ -46,7 +46,8 @@ import {VsIngresosMedioPago} from "../../../../../shared/interfaces/vs-ingresos-
     MatFooterRow,
     MatFooterRowDef,
     MatFooterCell,
-    MatFooterCellDef
+    MatFooterCellDef,
+    MatLabel
   ],
   templateUrl: './close-account-cash-form.component.html',
   styleUrl: './close-account-cash-form.component.scss'
@@ -107,6 +108,7 @@ export class CloseAccountCashFormComponent implements OnInit {
   };
 
   vsIncomePayment: VsIngresosMedioPago[];
+  initialNonCashTotal = 0;
 
   displayedColumns = ['denominacion', 'cantidad', 'subtotal'];
   displayedIncomeColumns = ['formaDePago', 'valorRecaudado'];
@@ -180,6 +182,14 @@ export class CloseAccountCashFormComponent implements OnInit {
             .filter(item => item.formaDePago === 'Efectivo')
             .reduce((acc, item) => acc + Number(item.valorRecaudado || 0), 0);
           this.expectedCloseValue += efectivoTotal;
+          // Calcular total recaudado sin efectivo
+          const nonCashTotal = (this.vsIncomePayment || [])
+            .filter(item => item.formaDePago !== 'Efectivo')
+            .reduce((acc, item) => acc + Number(item.valorRecaudado || 0), 0);
+          this.initialNonCashTotal = nonCashTotal;
+          if (this.form) {
+            this.form.get('nonCashTotal')?.setValue(this.initialNonCashTotal);
+          }
           resolve();
         },
         error: (error) => {
@@ -241,7 +251,12 @@ export class CloseAccountCashFormComponent implements OnInit {
           })
         )
       ),
+      nonCashTotal: [this.initialNonCashTotal, [Validators.min(0)]],
+      observations: ['']
     });
+
+    this.form.valueChanges.subscribe(() => this.updateObservationValidator());
+    this.updateObservationValidator();
   }
 
   // --- Getters de conveniencia ---
@@ -251,6 +266,14 @@ export class CloseAccountCashFormComponent implements OnInit {
 
   get bills(): FormArray {
     return this.form.get('bills') as FormArray;
+  }
+
+  get nonCashTotal(): number {
+    return this.toNumber(this.form?.get('nonCashTotal')?.value);
+  }
+
+  get globalDifference(): number {
+    return this.totalCounted + this.nonCashTotal - this.totalValorRecaudado - Number(this.validateOpenCashResponse.totalValorApertura);
   }
 
   // --- Cálculos ---
@@ -273,13 +296,31 @@ export class CloseAccountCashFormComponent implements OnInit {
     return (this.vsIncomePayment || []).reduce((acc, el) => acc + (el.valorRecaudado || 0), 0);
   }
 
+  private updateObservationValidator(): void {
+    const obsCtrl = this.form.get('observations');
+    if (this.globalDifference !== 0) {
+      obsCtrl?.setValidators([Validators.required]);
+    } else {
+      obsCtrl?.clearValidators();
+    }
+    obsCtrl?.updateValueAndValidity({emitEvent: false});
+  }
+
   // --- Submit ---
   onSubmit(): void {
     if (!this.form) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.toastrService.error('Revisa los datos del formulario', 'Error');
+      return;
+    }
     const payload = {
       expectedCloseValue: this.expectedCloseValue,
       totalCounted: this.totalCounted,
       difference: this.difference,
+      nonCashTotal: this.nonCashTotal,
+      globalDifference: this.globalDifference,
+      observations: this.form.get('observations')?.value,
       coins: this.coins.value,
       bills: this.bills.value,
     };
