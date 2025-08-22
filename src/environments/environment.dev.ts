@@ -46,7 +46,7 @@ export const environment = {
   ENDPOINT_POST_SAVE_SOLICITUD_ACTO_RECAUDACION: '/store-recaudacion',
 
   //endpoints for MS_SOLICITUD_ACTO_DETALLE
-  ENDPOINT_GET_SOLICITUD_ACTO_DETALLE: '/indexPaginated?',
+  ENDPOINT_GET_SOLICITUD_ACTO_DETALLE: '/indexPaginated',
 
   //endpoints for MS_GESTION_NOTARIAS_SERVIVCE
   ENDPOINT_GET_VALORES_PAGADOS_ALL: '/valores-pagados/all',
