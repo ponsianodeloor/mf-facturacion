@@ -20,15 +20,15 @@ import {MatButton} from "@angular/material/button";
 import {MatDivider} from "@angular/material/divider";
 import {UserSelected} from "../../../../../shared/interfaces/user-selected";
 import {ValidarCajaAbierta, ValidarCajaAbiertaResponse} from "../../../../../shared/interfaces/validar-caja-abierta";
+import {PesnotService} from "../../../../../shared/services/pesnot.service";
+import {VsIngresosMedioPago} from "../../../../../shared/interfaces/vs-ingresos-medio-pago";
 
 @Component({
   selector: 'app-close-account-cash-form',
   standalone: true,
   imports: [
-    NgForOf,
     ReactiveFormsModule,
     DecimalPipe,
-    NgStyle,
     NgIf,
     MatTable,
     MatHeaderCell,
@@ -42,7 +42,6 @@ import {ValidarCajaAbierta, ValidarCajaAbiertaResponse} from "../../../../../sha
     MatHeaderRow,
     MatButton,
     MatHeaderRowDef,
-    MatDivider,
     MatRowDef
   ],
   templateUrl: './close-account-cash-form.component.html',
@@ -103,11 +102,14 @@ export class CloseAccountCashFormComponent implements OnInit {
     totalValorApertura: ''
   };
 
+  vsIncomePayment: VsIngresosMedioPago[];
+
   displayedColumns = ['denominacion', 'cantidad', 'subtotal'];
 
   constructor(
     private environmentService: EnvironmentService,
     private gestionNotariasService: GestionNotariasService,
+    private pesnotService: PesnotService,
     private fb: FormBuilder,
     private toastrService: ToastrService
   ) {
@@ -118,8 +120,8 @@ export class CloseAccountCashFormComponent implements OnInit {
   async ngOnInit(): Promise<void> {
     this.loading = true;
     try {
-      await this.initForm();
       await this.getUserSelectedFromLocalStorage();
+      await this.initForm();
     } catch (e) {
       this.toastrService.error('Error al inicializar el formulario', 'Error');
     } finally {
@@ -163,12 +165,28 @@ export class CloseAccountCashFormComponent implements OnInit {
     });
   }
 
-  postValidateOpenCashAsync(payload: ValidarCajaAbierta): Promise<void> {
+  async getIncomePaymentByIdCashAsync(idCashOpeningClosing: number): Promise<void> {
     return new Promise((resolve, reject) => {
-      this.gestionNotariasService.postValidateOpenCash(payload).subscribe({
+      this.pesnotService.getIncomePaymentByIdCash(idCashOpeningClosing).subscribe({
         next: (data) => {
           // Aquí puedes manejar la respuesta, por ejemplo:
+          this.vsIncomePayment = data;
+          resolve();
+        },
+        error: (error) => {
+          this.toastrService.error('Error al obtener ingresos por caja', 'Error');
+          reject(error);
+        }
+      });
+    });
+  }
+
+  async postValidateOpenCashAsync(payload: ValidarCajaAbierta): Promise<void> {
+    return new Promise((resolve, reject) => {
+      this.gestionNotariasService.postValidateOpenCash(payload).subscribe({
+        next: async (data) => {
           this.validateOpenCashResponse = data;
+          await this.getIncomePaymentByIdCashAsync(this.validateOpenCashResponse.cajaAbierta.id);
           resolve();
         },
         error: (error) => {
