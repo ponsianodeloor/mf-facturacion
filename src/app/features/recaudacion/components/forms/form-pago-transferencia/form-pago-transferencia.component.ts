@@ -39,10 +39,8 @@ export class FormPagoTransferenciaComponent {
 
     ngOnInit(): void {
     this.catalogoBancos = this.data.catalogoBancos;
-    //console.log('Catalogo Bancos recibidos:', this.catalogoBancos);
-    //console.log('Input data recibida Formulario transferencia:', this.data);
-    console.log('Datos recibidos del formulario padre:', this.data);
-    console.log('Cantidad Acomulada:', this.data.acomulado);
+    //console.log('Datos recibidos del formulario padre:', this.data);
+    //console.log('Cantidad Acomulada:', this.data.acomulado);
     this.cantAcomulada = this.data.acomulado;
     this.cantTotal = Number(this.data.total);
 
@@ -53,7 +51,7 @@ export class FormPagoTransferenciaComponent {
 
   onSubmit(): void {
     this.cantAcomulada= isNaN(Number(this.data.acomulado)) ? 0 : Number(this.data.acomulado)  +  (isNaN(Number(this.form.value.valorPago)) ? 0 : Number(this.form.value.valorPago));
-    console.log('Cantidad Acomulada actualizada:', this.cantAcomulada);
+    //console.log('Cantidad Acomulada actualizada:', this.cantAcomulada);
 
     if (this.cantAcomulada > this.cantTotal) {
       console.warn('La cantidad ingresada excede el total.');

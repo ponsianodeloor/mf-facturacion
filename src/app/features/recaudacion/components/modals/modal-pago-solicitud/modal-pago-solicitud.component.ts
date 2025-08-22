@@ -148,7 +148,6 @@ export class ModalPagoSolicitudComponent implements OnInit {
       next: (response) => {
         this.catalogoBancos = response;
         this.isLoading = false;
-        //console.log('Catalogo Bancos loaded:', this.catalogoBancos);
       },
       error: (error) => {
         console.error('Error al cargar el catálogo:', error);
@@ -204,8 +203,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
 
   getTotal(): number {
     this.totalFactura = this.solicitudActoDetalles.reduce((sum, item) => sum + item.total, 0);
-    //this.totalFactura=200;
-    console.log('Total Factura:', this.totalFactura);
+    //console.log('Total Factura:', this.totalFactura);
     return this.totalFactura;
   }
 
@@ -223,7 +221,6 @@ export class ModalPagoSolicitudComponent implements OnInit {
 
     return `${dia}/${mes}/${ano}`;
   }
-
 
 
   onClose(): void {
@@ -254,18 +251,17 @@ export class ModalPagoSolicitudComponent implements OnInit {
   // Método para manejar los datos del formulario
   onFormDataSaved(formData: any): void {
     // Agregar el nuevo registro al array
-    console.log('Datos del formulario guardados:', formData);
-    console.log('===============================');
+    //console.log('Datos del formulario guardados:', formData);
     this.dataSource = [...this.dataSource, formData];
-    console.log('Todos los registros:', this.dataSource);
+    //console.log('Todos los registros:', this.dataSource);
     this.calculateTotalAcomulado();
   }
 
   calculateTotalAcomulado(): void {
-    console.log('Calculando total acomulado...');
-    console.log('Datos de la tabla:', this.dataSource);
+    //console.log('Calculando total acomulado...');
+    //console.log('Datos de la tabla:', this.dataSource);
     this.totalAcomulado = this.dataSource.reduce((sum, item) => sum + (parseFloat(item.valorPago) || 0), 0);
-    console.log('Total acomulado:', this.totalAcomulado);
+    //console.log('Total acomulado:', this.totalAcomulado);
   }
 
 
@@ -298,19 +294,17 @@ export class ModalPagoSolicitudComponent implements OnInit {
 executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): void {
     this.recaudacionService.postUpdateSolicitudActaEstadoCobrado(idSolicitudActos, estadoCobrado).subscribe({
       next: (response) => {
-        //console.log('Estado cobrado actualizado exitosamente:', response);
-        //this.toastr.success('Estado cobrado actualizado exitosamente.');
+        //console.log('Estado actualizado exitosamente:', response);
+        //this.toastr.success('Estado actualizado exitosamente.');
       },
       error: (error) => {
-        console.error('Error al actualizar estado cobrado:', error);
-        this.toastr.error('Error al actualizar estado cobrado.');
+        console.error('Error al actualizar estado:', error);
+        this.toastr.error('Error al actualizar estado.');
       }
     });
   }
 
   updateSolicitudActaEstadoCobrado(idSolicitudActos:number,estadoCobrado: number): void {
-    //const idSolicitudActos = this.dataSolicitud?.id || 0; // Obtener el ID de la solicitud desde los datos
-
     if (idSolicitudActos && estadoCobrado) {
       this.executeUpdateEstadoCobrado(idSolicitudActos, estadoCobrado);
     } else {
@@ -333,7 +327,6 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
   }
 
   saveRecaudacion(): void {
-    console.log('Guardando recaudación...', this.dataSource);
     const id = this.dataSolicitud?.id || 0; // Obtener el ID de la solicitud desde los datos
     const estadoCobradoItem = this.data.estadosCobro.find(
       (estado: any) => estado.nemonico === environment.ESTADO_PAGADO
@@ -362,23 +355,11 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
     }
   }
 
-/*   executeGetReporteAgendamientoSolicitudActoID(id: number): void {
-    this.recaudacionService.getReporteAgendamientoSolicitudActoID(id).subscribe({
-      next: (response) => {
-        console.log('Reporte Agendamiento obtenido:', response.data);
-      },
-      error: (error) => {
-        console.error('Error al obtener Reporte Agendamiento:', error);
-      }
-    });
-  } */
-
   executeGetReporteAgendamientoSolicitudActoID(id: number): void {
-    console.log('Consultando Solicitud Acto Actual');
+    //console.log('Consultando Solicitud Acto Actual');
     this.recaudacionService.getReporteAgendamientoSolicitudActoID(id).subscribe({
       next: (response) => {
         this.dataSolicitudVerificacion = response;
-        console.log('Primer registro del reporte:', this.dataSolicitudVerificacion);
       },
       error: (error) => {
         console.error('Error al obtener el primer registro del reporte:', error);

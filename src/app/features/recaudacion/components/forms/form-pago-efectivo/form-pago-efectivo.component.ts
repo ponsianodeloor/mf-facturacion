@@ -41,7 +41,6 @@ export class FormPagoEfectivoComponent {
   }
 
   private calcularValores(valorReal: any): void {
-    console.log('Valor Real Sakura:', valorReal);
     const valorRealNum = Number(valorReal) || 0;
 
     if (valorRealNum >= this.cantTotal) {
@@ -58,9 +57,9 @@ export class FormPagoEfectivoComponent {
   ngOnInit(): void {
     // Deshabilitar el campo valorPago desde el FormGroup para evitar errores con el atributo disabled
 
-    console.log('Datos recibidos del formulario padre:', this.data);
-    console.log('Cantidad Acomulada:', this.data.acomulado);
-    console.log('Cantidad Total:', this.data.total);
+    //console.log('Datos recibidos del formulario padre:', this.data);
+    //console.log('Cantidad Acomulada:', this.data.acomulado);
+    //console.log('Cantidad Total:', this.data.total);
     this.cantAcomulada = this.data.acomulado;
     this.cantTotal = Number(this.data.total);
 
@@ -70,18 +69,18 @@ export class FormPagoEfectivoComponent {
   }
 
   onSubmit(): void {
-    console.log('Formulario al enviar:', this.cantAcomulada);
+    //console.log('Formulario al enviar:', this.cantAcomulada);
     this.cantAcomulada= isNaN(Number(this.data.acomulado)) ? 0 : Number(this.data.acomulado)  +  (isNaN(Number(this.form.value.valorPago)) ? 0 : Number(this.form.value.valorPago));
-    console.log('Cantidad Acomulada actualizada:', this.cantAcomulada);
-    console.log('Cantidad Total:', this.cantTotal);
+    //console.log('Cantidad Acomulada actualizada:', this.cantAcomulada);
+    //console.log('Cantidad Total:', this.cantTotal);
 
     if (this.cantAcomulada > this.cantTotal) {
       console.warn('La cantidad ingresada excede el total.');
       this.toastr.error('La cantidad ingresada excede el total.');
       return;
     }
-    console.log('Formulario al enviar:', this.form.value);
-    console.log('Valor del campo Valor Pago:', this.form.value.valorPago);
+    //console.log('Formulario al enviar:', this.form.value);
+    //console.log('Valor del campo Valor Pago:', this.form.value.valorPago);
     if (this.form.valid) {
       const formData = {
         ...this.form.value,
