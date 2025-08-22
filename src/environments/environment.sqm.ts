@@ -53,7 +53,7 @@ export const environment = {
 
     //endpoints for MS_PESNOT_ACTO
   ENDPOINT_POST_PESNOT_ACTO_GENERATE_PDF: '/command/generate-pdf/recibo-recaudacion',
-
+  ENDPOINT_GET_PARAMETERS_BY_CODE: '/query/parametros_sistema/codigo',
   //VARIABLE O CONSTANTE
   V_TIPO_DEPOSITO: 'TIPO-DEPOSITO',
   V_BANCO: 'BANCOS',

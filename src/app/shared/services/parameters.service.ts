@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
 import {HttpClient} from "@angular/common/http";
-import {environment} from "../../../../../mf-solicitud-actos/src/environments/environment";
 import {Observable} from "rxjs";
-import {Parameters} from "../../../../../mf-solicitud-actos/src/app/shared/interface/parameters";
+import {environment} from "../../../environments/environment";
+import {Parameters} from "../interfaces/parameters";
 
 @Injectable({
   providedIn: 'root'
 })
 export class ParametersService {
-  private readonly serverPesnot = environment.MSSERVER_PESNOT;
-  private readonly msNotariasPesnotService = environment.MS_NOTARIAS_PESNOT_SERVICE ;
+  private readonly serverPesnot = environment.API_PESNOT;
+  private readonly msNotariasPesnotService = environment.NOTARIAS_SERVICE_PESNOT ;
   private readonly endpointGetparametersByCode = environment.ENDPOINT_GET_PARAMETERS_BY_CODE;
   private readonly date = environment.DATE;
 
