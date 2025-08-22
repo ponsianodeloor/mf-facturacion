@@ -235,7 +235,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
   onConfirm(): void {
     if (this.dataSolicitudTotal === this.totalAcomulado) {
       this.saveRecaudacion();
-      this.recaudacionService.generateComprobantePagoPdf(this.dataSolicitud?.id);
+
 
       this.dialogRef.close({
         confirmed: true,
@@ -317,11 +317,12 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
     this.recaudacionService.postSaveRecaudacion(payload).subscribe({
       next: (response) => {
         //console.log('Recaudación guardada exitosamente:', response);
+        this.recaudacionService.generateComprobantePagoPdf(this.dataSolicitud?.id);
         this.toastr.success('Recaudación guardada exitosamente.');
       },
       error: (error) => {
         console.error('Error al guardar recaudación:', error);
-        this.toastr.error('Error al guardar recaudación.');
+        this.toastr.error(error.message);
       }
     });
   }
@@ -349,6 +350,7 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
     if (id && estadoCobrado && payload.pagos.length > 0) {
       //console.log('Recaudación a guardar:', payload);
       this.executeSaveRecaudacion(payload);
+
     } else {
       console.error('Datos de recaudación no válidos:', payload);
       this.toastr.error('Datos de recaudación no válidos.');
