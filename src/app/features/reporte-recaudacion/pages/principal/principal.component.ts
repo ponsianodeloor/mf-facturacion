@@ -9,7 +9,7 @@ import {
 import { ColumnDefinition, TableSearchPaginated } from '../../../../shared/components/tabla-search/table';
 import {RecaudacionService} from "../../../../shared/services/recaudacion.service";
 import { response } from 'express';
-import {ValoresPagadosResponse, CajaNotariaDataResponse,ValoresPagadosFiltroFechaCaja} from '../../api/valores-pagados'
+import {CajaNotariaAllResponse,ValoresPagadosFiltroFechaCaja} from '../../api/valores-pagados'
 import { ToastrService } from "ngx-toastr";
 import * as XLSX from 'xlsx';
 import { CatalogoAuxiliarService } from '../../../../shared/services/catalogo-auxiliar.service';
@@ -32,8 +32,9 @@ export class PrincipalComponent implements OnInit{
   pageIndex: number = 0;
   searchQuery: string = '';
   cajaSearchCtrl = this.fb.control('');
-  cajasFiltrados: CajaNotariaDataResponse[] = [];
-  idNotaria: string;
+  cajasFiltrados: CajaNotariaAllResponse[] = [];
+  idNotaria: number;
+  idCajero: number;
   data: ValoresPagadosFiltroFechaCaja[] = [];
   tableParams: TableSearchPaginated = {
     page: 1,
@@ -50,16 +51,14 @@ export class PrincipalComponent implements OnInit{
   };
   dataSource: ValoresPagadosFiltroFechaCaja[] = [];
   displayedColumns: ColumnDefinition[] = [
-    { name: 'idSolicitudActos', type: 'string', header: 'Solicitud Acto' },
-    { name: 'idCatalagoMedioPago', type: 'string', header: 'Medio de Pago' },
+    { name: 'idSolicitudActos', type: 'number', header: 'Solicitud Acto' },
+    { name: 'idCatalagoMedioPago', type: 'number', header: 'Medio de Pago' },
     { name: 'valorPagado', type: 'currency', header: 'Valor Pagado' },
-    { name: 'fechaPago', type: 'date', header: 'Fecha de Pago' },
+    { name: 'fechaPago', type: 'string', header: 'Fecha de Pago' },
     { name: 'observacionPago', type: 'string', header: 'Observación' },
-    { name: 'tipoTransaccion', type: 'string', header: 'Tipo Transacción' },
     { name: 'idCatalogoBanco', type: 'number', header: 'Banco' },
-    { name: 'refTransferencia', type: 'string', header: 'Referencia Transferencia' },
-    { name: 'idCaja', type: 'number', header: 'Caja' },
-    { name: 'idOperacion', type: 'number', header: 'Operación' }
+    { name: 'referencia', type: 'string', header: 'Referencia' },
+    { name: 'nombre', type: 'string', header: 'Caja' },
   ];
   mediosPagoMap = new Map<number, string>();
   bancosMap = new Map<number, string>();
@@ -72,19 +71,14 @@ export class PrincipalComponent implements OnInit{
   ) {}
 
   ngOnInit(): void {
-
-    const userRaw = localStorage.getItem('userSelected');
-    if (userRaw) {
-      try {
-        this.idNotaria = JSON.parse(userRaw).idNotaria;
-      } catch {
-        this.toastr.error('No se pudo leer la notaría del usuario.');
-      }
-    }
-
+    this.obtenerIdNotaria();
+    this.obtenerIdCajero();
     this.form = this.fb.group({
-      fechaConsulta: [null, Validators.required],
-      caja: [null, Validators.required],
+      fechaRango: this.fb.group({
+        inicio: [null, Validators.required],
+        fin: [null, Validators.required],
+      }),
+      caja: [null],
     });
     this.obtenerCajas();
     this.catalogoAuxiliarService.getCatalogoAuxiliar('MEDIO-PAGO-SOLICITUD-ACTAS')
@@ -98,19 +92,24 @@ export class PrincipalComponent implements OnInit{
   }
 
   cargarDatos() {
-    const fecha = this.form.get('fechaConsulta')?.value;
+    const fechaInicio = this.form.get('fechaRango.inicio')?.value;
+    const fechaFin = this.form.get('fechaRango.fin')?.value;
     const idCaja = this.form.get('caja')?.value;
 
     const searchQuery: { [key: string]: string } = {};
 
-    if (fecha) {
-      const fechaFormateada = new Date(fecha).toISOString().slice(0, 10);
-      searchQuery['fechaPago'] = fechaFormateada;
+    if (fechaInicio && fechaFin) {
+      const fechaInicioFmt = new Date(fechaInicio).toISOString();
+      const fechaFinFmt = new Date(new Date(fechaFin).setHours(23, 59, 59, 999)).toISOString();
+      searchQuery['fechaInicial'] = fechaInicioFmt;
+      searchQuery['fechaFinal'] = fechaFinFmt;
     }
 
     if (idCaja !== null && idCaja !== undefined && idCaja !== '') {
       searchQuery['idCaja'] = idCaja;
     }
+
+    searchQuery['idCajero'] = this.idCajero.toString();
 
     this.tableParams.searchQuery = searchQuery;
 
@@ -125,17 +124,21 @@ export class PrincipalComponent implements OnInit{
         ...item,
         idCatalagoMedioPago: this.mediosPagoMap.get(Number(item.idCatalagoMedioPago)) || item.idCatalagoMedioPago,
         idCatalogoBanco: this.bancosMap.get(Number(item.idCatalogoBanco)) || item.idCatalogoBanco,
+        fechaPago: item.fechaPago ? (() => { const d = new Date(item.fechaPago); d.setUTCHours(d.getUTCHours()-5); return d.toISOString().slice(0,19).replace('T',' '); })() : ''
       }));
     });
   }
 
   limpiarFecha(event: Event): void {
     event.stopPropagation();
-    this.form.get('fechaConsulta')?.setValue(null);
+    this.form.get('fechaRango.inicio')?.setValue(null);
+    this.form.get('fechaRango.fin')?.setValue(null);
   }
 
   isButtonDisabled(): boolean {
-      return !this.form?.get('fechaConsulta')?.value && !this.form?.get('caja')?.value;
+    const inicio = this.form.get('fechaRango.inicio')?.value;
+    const fin = this.form.get('fechaRango.fin')?.value;
+    return !(inicio && fin);
   }
 
   processData() {
@@ -146,10 +149,11 @@ export class PrincipalComponent implements OnInit{
   }
 
   obtenerCajas(): void {
-    const idNotaria = this.idNotaria;
-    this.recaudacionService.getCajasReporte(idNotaria).subscribe(response => {
-      const todosOption = { idCaja: 0};
-      this.cajasFiltrados = [todosOption, ...response.data];
+    this.recaudacionService.getAllCajasNotaria(this.idNotaria).subscribe({
+      next: (response) => {
+        const todosOption = { id: 0};
+        this.cajasFiltrados = [todosOption, ...response];
+      },
     });
   }
 
@@ -158,7 +162,14 @@ export class PrincipalComponent implements OnInit{
       this.toastr.warning('No existen Registros para exportar');
       return;
     }
-    const worksheet = XLSX.utils.json_to_sheet(this.dataSource);
+    const dataToExport = this.dataSource.map(row => {
+    const filteredRow: any = {};
+    this.displayedColumns.forEach(col => {
+        filteredRow[col.header] = row[col.name];
+      });
+      return filteredRow;
+    });
+    const worksheet = XLSX.utils.json_to_sheet(dataToExport);
     const workbook = { Sheets: { 'Datos': worksheet }, SheetNames: ['Datos'] };
     const excelBuffer: any = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
 
@@ -176,7 +187,7 @@ export class PrincipalComponent implements OnInit{
   calcularTotalPagado(): number {
   return this.dataSource
     .filter(item => item.estado === 'A')
-    .reduce((acc, item) => acc + parseFloat(item.valorPagado), 0);
+    .reduce((acc, item) => acc + (isNaN(Number(item.valorPagado)) ? 0 : Number(item.valorPagado)), 0);
   }
 
   onPageChange(newTableParams: TableSearchPaginated){
@@ -191,5 +202,30 @@ export class PrincipalComponent implements OnInit{
       ...newTableParams
     }
     this.cargarDatos();
+  }
+
+  obtenerIdNotaria(): void {
+    try {
+      const userRaw = localStorage.getItem('userSelected');
+      if (userRaw) {
+        const user = JSON.parse(userRaw);
+        this.idNotaria = user.idNotaria || 0;
+      }
+    } catch (error) {
+        console.log('Error al obtener idNotaria', error);
+        this.idNotaria = 0;
+    }
+  }
+
+  obtenerIdCajero(): void {
+    try {
+      const idPersona = localStorage.getItem('idPersona');
+      if (idPersona) {
+        this.idCajero = Number(idPersona);
+      }
+    } catch (error){
+      console.log('Error al obtener idCajero', error);
+      this.idCajero = 0;
+    }
   }
 }

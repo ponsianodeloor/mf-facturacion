@@ -49,7 +49,7 @@ export const environment = {
 
   //endpoints for MS_GESTION_NOTARIAS_SERVIVCE
   ENDPOINT_GET_VALORES_PAGADOS_ALL: '/valores-pagados/all',
-  ENDPOINT_GET_VALORES_PAGADOS_FILTROS: '/valores-pagados/recaudacion/paginated',
+  ENDPOINT_GET_VALORES_PAGADOS_FILTROS: '/reporte-valores-pagados',
   //endpoints for MS_PESNOT_ACTO
   ENDPOINT_POST_PESNOT_ACTO_GENERATE_PDF: '/command/generate-pdf/recibo-recaudacion',
   ENDPOINT_GET_PARAMETERS_BY_CODE: '/pesnot/query/parametros_sistema/codigo',
