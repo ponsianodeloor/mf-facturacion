@@ -45,7 +45,7 @@ export class FormPagoTransferenciaComponent {
     this.cantTotal = Number(this.data.total);
 
     // Set default value for idCatalogoMedioPago
-    const defaultMedioPago = this.data.tipoPago.find((tipo: any) => tipo.nemonico === environment.PAGO_EFECTIVO)?.id;
+    const defaultMedioPago = this.data.tipoPago.find((tipo: any) => tipo.nemonico === environment.PAGO_TRANSFERENCIA)?.id;
     this.form.patchValue({ idCatalogoMedioPago: defaultMedioPago });
   }
 
