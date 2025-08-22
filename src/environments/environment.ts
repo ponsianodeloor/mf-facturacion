@@ -52,7 +52,7 @@ export const environment = {
   ENDPOINT_GET_VALORES_PAGADOS_FILTROS: '/valores-pagados/recaudacion/paginated',
   //endpoints for MS_PESNOT_ACTO
   ENDPOINT_POST_PESNOT_ACTO_GENERATE_PDF: '/command/generate-pdf/recibo-recaudacion',
-
+  ENDPOINT_GET_PARAMETERS_BY_CODE: '/query/parametros_sistema/codigo',
   ENDPOINT_GET_BY_NEMONICO_PADRE: '/by-nemonico-padre',
 
   //VARIABLE O CONSTANTE

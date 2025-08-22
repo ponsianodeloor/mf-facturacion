@@ -16,7 +16,7 @@ import Swal from 'sweetalert2';
 import {AperturaState} from '../../../../shared/interfaces/apertura-state';
 import {CedulaNotValidator} from "../../../../core/validator/cedulaNot.validator";
 import {ParametersService} from "../../../../shared/services/parameters.service";
-import {Parameters} from "../../../../../../../mf-solicitud-actos/src/app/shared/interface/parameters";
+import {Parameters} from "../../../../shared/interfaces/parameters";
 
 @Component({
   selector: 'app-principal',
