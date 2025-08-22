@@ -102,7 +102,7 @@
                 <!-- Columna derecha (carrito + estado) -->
                 <div class="d-flex align-items-center">
                   <button mat-icon-button color="black" (click)="openPagar(solicitud)" aria-label="Pagar"
-                    matTooltip="Recaudar" matTooltipPosition="above" class="me-2">
+                    matTooltip="Recaudar" matTooltipPosition="above" class="me-2" [disabled]="procesandoPago">
                     <mat-icon>point_of_sale</mat-icon>
                   </button>
 
