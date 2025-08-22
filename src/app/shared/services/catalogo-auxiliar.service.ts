@@ -9,14 +9,11 @@ import {AuxCatalogByFatherMnemonic} from "../interfaces/aux-catalog-by-father-mn
 })
 export class CatalogoAuxiliarService {
 
-  private apiUrl = environment.API_TELEMATICO + environment.MS_CATALOGO_AUXILIAR;
+  private apiUrl = environment.API_TELEMATICO + environment.MS_GESTION_NOTARIAS_SERVICE + environment.EP_CATALOGO_AUXILIAR;
 
   constructor(private http: HttpClient) { }
 
   getCatalogoAuxiliar(nemonico: string): Observable<AuxCatalogByFatherMnemonic[]> {
     return this.http.get <AuxCatalogByFatherMnemonic[]> (`${this.apiUrl}/by-nemonico-padre/${nemonico}`);
   }
-
-
-
 }

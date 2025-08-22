@@ -11,7 +11,7 @@ export class GestionNotariasService {
 
   private apiTelematico = environment.API_TELEMATICO;
   private msGestionNotariasService = environment.MS_GESTION_NOTARIAS_SERVICE;
-  private catalgoAuxiliar = environment.MS_CATALOGO_AUXILIAR;
+  private catalogoAuxiliar = environment.EP_CATALOGO_AUXILIAR;
 
   private endpointGetByNemonicoPadre = environment.ENDPOINT_GET_BY_NEMONICO_PADRE;
 
@@ -21,6 +21,6 @@ export class GestionNotariasService {
 
   getByMnemonicFather(fatherMnemonic: string): Observable<AuxCatalogByFatherMnemonic[]> {
     return this.http.get <AuxCatalogByFatherMnemonic[]>(
-      `${this.apiTelematico}${this.msGestionNotariasService}${this.catalgoAuxiliar}${this.endpointGetByNemonicoPadre}/${fatherMnemonic}`);
+      `${this.apiTelematico}${this.msGestionNotariasService}${this.catalogoAuxiliar}${this.endpointGetByNemonicoPadre}/${fatherMnemonic}`);
   }
 }
