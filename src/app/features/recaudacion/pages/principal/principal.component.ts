@@ -268,8 +268,8 @@ export class PrincipalComponent implements OnInit {
 
     if (estadoCobradoItem?.nemonico === environment.ESTADO_POR_COBRAR) {
       const dialogRef = this.dialog.open(ModalPagoSolicitudComponent, {
-        width: '60%',
-        height: '80%',
+        width: '80%',
+        height: '85%',
         disableClose: true,
         data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCajaAperturaCierre: this.id }
       });
@@ -291,8 +291,8 @@ export class PrincipalComponent implements OnInit {
 
       if (result.isConfirmed) {
         const dialogRef = this.dialog.open(ModalPagoSolicitudComponent, {
-          width: '60%',
-          height: '80%',
+          width: '80%',
+          height: '85%',
           disableClose: true,
           data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCajaAperturaCierre: this.id }
         });
@@ -301,7 +301,7 @@ export class PrincipalComponent implements OnInit {
           this.cargarSolicitudes();
         });
       } else {
-        this.toastr.info('Operación cancelada por el usuario.');
+        this.toastr.info('Operación cancelada.');
       }
 
     } else if (estadoCobradoItem?.nemonico === environment.ESTADO_PAGADO) {
