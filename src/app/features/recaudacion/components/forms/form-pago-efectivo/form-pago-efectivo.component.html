@@ -7,26 +7,56 @@
     <mat-card-content>
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
 
-        <!-- Primera fila: Valor Pago centrado -->
         <div class="form-row two-columns">
+
           <mat-form-field appearance="outline" class="required">
-            <mat-label>Valor Pago</mat-label>
+            <mat-label>Valor Efectivo</mat-label>
             <input
               appMoney
               matInput
-              formControlName="valorPago"
+              formControlName="valorReal"
               type="text"
-              placeholder="Ingrese el valor del pago"
+              placeholder="Ingrese el valor real"
             />
             <mat-icon matSuffix>attach_money</mat-icon>
-            <mat-error *ngIf="form.get('valorPago')?.hasError('required')"
-              >El valor del pago es requerido</mat-error
-            >
-            <mat-error *ngIf="form.get('valorPago')?.hasError('min')"
-              >El valor debe ser mayor o igual a 0</mat-error
-            >
+            <mat-error *ngIf="form.get('valorReal')?.hasError('required')"
+              >El valor real es requerido</mat-error>
+            <mat-error *ngIf="form.get('valorReal')?.hasError('min')"
+              >El valor debe ser mayor o igual a 0</mat-error>
+            <mat-error *ngIf="form.get('valorReal')?.hasError('insuficiente')"
+              >El valor efectivo debe ser mayor o igual al total a pagar</mat-error>
           </mat-form-field>
 
+          <mat-form-field appearance="outline" class="required">
+            <mat-label>Vuelto</mat-label>
+            <input
+              matInput
+              readonly="true"
+              formControlName="valorDiferencia"
+              type="text"
+              placeholder="0"
+            />
+            <mat-icon matSuffix>attach_money</mat-icon>
+          </mat-form-field>
+
+        </div>
+
+
+        <!-- Primera fila: Valor Pago centrado -->
+        <div class="form-row two-columns">
+<!--           <mat-form-field appearance="outline" class="required">
+            <mat-label>Valor Pago</mat-label>
+            <input
+              matInput
+              readonly="true"
+              formControlName="valorPago"
+              type="text"
+              placeholder="0"
+            />
+            <mat-icon matSuffix>attach_money</mat-icon>
+          </mat-form-field> -->
+        </div>
+        <div class="form-actions">
           <button
             mat-raised-button
             color="primary"
@@ -37,7 +67,6 @@
             OK
           </button>
         </div>
-
       </form>
     </mat-card-content>
   </mat-card>
