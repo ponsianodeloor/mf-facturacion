@@ -32,6 +32,7 @@ export class PrincipalComponent implements OnInit {
   cargando = false;
   totalPagadas = 0;
   totalRegistros = 0;
+  procesandoPago = false;
 
   itemBreadCrum: BreadcrumbItem[] = [
     { name: 'Home', active: false },
@@ -53,6 +54,8 @@ export class PrincipalComponent implements OnInit {
   id: number | null = null;
   fechaCrea: Date | null = null;
   total = 0;
+  puedeCerrarCaja = false;
+  recaudacionProceso: any = null;
 
   caja!: number;
   cajaSeleccionada = 0;
@@ -144,11 +147,25 @@ export class PrincipalComponent implements OnInit {
     return isNaN(d.getTime()) ? null : d;
   }
 
+  private cargarRecaudacionProceso(idAperturaCierre: number): void {
+    this.recaudacionService.getRecaudacionProceso(idAperturaCierre).subscribe({
+      next: (resp: any) => {
+        this.recaudacionProceso = resp?.data || null;
+        this.total = this.recaudacionProceso?.valor_total_general ?? 0;
+        this.puedeCerrarCaja = (this.recaudacionProceso?.total_registros ?? 0) > 0;
+      },
+      error: (err: any) => {
+        this.toastr.error('No se pudo obtener la recaudación del proceso.');
+        this.puedeCerrarCaja = false;
+      }
+    });
+  }
+
   datosCaja(): void {
     const { idNotaria, idPersona } = this.userSelected();
     this.idNotaria = idNotaria;
 
-    const payload = { idNotaria, idCajero: idPersona }; // <-- usa las variables, no this.idPersona
+    const payload = { idNotaria, idCajero: idPersona };
 
     this.recaudacionService.validarCajaAbierta(payload).subscribe({
       next: (resp: any) => {
@@ -166,6 +183,7 @@ export class PrincipalComponent implements OnInit {
         }
         this.id         = Number(c.id) || null;
         this.fechaCrea  = this.toDate(c.fechaAbre);
+        if (this.id) this.cargarRecaudacionProceso(this.id);
 
 
       },
@@ -258,56 +276,70 @@ export class PrincipalComponent implements OnInit {
 
 
   async openPagar(solicitud: ReporteAgendamiento): Promise<void> {
+    // Evitar múltiples ejecuciones simultáneas
+    if (this.procesandoPago) {
+      return;
+    }
 
+    this.procesandoPago = true;
 
-    const estadoCobradoActual = await this.executeGetEstadoCobroSolicitudActo(solicitud?.id);
+    try {
+      const estadoCobradoActual = await this.executeGetEstadoCobroSolicitudActo(solicitud?.id);
 
-    const estadoCobradoItem = this.estadosCobro.find(
-      (estado) => estado.id === estadoCobradoActual
-    );
+      const estadoCobradoItem = this.estadosCobro.find(
+        (estado) => estado.id === estadoCobradoActual
+      );
 
-    if (estadoCobradoItem?.nemonico === environment.ESTADO_POR_COBRAR) {
-      const dialogRef = this.dialog.open(ModalPagoSolicitudComponent, {
-        width: '60%',
-        height: '80%',
-        disableClose: true,
-        data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCaja: this.idCaja, idOperacion: this.idOperacion }
-      });
-      dialogRef.afterClosed().subscribe((res?: any) => {
-        if (res?.pagoRealizado === true || res === true) {
-        }
-        this.cargarSolicitudes();
-      });
-
-    } else if (estadoCobradoItem?.nemonico === environment.ESTADO_EN_PROCESO) {
-      const result = await Swal.fire({
-        title: '¿Está seguro?',
-        text: 'La solicitud está en proceso de pago. ¿Desea continuar?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Sí, continuar',
-        cancelButtonText: 'Cancelar'
-      });
-
-      if (result.isConfirmed) {
+      if (estadoCobradoItem?.nemonico === environment.ESTADO_POR_COBRAR) {
         const dialogRef = this.dialog.open(ModalPagoSolicitudComponent, {
-          width: '60%',
-          height: '80%',
+          width: '80%',
+          height: '85%',
           disableClose: true,
-          data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCaja: this.idCaja, idOperacion: this.idOperacion }
+          data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCajaAperturaCierre: this.id }
         });
-        dialogRef.afterClosed().subscribe(() => {
-
+        dialogRef.afterClosed().subscribe((res?: any) => {
+          if (res?.pagoRealizado === true || res === true) {
+          }
           this.cargarSolicitudes();
+          this.procesandoPago = false; // Liberar el flag cuando se cierre el modal
         });
-      } else {
-        this.toastr.info('Operación cancelada por el usuario.');
-      }
 
-    } else if (estadoCobradoItem?.nemonico === environment.ESTADO_PAGADO) {
-      this.toastr.warning('Esta solicitud ya fue pagada.');
-    } else {
-      this.toastr.error('Estado desconocido. No se puede abrir el modal.');
+      } else if (estadoCobradoItem?.nemonico === environment.ESTADO_EN_PROCESO) {
+        const result = await Swal.fire({
+          title: '¿Está seguro?',
+          text: 'La solicitud está en proceso de pago. ¿Desea continuar?',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Sí, continuar',
+          cancelButtonText: 'Cancelar'
+        });
+
+        if (result.isConfirmed) {
+          const dialogRef = this.dialog.open(ModalPagoSolicitudComponent, {
+            width: '80%',
+            height: '85%',
+            disableClose: true,
+            data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCajaAperturaCierre: this.id }
+          });
+          dialogRef.afterClosed().subscribe(() => {
+            this.cargarSolicitudes();
+            this.procesandoPago = false; // Liberar el flag cuando se cierre el modal
+          });
+        } else {
+          this.toastr.info('Operación cancelada.');
+          this.procesandoPago = false; // Liberar el flag si se cancela
+        }
+
+      } else if (estadoCobradoItem?.nemonico === environment.ESTADO_PAGADO) {
+        this.toastr.warning('Esta solicitud ya fue pagada.');
+        this.procesandoPago = false; // Liberar el flag
+      } else {
+        this.toastr.error('Estado desconocido. No se puede abrir el modal.');
+        this.procesandoPago = false; // Liberar el flag
+      }
+    } catch (error) {
+      this.procesandoPago = false; // Liberar el flag en caso de error
+      throw error;
     }
   }
 

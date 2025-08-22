@@ -40,6 +40,7 @@ export class RecaudacionService {
 
   private apiTeleCaja = environment.API_TELEMATICO + environment.MS_GESTION_NOTARIAS_SERVIVCE + environment.EP_CAJA_NOTARIA_TELE
   private apiTeleCajaAperturaCierra = environment.API_TELEMATICO + environment.MS_GESTION_NOTARIAS_SERVIVCE + environment.EP_CAJA_APERTURA_CIERRA
+  private apiTeleReporteAgendamiento  = environment.API_TELEMATICO + environment.MS_GESTION_NOTARIAS_SERVIVCE + environment.EP_RECAUDACION_PROCESO
 
   constructor(private http: HttpClient) { }
 
@@ -126,14 +127,14 @@ export class RecaudacionService {
     );
   }
 
-  getSolicitudActoDetalle(idSolicitudActos: number, page: number, size: number, sortBy: string, sortDirection: string,): Observable<SolicitudActoDetalle[]> {
+  getSolicitudActoDetalle(idSolicitudActos: number): Observable<SolicitudActoDetalle[]> {
 
     let params = new HttpParams()
       .set('idSolicitudActos', idSolicitudActos.toString())
-      .set('page', page.toString())
+/*       .set('page', page.toString())
       .set('size', size.toString())
       .set('sortBy', sortBy)
-      .set('sortDirection', sortDirection);
+      .set('sortDirection', sortDirection); */
 
     const url = `${this.apitelematico}${this.msSolicitudActoDetalle}${this.endpointGetSolicitudActoDetalle}`;
 
@@ -248,4 +249,8 @@ export class RecaudacionService {
     return this.http.get(`${this.apiTeleCajaAperturaCierra}/validar-caja-abierta/${idCaja}`);
   }
 
+
+  getRecaudacionProceso(idAperturaCierre: number): Observable<any> {
+    return this.http.get(`${this.apiTeleReporteAgendamiento}${idAperturaCierre}`);
+  }
 }

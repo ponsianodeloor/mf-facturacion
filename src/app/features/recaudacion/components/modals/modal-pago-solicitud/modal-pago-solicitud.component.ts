@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTableModule } from '@angular/material/table';
 import { CommonModule } from '@angular/common';
 import { CatalogoAuxiliarService } from '../../../../../shared/services/catalogo-auxiliar.service';
 import { RecaudacionService } from '../../../../../shared/services/recaudacion.service';
@@ -30,6 +31,7 @@ import { TablaSearchComponent } from "../../../../../shared/components/tabla-sea
     MatListModule,
     MatIconModule,
     MatProgressSpinnerModule,
+    MatTableModule,
     FormPagoEfectivoComponent,
     MatFormFieldModule,
     MatSelectModule,
@@ -64,7 +66,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
   displayedColumns: ColumnDefinition[] = [
       { name: 'tipoPago', type: 'string', header: 'Tipo' },
       { name: 'nombreBanco', type: 'string', header: 'Banco' },
-      { name: 'refTransferencia', type: 'string', header: 'Referencia' },
+      { name: 'referencia', type: 'string', header: 'Referencia' },
       { name: 'valorPago', type: 'currency', header: 'Valor' },
     ];
   tableParams!: TableSearchPaginated;
@@ -146,7 +148,6 @@ export class ModalPagoSolicitudComponent implements OnInit {
       next: (response) => {
         this.catalogoBancos = response;
         this.isLoading = false;
-        //console.log('Catalogo Bancos loaded:', this.catalogoBancos);
       },
       error: (error) => {
         console.error('Error al cargar el catálogo:', error);
@@ -170,12 +171,12 @@ export class ModalPagoSolicitudComponent implements OnInit {
 
   loadSolicitudActoDetalle(): void {
     const solicitudId = this.dataSolicitud?.id || 0; // Example parameter
-    const page = 1; // Default page
+/*     const page = 1; // Default page
     const size = 10; // Default size
     const sortBy = 'id'; // Example sorting field
     const sortDirection = 'desc'; // Example sorting direction
-
-    this.recaudacionService.getSolicitudActoDetalle(solicitudId, page, size, sortBy, sortDirection).subscribe({
+ */
+    this.recaudacionService.getSolicitudActoDetalle(solicitudId).subscribe({
       next: (response: any) => {
         //this.solicitudActoDetalles = response;
         //console.log('Solicitud Acto Detalle loaded:', response.data);
@@ -202,8 +203,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
 
   getTotal(): number {
     this.totalFactura = this.solicitudActoDetalles.reduce((sum, item) => sum + item.total, 0);
-    //this.totalFactura=200;
-    console.log('Total Factura:', this.totalFactura);
+    //console.log('Total Factura:', this.totalFactura);
     return this.totalFactura;
   }
 
@@ -211,26 +211,17 @@ export class ModalPagoSolicitudComponent implements OnInit {
     if (!dateString) return '';
 
     const date = new Date(dateString);
-    const diasSemana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+/*     const diasSemana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
     const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-
-    const diaSemana = diasSemana[date.getDay()];
+ */
+    const diaSemana = date.getDay();
     const dia = date.getDate();
-    const mes = meses[date.getMonth()];
+    const mes = date.getMonth();
     const ano = date.getFullYear();
 
-    return `${diaSemana}, ${mes} ${dia}, ${ano}`;
+    return `${dia}/${mes}/${ano}`;
   }
 
-  formatTimeToSpanish(dateString: string): string {
-    if (!dateString) return '';
-
-    const date = new Date(dateString);
-    const horas = date.getHours().toString().padStart(2, '0');
-    const minutos = date.getMinutes().toString().padStart(2, '0');
-
-    return `${horas}:${minutos}`;
-  }
 
   onClose(): void {
     const estadoCobradoItem = this.data.estadosCobro.find(
@@ -244,7 +235,7 @@ export class ModalPagoSolicitudComponent implements OnInit {
   onConfirm(): void {
     if (this.dataSolicitudTotal === this.totalAcomulado) {
       this.saveRecaudacion();
-      this.recaudacionService.generateComprobantePagoPdf(this.dataSolicitud?.id);
+
 
       this.dialogRef.close({
         confirmed: true,
@@ -261,14 +252,16 @@ export class ModalPagoSolicitudComponent implements OnInit {
   onFormDataSaved(formData: any): void {
     // Agregar el nuevo registro al array
     //console.log('Datos del formulario guardados:', formData);
-    //console.log('===============================');
     this.dataSource = [...this.dataSource, formData];
     //console.log('Todos los registros:', this.dataSource);
     this.calculateTotalAcomulado();
   }
 
   calculateTotalAcomulado(): void {
+    //console.log('Calculando total acomulado...');
+    //console.log('Datos de la tabla:', this.dataSource);
     this.totalAcomulado = this.dataSource.reduce((sum, item) => sum + (parseFloat(item.valorPago) || 0), 0);
+    //console.log('Total acomulado:', this.totalAcomulado);
   }
 
 
@@ -301,19 +294,17 @@ export class ModalPagoSolicitudComponent implements OnInit {
 executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): void {
     this.recaudacionService.postUpdateSolicitudActaEstadoCobrado(idSolicitudActos, estadoCobrado).subscribe({
       next: (response) => {
-        //console.log('Estado cobrado actualizado exitosamente:', response);
-        this.toastr.success('Estado cobrado actualizado exitosamente.');
+        //console.log('Estado actualizado exitosamente:', response);
+        //this.toastr.success('Estado actualizado exitosamente.');
       },
       error: (error) => {
-        console.error('Error al actualizar estado cobrado:', error);
-        this.toastr.error('Error al actualizar estado cobrado.');
+        console.error( error);
+        //this.toastr.error('Error al actualizar estado.');
       }
     });
   }
 
   updateSolicitudActaEstadoCobrado(idSolicitudActos:number,estadoCobrado: number): void {
-    //const idSolicitudActos = this.dataSolicitud?.id || 0; // Obtener el ID de la solicitud desde los datos
-
     if (idSolicitudActos && estadoCobrado) {
       this.executeUpdateEstadoCobrado(idSolicitudActos, estadoCobrado);
     } else {
@@ -326,17 +317,17 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
     this.recaudacionService.postSaveRecaudacion(payload).subscribe({
       next: (response) => {
         //console.log('Recaudación guardada exitosamente:', response);
+        this.recaudacionService.generateComprobantePagoPdf(this.dataSolicitud?.id);
         this.toastr.success('Recaudación guardada exitosamente.');
       },
       error: (error) => {
         console.error('Error al guardar recaudación:', error);
-        this.toastr.error('Error al guardar recaudación.');
+        this.toastr.error(error.message);
       }
     });
   }
 
   saveRecaudacion(): void {
-    console.log('Guardando recaudación...', this.dataSource);
     const id = this.dataSolicitud?.id || 0; // Obtener el ID de la solicitud desde los datos
     const estadoCobradoItem = this.data.estadosCobro.find(
       (estado: any) => estado.nemonico === environment.ESTADO_PAGADO
@@ -346,42 +337,31 @@ executeUpdateEstadoCobrado(idSolicitudActos: number, estadoCobrado: number): voi
     const payload: PagoSolicitudActaRequest = {
       id,
       estadoCobrado,
-      idCaja: this.data.idCaja || 1, // Si viene undefined se pone 1
-      idOperacion: this.data.idOperacion || 1, // Si viene undefined se pone 1
+      idCajaAperturaCierre: this.data.idCajaAperturaCierre || 1, // Si viene undefined se pone 1
+
       pagos: this.dataSource.map(item => ({
         valorPagado: item.valorPago,
         idCatalogoMedioPago: item.idCatalogoMedioPago,
         idCatalogoBanco: item.idCatalogoBanco,
-        refTransferencia: item.refTransferencia
+        referencia: item.referencia
       }))
     };
 
     if (id && estadoCobrado && payload.pagos.length > 0) {
       //console.log('Recaudación a guardar:', payload);
       this.executeSaveRecaudacion(payload);
+
     } else {
       console.error('Datos de recaudación no válidos:', payload);
       this.toastr.error('Datos de recaudación no válidos.');
     }
   }
 
-/*   executeGetReporteAgendamientoSolicitudActoID(id: number): void {
-    this.recaudacionService.getReporteAgendamientoSolicitudActoID(id).subscribe({
-      next: (response) => {
-        console.log('Reporte Agendamiento obtenido:', response.data);
-      },
-      error: (error) => {
-        console.error('Error al obtener Reporte Agendamiento:', error);
-      }
-    });
-  } */
-
   executeGetReporteAgendamientoSolicitudActoID(id: number): void {
-    console.log('Consultando Solicitud Acto Actual');
+    //console.log('Consultando Solicitud Acto Actual');
     this.recaudacionService.getReporteAgendamientoSolicitudActoID(id).subscribe({
       next: (response) => {
         this.dataSolicitudVerificacion = response;
-        console.log('Primer registro del reporte:', this.dataSolicitudVerificacion);
       },
       error: (error) => {
         console.error('Error al obtener el primer registro del reporte:', error);

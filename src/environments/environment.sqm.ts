@@ -35,6 +35,7 @@ export const environment = {
 
   EP_CAJA_NOTARIA_TELE: '/caja-notaria',
   EP_CAJA_APERTURA_CIERRA: '/caja-apertura-cierre',
+  EP_RECAUDACION_PROCESO:'/solicitud_actos/recaudacion-proceso/',
 
   //ENDPOINTS
   ENDPOINT_REPORTE_AGENDAMIENTO: '/reporte-agendamiento-recaudacion',
@@ -49,7 +50,7 @@ export const environment = {
 
   //endpoints for MS_GESTION_NOTARIAS_SERVIVCE
   ENDPOINT_GET_VALORES_PAGADOS_ALL: '/valores-pagados/all',
-  ENDPOINT_GET_VALORES_PAGADOS_FILTROS: '/valores-pagados/recaudacion/paginated',
+  ENDPOINT_GET_VALORES_PAGADOS_FILTROS: '/reporte-valores-pagados',
 
     //endpoints for MS_PESNOT_ACTO
   ENDPOINT_POST_PESNOT_ACTO_GENERATE_PDF: '/command/generate-pdf/recibo-recaudacion',

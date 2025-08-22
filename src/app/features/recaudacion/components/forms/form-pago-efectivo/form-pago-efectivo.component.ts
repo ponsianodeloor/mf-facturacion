@@ -22,23 +22,44 @@ export class FormPagoEfectivoComponent {
   @Output() formDataSaved = new EventEmitter<any>();
   cantAcomulada: number = 0;
   cantTotal: number = 0;
-
   form: FormGroup;
 
-  constructor(private fb: FormBuilder,private toastr: ToastrService) {
+  constructor(private fb: FormBuilder, private toastr: ToastrService) {
     this.form = this.fb.group({
       valorPago: [null, [Validators.required, Validators.min(0)]],
       idCatalogoMedioPago: [null],
       idCatalogoBanco: [null],
-      refTransferencia: [null]
+      referencia: [null],
+      valorReal: [null, [Validators.required, Validators.min(0)]],
+      valorDiferencia: [null]
     });
 
+    // Suscribirse a cambios en valorReal
+    this.form.get('valorReal')?.valueChanges.subscribe((valorReal) => {
+      this.calcularValores(valorReal);
+    });
+  }
+
+  private calcularValores(valorReal: any): void {
+    const valorRealNum = Number(valorReal) || 0;
+
+    if (valorRealNum >= this.cantTotal) {
+      // Si el valor ingresado es mayor o igual al total
+  this.form.get('valorDiferencia')?.setValue(Number((valorRealNum - this.cantTotal).toFixed(2)));
+      this.form.get('valorPago')?.setValue(this.cantTotal);
+    } else {
+      // Si el valor ingresado es menor al total, mostrar mensaje de error
+      this.form.get('valorDiferencia')?.setValue(0);
+      this.form.get('valorPago')?.setValue(valorRealNum);
+    }
   }
 
   ngOnInit(): void {
-    console.log('Datos recibidos del formulario padre:', this.data);
-    console.log('Cantidad Acomulada:', this.data.acomulado);
-    console.log('Cantidad Total:', this.data.total);
+    // Deshabilitar el campo valorPago desde el FormGroup para evitar errores con el atributo disabled
+
+    //console.log('Datos recibidos del formulario padre:', this.data);
+    //console.log('Cantidad Acomulada:', this.data.acomulado);
+    //console.log('Cantidad Total:', this.data.total);
     this.cantAcomulada = this.data.acomulado;
     this.cantTotal = Number(this.data.total);
 
@@ -48,15 +69,18 @@ export class FormPagoEfectivoComponent {
   }
 
   onSubmit(): void {
+    //console.log('Formulario al enviar:', this.cantAcomulada);
     this.cantAcomulada= isNaN(Number(this.data.acomulado)) ? 0 : Number(this.data.acomulado)  +  (isNaN(Number(this.form.value.valorPago)) ? 0 : Number(this.form.value.valorPago));
-    console.log('Cantidad Acomulada actualizada:', this.cantAcomulada);
-    console.log('Cantidad Total:', this.cantTotal);
+    //console.log('Cantidad Acomulada actualizada:', this.cantAcomulada);
+    //console.log('Cantidad Total:', this.cantTotal);
+
     if (this.cantAcomulada > this.cantTotal) {
       console.warn('La cantidad ingresada excede el total.');
       this.toastr.error('La cantidad ingresada excede el total.');
       return;
     }
-
+    //console.log('Formulario al enviar:', this.form.value);
+    //console.log('Valor del campo Valor Pago:', this.form.value.valorPago);
     if (this.form.valid) {
       const formData = {
         ...this.form.value,
