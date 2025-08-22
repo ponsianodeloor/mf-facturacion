@@ -165,7 +165,7 @@
         mat-raised-button
         color="primary"
         (click)="cerrarCaja()"
-        matTooltip="Debe existir al menos una solicitud pagada para cerrar la caja">
+        [disabled]="!puedeCerrarCaja">
         <mat-icon>lock</mat-icon>
         Cerrar caja
       </button>

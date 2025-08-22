@@ -35,7 +35,7 @@ export const environment = {
 
   EP_CAJA_NOTARIA_TELE: '/caja-notaria',
   EP_CAJA_APERTURA_CIERRA: '/caja-apertura-cierre',
-
+  EP_RECAUDACION_PROCESO:'/solicitud_actos/recaudacion-proceso/',
 
   //ENDPOINTS
   ENDPOINT_REPORTE_AGENDAMIENTO: '/reporte-agendamiento-recaudacion',
