@@ -214,6 +214,10 @@ export class RecaudacionService {
     return this.http.patch(`${this.apiTeleCaja}/${id}/toggle-status`, { toogle });
   }
 
+  deleteCajaNotaria(id: number): Observable<any> {
+    return this.http.delete(`${this.apiTeleCaja}/${id}`);
+  }
+
   getListNotOpen(idNotaria: number): Observable<any> {
     const params = new HttpParams()
       .set('idNotaria', idNotaria.toString());
