@@ -1,8 +1,7 @@
 export interface PagoSolicitudActaRequest {
   id: number;
   estadoCobrado: number;
-  idCaja: number;
-  idOperacion: number;
+  idCajaAperturaCierre: number;
   pagos: DetalleValoresPagados[];
 }
 
