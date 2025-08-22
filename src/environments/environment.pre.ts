@@ -51,7 +51,7 @@ export const environment = {
   //endpoints for MS_GESTION_NOTARIAS_SERVIVCE
   ENDPOINT_GET_VALORES_PAGADOS_ALL: '/valores-pagados/all',
   ENDPOINT_GET_VALORES_PAGADOS_FILTROS: '/valores-pagados/recaudacion/paginated',
-  ENDPOINT_GET_PARAMETERS_BY_CODE: '/query/parametros_sistema/codigo',
+  ENDPOINT_GET_PARAMETERS_BY_CODE: '/pesnot/query/parametros_sistema/codigo',
   //endpoints for MS_PESNOT_ACTO
   ENDPOINT_POST_PESNOT_ACTO_GENERATE_PDF: '/command/generate-pdf/recibo-recaudacion',
 
@@ -73,5 +73,5 @@ export const environment = {
   PAGO_EFECTIVO: "EFECTIVO-S",
   PAGO_TARJETA: "TARJETA-S",
   PAGO_TRANSFERENCIA: "TRANSFERENCIA-S",
-  DATE: 'FECHA_FACTURA',
+  DATE_FACTURA: 'FECHA_FACTURA',
 };
