@@ -11,7 +11,7 @@ export class ParametersService {
   private readonly serverPesnot = environment.API_PESNOT;
   private readonly msNotariasPesnotService = environment.NOTARIAS_SERVICE_PESNOT ;
   private readonly endpointGetparametersByCode = environment.ENDPOINT_GET_PARAMETERS_BY_CODE;
-  private readonly date = environment.DATE;
+  private readonly date = environment.DATE_FACTURA;
 
   constructor(
     private http: HttpClient

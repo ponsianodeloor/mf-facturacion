@@ -162,13 +162,10 @@ export class PrincipalComponent implements OnInit {
         if (!c) {
           this.id = null;
           this.fechaCrea = null;
-          this.nombreCaja = '';
           return;
         }
-
         this.id         = Number(c.id) || null;
         this.fechaCrea  = this.toDate(c.fechaAbre);
-        this.nombreCaja = c.caja?.nombre ?? '';
 
 
       },
