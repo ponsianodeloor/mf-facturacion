@@ -11,7 +11,7 @@ import {
   MatColumnDef,
   MatHeaderCell,
   MatHeaderCellDef, MatHeaderRow, MatHeaderRowDef,
-  MatRow,
+  MatRow, MatRowDef,
   MatTable
 } from "@angular/material/table";
 import {MatFormField} from "@angular/material/form-field";
@@ -40,7 +40,8 @@ import {MatDivider} from "@angular/material/divider";
     MatHeaderRow,
     MatButton,
     MatHeaderRowDef,
-    MatDivider
+    MatDivider,
+    MatRowDef
   ],
   templateUrl: './close-account-cash-form.component.html',
   styleUrl: './close-account-cash-form.component.scss'
@@ -83,28 +84,6 @@ export class CloseAccountCashFormComponent implements OnInit {
     }
   }
 
-  async initForm() {
-    await this.getCatalogs();
-    this.form = this.fb.group({
-      coins: this.fb.array([]),
-      bills: this.fb.array([])
-    });
-    //this.loadDenominations();
-  }
-
-  async getCatalogs(): Promise<void> {
-    try {
-      await Promise.all([
-        this.getByMnemonicFatherAsync(this.mnemonicDenominationCoin),
-        this.getByMnemonicFatherAsync(this.mnemonicDenominationDollar),
-      ]);
-      this.tryBuildForm();
-    } catch (err) {
-      // ya se mostró el toastr en getByMnemonicFatherAsync
-      console.error('Error en getCatalogs:', err);
-    }
-  }
-
   orderMnemonicFather(auxCatalog: AuxCatalogByFatherMnemonic[]): AuxCatalogByFatherMnemonic[] {
     return [...auxCatalog].sort((a, b) => a.orden - b.orden);
   }
@@ -128,12 +107,16 @@ export class CloseAccountCashFormComponent implements OnInit {
     });
   }
 
-  /**
-   * Construye el formulario una sola vez, cuando ambos catálogos tengan datos.
-   */
-  private tryBuildForm(): void {
-    if (this.form) return;
-    if (!this.denominationCoinData.length || !this.denominationDollarData.length) return;
+  private async initForm(): Promise<void> {
+    try {
+      await Promise.all([
+        this.getByMnemonicFatherAsync(this.mnemonicDenominationCoin),
+        this.getByMnemonicFatherAsync(this.mnemonicDenominationDollar),
+      ]);
+    } catch (err) {
+      // ya se mostró el toastr en getByMnemonicFatherAsync
+      console.error('Error al cargar catálogos:', err);
+    }
 
     this.form = this.fb.group({
       coins: this.fb.array(
