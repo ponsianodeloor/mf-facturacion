@@ -32,6 +32,7 @@ export class PrincipalComponent implements OnInit {
   cargando = false;
   totalPagadas = 0;
   totalRegistros = 0;
+  procesandoPago = false;
 
   itemBreadCrum: BreadcrumbItem[] = [
     { name: 'Home', active: false },
@@ -258,56 +259,70 @@ export class PrincipalComponent implements OnInit {
 
 
   async openPagar(solicitud: ReporteAgendamiento): Promise<void> {
+    // Evitar múltiples ejecuciones simultáneas
+    if (this.procesandoPago) {
+      return;
+    }
 
+    this.procesandoPago = true;
 
-    const estadoCobradoActual = await this.executeGetEstadoCobroSolicitudActo(solicitud?.id);
+    try {
+      const estadoCobradoActual = await this.executeGetEstadoCobroSolicitudActo(solicitud?.id);
 
-    const estadoCobradoItem = this.estadosCobro.find(
-      (estado) => estado.id === estadoCobradoActual
-    );
+      const estadoCobradoItem = this.estadosCobro.find(
+        (estado) => estado.id === estadoCobradoActual
+      );
 
-    if (estadoCobradoItem?.nemonico === environment.ESTADO_POR_COBRAR) {
-      const dialogRef = this.dialog.open(ModalPagoSolicitudComponent, {
-        width: '80%',
-        height: '85%',
-        disableClose: true,
-        data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCajaAperturaCierre: this.id }
-      });
-      dialogRef.afterClosed().subscribe((res?: any) => {
-        if (res?.pagoRealizado === true || res === true) {
-        }
-        this.cargarSolicitudes();
-      });
-
-    } else if (estadoCobradoItem?.nemonico === environment.ESTADO_EN_PROCESO) {
-      const result = await Swal.fire({
-        title: '¿Está seguro?',
-        text: 'La solicitud está en proceso de pago. ¿Desea continuar?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Sí, continuar',
-        cancelButtonText: 'Cancelar'
-      });
-
-      if (result.isConfirmed) {
+      if (estadoCobradoItem?.nemonico === environment.ESTADO_POR_COBRAR) {
         const dialogRef = this.dialog.open(ModalPagoSolicitudComponent, {
           width: '80%',
           height: '85%',
           disableClose: true,
           data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCajaAperturaCierre: this.id }
         });
-        dialogRef.afterClosed().subscribe(() => {
-
+        dialogRef.afterClosed().subscribe((res?: any) => {
+          if (res?.pagoRealizado === true || res === true) {
+          }
           this.cargarSolicitudes();
+          this.procesandoPago = false; // Liberar el flag cuando se cierre el modal
         });
-      } else {
-        this.toastr.info('Operación cancelada.');
-      }
 
-    } else if (estadoCobradoItem?.nemonico === environment.ESTADO_PAGADO) {
-      this.toastr.warning('Esta solicitud ya fue pagada.');
-    } else {
-      this.toastr.error('Estado desconocido. No se puede abrir el modal.');
+      } else if (estadoCobradoItem?.nemonico === environment.ESTADO_EN_PROCESO) {
+        const result = await Swal.fire({
+          title: '¿Está seguro?',
+          text: 'La solicitud está en proceso de pago. ¿Desea continuar?',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Sí, continuar',
+          cancelButtonText: 'Cancelar'
+        });
+
+        if (result.isConfirmed) {
+          const dialogRef = this.dialog.open(ModalPagoSolicitudComponent, {
+            width: '80%',
+            height: '85%',
+            disableClose: true,
+            data: { dataSolicitud: solicitud, estadosCobro: this.estadosCobro, idCajaAperturaCierre: this.id }
+          });
+          dialogRef.afterClosed().subscribe(() => {
+            this.cargarSolicitudes();
+            this.procesandoPago = false; // Liberar el flag cuando se cierre el modal
+          });
+        } else {
+          this.toastr.info('Operación cancelada.');
+          this.procesandoPago = false; // Liberar el flag si se cancela
+        }
+
+      } else if (estadoCobradoItem?.nemonico === environment.ESTADO_PAGADO) {
+        this.toastr.warning('Esta solicitud ya fue pagada.');
+        this.procesandoPago = false; // Liberar el flag
+      } else {
+        this.toastr.error('Estado desconocido. No se puede abrir el modal.');
+        this.procesandoPago = false; // Liberar el flag
+      }
+    } catch (error) {
+      this.procesandoPago = false; // Liberar el flag en caso de error
+      throw error;
     }
   }
 
