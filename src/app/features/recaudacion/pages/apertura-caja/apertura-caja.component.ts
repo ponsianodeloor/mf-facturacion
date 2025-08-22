@@ -25,15 +25,18 @@ export class AperturaCajaComponent implements OnInit {
   totalBilletes: number = 0;
   totalGeneral: number = 0;
   cajaSeleccionada: any = "";
+  now_date = new Date().toLocaleDateString('es-ES', {day: '2-digit', month: '2-digit', year: 'numeric'});
+
+  // Columnas para cdk-table
+  displayedColumnsMonedas: string[] = ['denominacion', 'cantidad', 'subtotal'];
+  displayedColumnsBilletes: string[] = ['denominacion', 'cantidad', 'subtotal'];
 
   constructor(
     private router: Router,
     private recaudacionService: RecaudacionService,
     private toastr: ToastrService,
     private catalogoAuxiliarService: CatalogoAuxiliarService
-  ) {
-
-  }
+  ) {}
 
   ngOnInit(): void {
     this.obtenerIdNotaria();
@@ -113,6 +116,7 @@ export class AperturaCajaComponent implements OnInit {
   cargarCatalogoDeMonedaBillete(): void {
     this.catalogoAuxiliarService.getCatalogoAuxiliar(environment.V_MONEY_DENOMINACIONES_MONEDA).subscribe({
       next: (value) => {
+        value.sort((a, b) => a.orden - b.orden);
         this.monedas = value;
       },
       error: (err) => {
@@ -121,6 +125,7 @@ export class AperturaCajaComponent implements OnInit {
     });
     this.catalogoAuxiliarService.getCatalogoAuxiliar(environment.V_MONEY_DENOMINACIONES_BILLETE).subscribe({
       next: (value) => {
+        value.sort((a, b) => a.orden - b.orden);
         this.billetes = value;
       },
       error: (err) => {
