@@ -115,15 +115,15 @@ export class PrincipalComponent implements OnInit {
   }
 
   deleteCaja(caja: Caja): void {
-    this.recaudacionService.deleteCajaNotaria(caja.id).subscribe(
-      (result: any) => {
-        if (result.status === 200) {
-          this.toastr.success('Caja eliminada correctamente', 'Success');
-          this.getData();
-        }else {
-          this.toastr.error('Error al eliminar la caja', 'Error');
-        }
-      }
+    this.recaudacionService.deleteCajaNotaria(caja.id).subscribe({
+      next: (result: any) => {
+        this.toastr.success(result.message);
+        this.getData();
+      },
+      error: (err) =>{
+        this.toastr.warning(err.details)
+      },
+    }
     );
   }
 }
