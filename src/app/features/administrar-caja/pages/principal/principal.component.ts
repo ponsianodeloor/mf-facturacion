@@ -4,6 +4,7 @@ import { ColumnDefinition, TableSearchPaginated } from '../../../../shared/compo
 import { CajaDialogService } from '../../services/caja-dialog.service';
 import { Caja } from '../../api/caja';
 import { RecaudacionService } from '../../../../shared/services/recaudacion.service';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-principal',
@@ -12,7 +13,7 @@ import { RecaudacionService } from '../../../../shared/services/recaudacion.serv
 })
 export class PrincipalComponent implements OnInit {
 
-  constructor(private cajaDialogService: CajaDialogService, private recaudacionService: RecaudacionService) {}
+  constructor(private cajaDialogService: CajaDialogService, private recaudacionService: RecaudacionService, private toastr: ToastrService) {}
 
   data: any[] = [];
 
@@ -59,6 +60,13 @@ export class PrincipalComponent implements OnInit {
       name: 'estado',
       header: 'Estado',
       type: 'string'
+    },
+    {
+      name: 'action2',
+      header: 'Eliminar Caja',
+      type: 'action',
+      actions: 'delete',
+      width: '150px'
     }
   ];
 
@@ -96,8 +104,26 @@ export class PrincipalComponent implements OnInit {
   }
 
   onSelectRow(event: any){
-    if(event.action === 'edit'){
-      this.openEditCajaDialog(event.row);
+    switch(event.action){
+      case 'edit':
+        this.openEditCajaDialog(event.row);
+        break;
+      case 'delete':
+        this.deleteCaja(event.row);
+        break;
     }
+  }
+
+  deleteCaja(caja: Caja): void {
+    this.recaudacionService.deleteCajaNotaria(caja.id).subscribe({
+      next: (result: any) => {
+        this.toastr.success(result.message);
+        this.getData();
+      },
+      error: (err) =>{
+        this.toastr.warning(err.details)
+      },
+    }
+    );
   }
 }

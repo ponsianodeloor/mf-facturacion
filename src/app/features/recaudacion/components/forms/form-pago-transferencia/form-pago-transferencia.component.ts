@@ -33,27 +33,25 @@ export class FormPagoTransferenciaComponent {
       valorPago: [null, [Validators.required, Validators.min(0)]],
       idCatalogoMedioPago: [null],
       idCatalogoBanco: [null, Validators.required],
-      refTransferencia: [null, [Validators.required, Validators.maxLength(50)]]
+      referencia: [null, [Validators.required, Validators.maxLength(50)]]
     });
   }
 
     ngOnInit(): void {
     this.catalogoBancos = this.data.catalogoBancos;
-    //console.log('Catalogo Bancos recibidos:', this.catalogoBancos);
-    //console.log('Input data recibida Formulario transferencia:', this.data);
-    console.log('Datos recibidos del formulario padre:', this.data);
-    console.log('Cantidad Acomulada:', this.data.acomulado);
+    //console.log('Datos recibidos del formulario padre:', this.data);
+    //console.log('Cantidad Acomulada:', this.data.acomulado);
     this.cantAcomulada = this.data.acomulado;
     this.cantTotal = Number(this.data.total);
 
     // Set default value for idCatalogoMedioPago
-    const defaultMedioPago = this.data.tipoPago.find((tipo: any) => tipo.nemonico === environment.PAGO_EFECTIVO)?.id;
+    const defaultMedioPago = this.data.tipoPago.find((tipo: any) => tipo.nemonico === environment.PAGO_TRANSFERENCIA)?.id;
     this.form.patchValue({ idCatalogoMedioPago: defaultMedioPago });
   }
 
   onSubmit(): void {
     this.cantAcomulada= isNaN(Number(this.data.acomulado)) ? 0 : Number(this.data.acomulado)  +  (isNaN(Number(this.form.value.valorPago)) ? 0 : Number(this.form.value.valorPago));
-    console.log('Cantidad Acomulada actualizada:', this.cantAcomulada);
+    //console.log('Cantidad Acomulada actualizada:', this.cantAcomulada);
 
     if (this.cantAcomulada > this.cantTotal) {
       console.warn('La cantidad ingresada excede el total.');

@@ -1,5 +1,5 @@
 <div class="breadrum">
-    <app-breadcrums [breadcrumbItems]="itemBreadCrum"></app-breadcrums>
+  <app-breadcrums [breadcrumbItems]="itemBreadCrum"></app-breadcrums>
 </div>
 
 <div class="content_body" [class.has-selection]="cajaSeleccionada">
@@ -12,12 +12,7 @@
         <mat-option [value]="caja.id">{{caja.nombre}}</mat-option>
         }
       </mat-select>
-      <button
-        *ngIf="cajaSeleccionada"
-        matSuffix
-        mat-icon-button
-        (click)="limpiarSeleccion()"
-        class="clear-button"
+      <button *ngIf="cajaSeleccionada" matSuffix mat-icon-button (click)="limpiarSeleccion()" class="clear-button"
         type="button">
         <mat-icon>close</mat-icon>
       </button>
@@ -27,11 +22,7 @@
       <h2>Total General: <span class="total-general-amount">$0.00</span></h2>
     </div>
 
-    <button
-      *ngIf="cajaSeleccionada"
-      mat-raised-button
-      class="abrir-caja-btn"
-      (click)="abrirCaja()">
+    <button *ngIf="cajaSeleccionada" mat-raised-button class="abrir-caja-btn" (click)="abrirCaja()">
       Abrir Caja
     </button>
   </div>
@@ -50,23 +41,17 @@
             </td>
           </ng-container>
 
-                     <!-- Cantidad Column -->
-           <ng-container cdkColumnDef="cantidad">
-             <th cdk-header-cell *cdkHeaderCellDef> Cantidad </th>
-             <td cdk-cell *cdkCellDef="let moneda">
-               <mat-form-field appearance="outline" class="cantidad-field">
-                 <input
-                   appNumerico
-                   matInput
-                   type="number"
-                   min="0"
-                   class="cantidad-moneda"
-                   [id]="'cantidad-moneda-' + moneda.id"
-                   (input)="calcularTotalMonedas()"
-                   placeholder="0">
-               </mat-form-field>
-             </td>
-           </ng-container>
+          <!-- Cantidad Column -->
+          <ng-container cdkColumnDef="cantidad">
+            <th cdk-header-cell *cdkHeaderCellDef> Cantidad </th>
+            <td cdk-cell *cdkCellDef="let moneda">
+              <mat-form-field appearance="outline" class="cantidad-field">
+                <input appNumerico matInput type="number" min="0" class="cantidad-moneda"
+                  [id]="'cantidad-moneda-' + moneda.id" (input)="calcularTotalMonedas()"
+                  (paste)="$event.preventDefault()" (contextmenu)="$event.preventDefault()" placeholder="0">
+              </mat-form-field>
+            </td>
+          </ng-container>
 
           <!-- Subtotal Column -->
           <ng-container cdkColumnDef="subtotal">
@@ -100,23 +85,17 @@
             </td>
           </ng-container>
 
-                     <!-- Cantidad Column -->
-           <ng-container cdkColumnDef="cantidad">
-             <th cdk-header-cell *cdkHeaderCellDef> Cantidad </th>
-             <td cdk-cell *cdkCellDef="let billete">
-               <mat-form-field appearance="outline" class="cantidad-field">
-                 <input
-                   appNumerico
-                   matInput
-                   type="number"
-                   min="0"
-                   class="cantidad-billete"
-                   [id]="'cantidad-billete-' + billete.id"
-                   (input)="calcularTotalBilletes()"
-                   placeholder="0">
-               </mat-form-field>
-             </td>
-           </ng-container>
+          <!-- Cantidad Column -->
+          <ng-container cdkColumnDef="cantidad">
+            <th cdk-header-cell *cdkHeaderCellDef> Cantidad </th>
+            <td cdk-cell *cdkCellDef="let billete">
+              <mat-form-field appearance="outline" class="cantidad-field">
+                <input appNumerico matInput type="number" min="0" class="cantidad-billete"
+                  [id]="'cantidad-billete-' + billete.id" (input)="calcularTotalBilletes()"
+                  (paste)="$event.preventDefault()" (contextmenu)="$event.preventDefault()" placeholder="0">
+              </mat-form-field>
+            </td>
+          </ng-container>
 
           <!-- Subtotal Column -->
           <ng-container cdkColumnDef="subtotal">
@@ -132,7 +111,7 @@
 
         <tr class="table-footer-row">
           <td colspan="2" class="footer-label"><strong>Total Billetes:</strong></td>
-          <td ><strong class="total-billetes">$0.00</strong></td>
+          <td><strong class="total-billetes">$0.00</strong></td>
         </tr>
       </div>
     </div>

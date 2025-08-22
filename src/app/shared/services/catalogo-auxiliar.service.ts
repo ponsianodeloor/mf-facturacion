@@ -9,7 +9,7 @@ import {AuxCatalogByFatherMnemonic} from "../interfaces/aux-catalog-by-father-mn
 })
 export class CatalogoAuxiliarService {
 
-  private apiUrl = environment.API_TELEMATICO + environment.MS_GESTION_NOTARIAS_SERVICE + environment.EP_CATALOGO_AUXILIAR;
+  private apiUrl = environment.API_TELEMATICO + environment.MS_GESTION_NOTARIAS_SERVICE + environment.CATALOGO_AUXILIAR;
 
   constructor(private http: HttpClient) { }
 

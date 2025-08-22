@@ -41,7 +41,7 @@ export class AperturaCajaComponent implements OnInit {
   ngOnInit(): void {
     this.obtenerIdNotaria();
     this.obtenerIdCajero();
-    //this.validacionCajaAbiertaNotariaPersona();
+    this.validacionCajaAbiertaNotariaPersona();
     this.cargarCatalogoDeMonedaBillete();
     this.cargarCatalogoDeEstadoCajaApertura();
     this.cargarCajas();
@@ -197,8 +197,6 @@ export class AperturaCajaComponent implements OnInit {
 
   calcularTotalGeneral(): void {
     this.totalGeneral = this.totalMonedas + this.totalBilletes;
-
-    // Actualizar el total general en la vista
     const totalGeneralElement = document.querySelector('.total-general-amount');
     if (totalGeneralElement) {
       totalGeneralElement.textContent = `$${this.totalGeneral.toFixed(2)}`;
@@ -222,33 +220,25 @@ export class AperturaCajaComponent implements OnInit {
   abrirCaja(): void {
     if (this.cajaSeleccionada) {
       const datosAperturaCaja = {
-        caja: {
-          id: this.cajaSeleccionada,
-          nombre: this.cajas.find(c => c.id === this.cajaSeleccionada)?.nombre || 'N/A'
-        },
-        denominaciones: {
-          monedas: this.monedas.map(moneda => ({
-            id: moneda.id,
-            orden: moneda.orden,
-            cantidad: this.obtenerCantidadMoneda(moneda.id),
-          })),
-          billetes: this.billetes.map(billete => ({
-            id: billete.id,
-            orden: billete.orden,
-            cantidad: this.obtenerCantidadBillete(billete.id),
-          }))
-        },
-        totales: {
-          totalMonedas: this.totalMonedas,
-          totalBilletes: this.totalBilletes,
-          totalGeneral: this.totalGeneral
-        },
-        timestamp: new Date().toISOString(),
-        datosFormulario: this.obtenerDatosFormulario()
+        idCaja: this.cajaSeleccionada,
+        idCajero: this.idCajero,
+        idNotaria: this.idNotaria,
+        estadoCaja: this.estadoApertura,
+        saldoAbre: this.totalGeneral,
       };
-      if(datosAperturaCaja.totales.totalGeneral === 0) {
+      if(datosAperturaCaja.saldoAbre === 0) {
         this.toastr.warning('No puede abrir una caja en $0.00')
-      }else console.log('Datos de Apertura de Caja:', datosAperturaCaja);
+      }else {
+        this.recaudacionService.aperturarCaja(datosAperturaCaja).subscribe({
+          next: (value) => {
+            this.toastr.success('Caja abierta correctamente');
+            this.router.navigate(['/facturacion/recaudacion']);
+          },
+          error: (err) => {
+            this.toastr.error('Error al abrir la caja', 'Error');
+          }
+        })
+      }
     }
   }
 

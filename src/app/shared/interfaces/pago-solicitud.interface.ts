@@ -1,8 +1,7 @@
 export interface PagoSolicitudActaRequest {
   id: number;
   estadoCobrado: number;
-  idCaja: number;
-  idOperacion: number;
+  idCajaAperturaCierre: number;
   pagos: DetalleValoresPagados[];
 }
 
@@ -11,7 +10,7 @@ export interface DetalleValoresPagados {
   valorPagado: number;
   idCatalogoMedioPago: number;
   idCatalogoBanco: number;
-  refTransferencia: string;
+  referencia: string;
 }
 
 export interface SolicitudActoDetalle{
