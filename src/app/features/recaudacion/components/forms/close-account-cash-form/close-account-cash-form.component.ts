@@ -8,7 +8,7 @@ import {FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators} from
 import {
   MatCell,
   MatCellDef,
-  MatColumnDef,
+  MatColumnDef, MatFooterCell, MatFooterCellDef, MatFooterRow, MatFooterRowDef,
   MatHeaderCell,
   MatHeaderCellDef, MatHeaderRow, MatHeaderRowDef,
   MatRow, MatRowDef,
@@ -42,7 +42,11 @@ import {VsIngresosMedioPago} from "../../../../../shared/interfaces/vs-ingresos-
     MatHeaderRow,
     MatButton,
     MatHeaderRowDef,
-    MatRowDef
+    MatRowDef,
+    MatFooterRow,
+    MatFooterRowDef,
+    MatFooterCell,
+    MatFooterCellDef
   ],
   templateUrl: './close-account-cash-form.component.html',
   styleUrl: './close-account-cash-form.component.scss'
@@ -263,6 +267,10 @@ export class CloseAccountCashFormComponent implements OnInit {
 
   get difference(): number {
     return this.totalCounted - (this.expectedCloseValue ?? 0);
+  }
+
+  get totalValorRecaudado(): number {
+    return (this.vsIncomePayment || []).reduce((acc, el) => acc + (el.valorRecaudado || 0), 0);
   }
 
   // --- Submit ---
