@@ -40,6 +40,7 @@ export class RecaudacionService {
 
   private apiTeleCaja = environment.API_TELEMATICO + environment.MS_GESTION_NOTARIAS_SERVIVCE + environment.EP_CAJA_NOTARIA_TELE
   private apiTeleCajaAperturaCierra = environment.API_TELEMATICO + environment.MS_GESTION_NOTARIAS_SERVIVCE + environment.EP_CAJA_APERTURA_CIERRA
+  private apiTeleReporteAgendamiento  = environment.API_TELEMATICO + environment.MS_GESTION_NOTARIAS_SERVIVCE + environment.EP_RECAUDACION_PROCESO
 
   constructor(private http: HttpClient) { }
 
@@ -244,4 +245,8 @@ export class RecaudacionService {
     return this.http.get(`${this.apiTeleCajaAperturaCierra}/validar-caja-abierta/${idCaja}`);
   }
 
+
+  getRecaudacionProceso(idAperturaCierre: number): Observable<any> {
+    return this.http.get(`${this.apiTeleReporteAgendamiento}${idAperturaCierre}`);
+  }
 }

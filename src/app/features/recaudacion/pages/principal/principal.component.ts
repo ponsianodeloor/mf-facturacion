@@ -54,6 +54,8 @@ export class PrincipalComponent implements OnInit {
   id: number | null = null;
   fechaCrea: Date | null = null;
   total = 0;
+  puedeCerrarCaja = false;
+  recaudacionProceso: any = null;
 
   caja!: number;
   cajaSeleccionada = 0;
@@ -145,11 +147,25 @@ export class PrincipalComponent implements OnInit {
     return isNaN(d.getTime()) ? null : d;
   }
 
+  private cargarRecaudacionProceso(idAperturaCierre: number): void {
+    this.recaudacionService.getRecaudacionProceso(idAperturaCierre).subscribe({
+      next: (resp: any) => {
+        this.recaudacionProceso = resp?.data || null;
+        this.total = this.recaudacionProceso?.valor_total_general ?? 0;
+        this.puedeCerrarCaja = (this.recaudacionProceso?.total_registros ?? 0) > 0;
+      },
+      error: (err: any) => {
+        this.toastr.error('No se pudo obtener la recaudación del proceso.');
+        this.puedeCerrarCaja = false;
+      }
+    });
+  }
+
   datosCaja(): void {
     const { idNotaria, idPersona } = this.userSelected();
     this.idNotaria = idNotaria;
 
-    const payload = { idNotaria, idCajero: idPersona }; // <-- usa las variables, no this.idPersona
+    const payload = { idNotaria, idCajero: idPersona };
 
     this.recaudacionService.validarCajaAbierta(payload).subscribe({
       next: (resp: any) => {
@@ -167,6 +183,7 @@ export class PrincipalComponent implements OnInit {
         }
         this.id         = Number(c.id) || null;
         this.fechaCrea  = this.toDate(c.fechaAbre);
+        if (this.id) this.cargarRecaudacionProceso(this.id);
 
 
       },
