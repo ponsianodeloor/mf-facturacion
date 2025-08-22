@@ -48,23 +48,21 @@ export interface CajaNotariaResponse {
 }
 
 export interface ValoresPagadosFiltroFechaCaja {
-    id: number;
-    idSolicitudActos: string;
-    idCatalagoMedioPago: string;
-    medioPago_descripcion: string;
-    valorPagado: string;
+    idValoresPagados: number;
+    idSolicitudActos: number;
+    idCatalagoMedioPago: number;
+    valorPagado: number;
     fechaPago: string;
     observacionPago: string;
     estado: string;
     idArchivoFlujoAgenda: number;
-    uuidArchivo: string;
-    tipoArchivo: string;
-    tipoTransaccion: string;
+    tipoTransaccion: number;
     idCatalogoBanco: number;
-    banco_descripcion: string;
     referencia: string;
-    idCaja: string;
-    idOperacion: string;
+    idCajaAperturaCierre: number;
+    idCaja: number;
+    nombre: string;
+    idCajero: number;
 }
 
 export interface CajaNotariaAllResponse {
