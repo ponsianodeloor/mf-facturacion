@@ -105,6 +105,7 @@ export class CloseAccountCashFormComponent implements OnInit {
   vsIncomePayment: VsIngresosMedioPago[];
 
   displayedColumns = ['denominacion', 'cantidad', 'subtotal'];
+  displayedIncomeColumns = ['formaDePago', 'valorRecaudado'];
 
   constructor(
     private environmentService: EnvironmentService,
