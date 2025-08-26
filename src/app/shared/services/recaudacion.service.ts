@@ -58,7 +58,7 @@ export class RecaudacionService {
       .set('idNotaria', idNotaria.toString())
       .set('page', page.toString())
       .set('size', size.toString())
-      .set('sortBy', sortBy)
+      .set('sort', sortBy)
 
     if (estadoCobrado) {
       params = params.set('estadoCobrado', estadoCobrado);
