@@ -350,7 +350,7 @@ export class PrincipalComponent implements OnInit {
 
 
   async executeGetEstadoCobroSolicitudActo(id: number): Promise<number | undefined> {
-    console.log('Consultando Solicitud Acto Actual');
+    //console.log('Consultando Solicitud Acto Actual');
     try {
       const response = await this.recaudacionService.getReporteAgendamientoSolicitudActoID(id).toPromise();
       const estadoCobrado = response.estadoCobrado;
@@ -401,8 +401,6 @@ export class PrincipalComponent implements OnInit {
 
     // si además quieres organizarlos por filas/columnas
     this.solicitudesPaginadas = this.chunk(paginaDatos, this.columnasPorFila);
-
-    console.log('solicitudes paginadas=', this.solicitudesPaginadas);
   }
   ///////------------------***********************------------------/////////////
 }
