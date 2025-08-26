@@ -13,10 +13,10 @@ import { ReporteAgendamiento } from '../../../../shared/interfaces/reporte-agend
 import { ModalPagoSolicitudComponent } from '../../components/modals/modal-pago-solicitud/modal-pago-solicitud.component';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
-import {AperturaState} from '../../../../shared/interfaces/apertura-state';
-import {CedulaNotValidator} from "../../../../core/validator/cedulaNot.validator";
-import {ParametersService} from "../../../../shared/services/parameters.service";
-import {Parameters} from "../../../../shared/interfaces/parameters";
+import { AperturaState } from '../../../../shared/interfaces/apertura-state';
+import { CedulaNotValidator } from "../../../../core/validator/cedulaNot.validator";
+import { ParametersService } from "../../../../shared/services/parameters.service";
+import { Parameters } from "../../../../shared/interfaces/parameters";
 
 @Component({
   selector: 'app-principal',
@@ -86,7 +86,7 @@ export class PrincipalComponent implements OnInit {
   }
 
   ngOnInit(): void {
-   // this.initFiltrosEstados();
+    // this.initFiltrosEstados();
     this.datosCaja();
     this.cargarMinFechaFactura();
     this.cargarEstadosCobro(() => this.cargarSolicitudes());
@@ -181,8 +181,8 @@ export class PrincipalComponent implements OnInit {
           this.fechaCrea = null;
           return;
         }
-        this.id         = Number(c.id) || null;
-        this.fechaCrea  = this.toDate(c.fechaAbre);
+        this.id = Number(c.id) || null;
+        this.fechaCrea = this.toDate(c.fechaAbre);
         if (this.id) this.cargarRecaudacionProceso(this.id);
 
 
@@ -221,11 +221,13 @@ export class PrincipalComponent implements OnInit {
     this.form.get('fechaEmision')?.setValue(null);
   }
 
-  onPageChange(event: PageEvent): void {
-    this.pageSize = event.pageSize;
-    this.pageIndex = event.pageIndex;
-    this.cargarSolicitudes();
-  }
+
+  onPageChange(event: PageEvent) {
+  this.pageIndex = event.pageIndex;
+  this.pageSize = event.pageSize;
+  this.aplicarPaginacion();
+}
+
 
   cargarSolicitudes(): void {
     if (!this.idNotaria) {
@@ -241,7 +243,7 @@ export class PrincipalComponent implements OnInit {
 
     const { estadoCobrado, fechaEmision, identificacion } = this.form.value;
     const estado = estadoCobrado ? String(estadoCobrado) : undefined;
-    const cedula   = (identificacion ?? '').trim();
+    const cedula = (identificacion ?? '').trim();
 
     this.recaudacionService.obtenerReporteAgendamiento(
       this.idNotaria,
@@ -253,16 +255,19 @@ export class PrincipalComponent implements OnInit {
       cedula
     ).subscribe({
       next: (resp: any) => {
-        const data: ReporteAgendamiento[] = (Array.isArray(resp) ? resp : resp?.data) ?? [];
+        const data: ReporteAgendamiento[] = (Array.isArray(resp.data) ? resp.data : resp.data?.data) ?? [];
         this.listaSolicitudes = data;
-        this.totalRegistros   = data.length;
-        this.totalPagadas     = this.idEstadoPagado ? data.filter(s => s.estadoCobrado === this.idEstadoPagado).length : 0;
+        this.totalRegistros = data.length;
+
         if (!data.length) this.pageIndex = 0;
-        this.solicitudesPaginadas = this.chunk(data, this.columnasPorFila);
+
+        // aplicar paginado inicial
+        this.aplicarPaginacion();
+
         this.cargando = false;
       },
       error: (err) => {
-           this.cargando = false; this.totalPagadas = 0;
+        this.cargando = false; this.totalPagadas = 0;
       }
     });
   }
@@ -387,4 +392,17 @@ export class PrincipalComponent implements OnInit {
 
   }
 
+  ///-------------------------------------**********************//////////////////////
+  aplicarPaginacion() {
+    const startIndex = this.pageIndex * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+
+    const paginaDatos = this.listaSolicitudes.slice(startIndex, endIndex);
+
+    // si además quieres organizarlos por filas/columnas
+    this.solicitudesPaginadas = this.chunk(paginaDatos, this.columnasPorFila);
+
+    console.log('solicitudes paginadas=', this.solicitudesPaginadas);
+  }
+  ///////------------------***********************------------------/////////////
 }
