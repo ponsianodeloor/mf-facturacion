@@ -19,40 +19,44 @@
     </mat-form-field>
 
     <div class="total-general" *ngIf="cajaSeleccionada">
-      <h2>Total General: <span class="total-general-amount">$0.00</span></h2>
+      <h5>Total General: <span class="total-general-amount">$0.00</span></h5>
     </div>
-
-    <button *ngIf="cajaSeleccionada" mat-raised-button class="abrir-caja-btn" (click)="abrirCaja()">
-      Abrir Caja
-    </button>
+    <div class="caja-btn">
+      <button *ngIf="cajaSeleccionada" mat-raised-button class="abrir-caja-btn" (click)="abrirCaja()">
+        Abrir Caja
+      </button>
+    </div>
   </div>
 
   <div class="money" *ngIf="cajaSeleccionada">
     <div class="money-section">
-      <h3>Monedas</h3>
-      <div class="table-container">
+        <div class="table-container">
+         <div class="tirulo"> <h6>Monedas</h6> </div>
         <table cdk-table [dataSource]="monedas" class="money-table">
           <!-- Denominación Column -->
           <ng-container cdkColumnDef="denominacion">
             <th cdk-header-cell *cdkHeaderCellDef> Denominación </th>
-            <td cdk-cell *cdkCellDef="let moneda">
+            <td cdk-cell *cdkCellDef="let moneda" class="align-right">
               <label>{{moneda.nombre}}</label>
               <input type="hidden" [value]="moneda.id" class="id-moneda">
             </td>
           </ng-container>
 
           <!-- Cantidad Column -->
-          <ng-container cdkColumnDef="cantidad">
-            <th cdk-header-cell *cdkHeaderCellDef> Cantidad </th>
-            <td cdk-cell *cdkCellDef="let moneda">
-              <mat-form-field appearance="outline" class="cantidad-field">
-                <input appNumerico matInput type="number" min="0" class="cantidad-moneda"
-                  [id]="'cantidad-moneda-' + moneda.id" (input)="calcularTotalMonedas()"
-                  (paste)="$event.preventDefault()" (contextmenu)="$event.preventDefault()" placeholder="0">
-              </mat-form-field>
-            </td>
-          </ng-container>
-
+<ng-container cdkColumnDef="cantidad">
+  <th cdk-header-cell *cdkHeaderCellDef> Cantidad </th>
+  <td cdk-cell *cdkCellDef="let moneda" class="cantidad-cell">
+    <mat-form-field appearance="outline" class="cantidad-field">
+      <input appNumerico matInput type="number" min="0"
+             class="cantidad-moneda"
+             [id]="'cantidad-moneda-' + moneda.id"
+             (input)="calcularTotalMonedas()"
+             (paste)="$event.preventDefault()"
+             (contextmenu)="$event.preventDefault()"
+             placeholder="0">
+    </mat-form-field>
+  </td>
+</ng-container>
           <!-- Subtotal Column -->
           <ng-container cdkColumnDef="subtotal">
             <th cdk-header-cell *cdkHeaderCellDef> Subtotal </th>
@@ -73,27 +77,32 @@
     </div>
 
     <div class="money-section">
-      <h3>Billetes</h3>
+
       <div class="table-container">
+        <div class="tirulo">
+              <h6>Billetes</h6></div>
         <table cdk-table [dataSource]="billetes" class="money-table">
           <!-- Denominación Column -->
           <ng-container cdkColumnDef="denominacion">
             <th cdk-header-cell *cdkHeaderCellDef> Denominación </th>
-            <td cdk-cell *cdkCellDef="let billete">
+            <td cdk-cell *cdkCellDef="let billete"  class="align-right">
               <label>{{billete.nombre}}</label>
               <input type="hidden" [value]="billete.id" class="id-billete">
             </td>
           </ng-container>
 
           <!-- Cantidad Column -->
+
           <ng-container cdkColumnDef="cantidad">
             <th cdk-header-cell *cdkHeaderCellDef> Cantidad </th>
-            <td cdk-cell *cdkCellDef="let billete">
-              <mat-form-field appearance="outline" class="cantidad-field">
-                <input appNumerico matInput type="number" min="0" class="cantidad-billete"
-                  [id]="'cantidad-billete-' + billete.id" (input)="calcularTotalBilletes()"
-                  (paste)="$event.preventDefault()" (contextmenu)="$event.preventDefault()" placeholder="0">
-              </mat-form-field>
+            <td cdk-cell *cdkCellDef="let billete" class="cantidad-cell">
+              <div class="cantidad-wrapper">
+                <mat-form-field appearance="outline" class="cantidad-field">
+                  <input appNumerico matInput type="number" min="0" class="cantidad-billete"
+                    [id]="'cantidad-billete-' + billete.id" (input)="calcularTotalBilletes()"
+                    (paste)="$event.preventDefault()" (contextmenu)="$event.preventDefault()" placeholder="0">
+                </mat-form-field>
+              </div>
             </td>
           </ng-container>
 

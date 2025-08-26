@@ -1,28 +1,23 @@
-@import '../../../../../styles.scss';
-
 .content_body {
   display: flex;
-  justify-content: space-between;
 
   .select_caja {
-    margin: 30px;
+    margin: 30px 30px 10px 0px;
   }
 
-  .money{
-    display: flex;
-    justify-content: space-between;
-    gap: 3rem;
-  }
-}
+.money {
+  display: flex;
+  justify-content: space-between;
+  gap: 3rem;
+  margin-left: 0rem;
+  border-left: 0.5px solid rgb(175, 175, 175); 
+  padding-left: 2rem; 
+}}
 
 .money-table {
   max-width: 30vw;
 
-  .cantidad-billete,
-  .cantidad-moneda{
-    max-width: 60px;
-  }
-
+ 
   .cantidad-field {
     width: 100px;
 
@@ -35,7 +30,7 @@
     }
 
     .mat-mdc-form-field-infix {
-      padding: 8px 0;
+      padding: 0px 0;
       min-height: auto;
     }
 
@@ -43,4 +38,384 @@
       display: none;
     }
   }
+}
+
+.money-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.money-section {
+  margin: 0px !important;
+}
+
+.table-container {
+  display: flex;
+  flex-direction: column;
+  gap: 3px !important;
+}
+
+.money-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+th,
+td {
+  text-align: center !important;
+  padding: 0px !important;
+}
+
+th {
+  width: 20px;
+  height: 20px !important;
+}
+
+td {
+  max-width: 200px !important;
+  max-height: 30px !important;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Estilo de la tarjeta */
+.money-section h3 {
+  text-align: center !important;
+  font-weight: bold;
+}
+
+.table-container {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 0px;
+  background-color: #fff;
+  min-height: 390px;
+}
+
+.mat-form-field {
+  width: 100%;
+  min-height: 340px;
+
+}
+
+.cantidad-field {
+  justify-content: center !important;
+  max-width: 80px;
+  align-items: center !important;
+  text-align: center !important;
+}
+
+
+.table-footer-row {
+  background-color: #f5f5f5;
+  padding: 8px 22px 8px 8px; 
+  font-weight: bold;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 0px;
+    border-radius: 0 0 8px 8px ; 
+  
+}
+.subtotal-moneda,
+.subtotal-billete {
+  font-weight: bold;
+}
+
+
+
+.cantidad-billete {
+  width: 100%;
+  padding: 8px;
+  text-align: center;
+}
+
+
+.cantidad-field {
+  width: 80px;
+}
+
+.subtotal-moneda,
+.subtotal-billete {
+  display: flex;
+  text-align: right !important;
+  font-weight: bold;
+  color: rgb(0, 0, 0);
+}
+
+
+.money-table td:hover {
+  background-color: #ffffff;
+}
+
+.money-table th {
+  background-color: #ffffff;
+}
+
+
+.money .money-table tr,
+.money .money-table td,
+.money .money-table th {
+  height: 40px !important;
+  max-height: 40px !important;
+  line-height: 40px !important;
+  text-align: right !important;
+  vertical-align: middle !important;
+}
+
+
+.money .cantidad-field {
+  height: 30px !important;
+  max-height: 30px !important;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.money .cantidad-billete {
+  height: 25px !important;
+  line-height: 25px !important;
+  padding: 0 !important;
+  text-align: center;
+}
+
+.money .money-table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.money .money-table tr {
+  height: 40px !important;
+}
+
+.money .money-table th {
+  height: 40px !important;
+  max-height: 40px !important;
+  vertical-align: middle !important;
+  text-align: center !important;
+  padding: 0;
+  overflow: hidden;
+}
+
+.money .money-table td {
+  height: 40px !important;
+  max-height: 40px !important;
+  vertical-align: middle !important;
+  text-align: center!important;
+  padding: 0;
+  overflow: hidden;
+}
+
+
+.money .cantidad-field {
+  height: 36px !important;
+  align-items: center;
+  justify-content: center;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+
+.money .cantidad-billete {
+  height: 28px !important;
+  line-height: 28px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  text-align: center !important;
+  font-size: 14px !important;
+}
+
+::ng-deep .money .mat-mdc-form-field-infix {
+  padding: 0 !important;
+}
+
+::ng-deep .money .mdc-notched-outline {
+  height: 30px !important;
+  max-height: 30px !important;
+}
+
+::ng-deep .money .mat-mdc-input-element {
+  height: 28px !important;
+  line-height: 28px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  text-align: center !important;
+}
+
+::ng-deep .money .mat-mdc-form-field {
+  height: 100% !important;
+  margin: 0 !important;
+}
+
+::ng-deep .money .mat-mdc-form-field-infix {
+  padding: 0 !important;
+  min-height: auto !important;
+  display: flex;
+  align-items: center;
+  height: 100% !important;
+}
+
+::ng-deep .money .mat-mdc-input-element {
+  height: 28px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  text-align: center !important;
+  line-height: 28px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+::ng-deep .money .mdc-notched-outline {
+  height: 30px !important;
+  max-height: 30px !important;
+  display: flex;
+  align-items: center;
+}
+
+.money .cantidad-field {
+
+  align-items: center;
+  justify-content: center;
+  height: 40px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+::ng-deep .money .mat-mdc-form-field-subscript-wrapper {
+  display: none !important;
+}
+
+.footer{
+    text-align: right !important;
+}
+
+td.cdk-column-subtotal {
+  padding-right: 10px !important;  
+  display: flex !important;       
+  justify-content: flex-end !important; 
+  align-items: center;              
+}
+
+td.cdk-column-subtotal .subtotal-moneda {
+
+    padding-right: 10px !important; 
+}
+
+td.cdk-column-subtotal {
+  padding-right: 10px !important;  
+  display: flex !important;          
+  justify-content: flex-end !important;  
+  align-items: center;              
+}
+
+td.cdk-column-subtotal .subtotal-billete {
+    padding-right: 10px !important;                
+}
+
+
+.abrir-caja-btn{
+  background: #056ac8;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 6px;
+  margin: 0px;
+  padding: 12px 20px;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  transition: background-color 0.5s ease;
+
+  &:hover,
+  &:active {
+    background: #0784f9;
+  }
+}
+
+.caja-btn{
+  display: flex !important;       
+  justify-content: flex-end !important; 
+  margin-top: 2rem;
+}
+
+.fecha_now{
+  margin-bottom: 1rem;
+}
+
+td.cantidad-cell {
+  padding: 0 !important;
+}
+
+cdk-table.money-table {
+  min-height: 340px;
+}
+
+.money-table {
+  min-height: 340px;
+}
+.cdk-row {
+  border-bottom: 1px solid #d3d3d3;  
+}
+.cdk-header-row .cdk-header-cell {
+  text-transform: none;
+}
+
+th {
+  background-color: #fff !important;
+  border: none !important; 
+  border-bottom:1px solid #d3d3d3 !important;  
+  font-size: 12px;
+}
+.tirulo {
+  background-color: #f5f5f5;   
+  text-align: left;            
+  display: flex;                 
+  align-items: center;   
+  justify-content: flex-start;   
+  height: 40px;                  
+  padding-left: 15px;            
+  padding-right: 15px;          
+  margin: 0;                     
+  border-bottom: 1px solid #d3d3d3; 
+  border-radius: 8px 8px 0 0;   
+  width: 100%;                   
+}
+
+h6 {
+  margin: 0;                    
+  padding-top: 8px;             
+  font-weight: bold;            
+  font-size: 16px;              
+}
+
+
+.table-container {
+  margin-top: 0;                
+  padding-top: 0;               
+  padding-left: 0;              
+  padding-right: 0;            
+  border-radius: 8px;           
+  background-color: #fff;      
+}
+
+::ng-deeep.mat-mdc-text-field-wrapper {
+  text-align: right !important; /* Alinea todo el contenido a la derecha */
+ padding-right: 0px !important;}
+
+.mat-mdc-form-field-flex {
+  justify-content: flex-end !important; /* Asegura que el campo de entrada esté alineado a la derecha */
+padding: 0px !important}
+
+.mat-mdc-input-element {
+  text-align: right !important; /* Alinea el texto dentro del campo de entrada a la derecha */
+}
+
+::ng-deep .mat-mdc-text-field-wrapper,
+::ng-deep .mdc-text-field__input {
+  padding-right: 5px !important;
+  box-sizing: border-box !important;
 }
