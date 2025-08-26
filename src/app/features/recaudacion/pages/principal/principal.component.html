@@ -6,7 +6,7 @@
   <h6 class="mb-0 fw-bold">FECHA DE APERTURA DE LA CAJA: {{ fechaCrea | date:'dd/MM/yyyy' }}</h6>
 
 </div>
-<br>
+
 
 <div class="layout-recaudaciones">
   <!-- Columna izquierda -->
@@ -68,7 +68,7 @@
 
       <!-- Botón Consultar -->
       <div style="text-align: right;">
-        <button mat-raised-button color="primary" type="submit">
+        <button mat-raised-button color="primary" class="button-secundary-normal" type="submit">
           Consultar
         </button>
       </div>
@@ -152,18 +152,21 @@
 
 
 
-        <!-- Paginador -->
-        <mat-paginator *ngIf="totalRegistros > 0" [length]="totalRegistros" [pageIndex]="pageIndex"
-          [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" (page)="onPageChange($event)">
-        </mat-paginator>
+
 
 
       </div>
     </div>
+
+            <!-- Paginador -->
+        <mat-paginator *ngIf="totalRegistros > 0" [length]="totalRegistros" [pageIndex]="pageIndex"
+          [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" (page)="onPageChange($event)">
+        </mat-paginator>
     <div class="acciones-caja">
       <button
         mat-raised-button
         color="primary"
+        class="button-primary-normal"
         (click)="cerrarCaja()"
         [disabled]="!puedeCerrarCaja">
         <mat-icon>lock</mat-icon>
