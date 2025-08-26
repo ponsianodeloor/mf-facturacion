@@ -1,11 +1,32 @@
-/* Layout two tables side by side, each taking 50% width */
 .tables-container {
   display: flex;
   gap: 16px;
 }
 
-.table-wrapper {
-  width: 50%;
+.table-wrapper-total {
+  width: 30%;
+  margin-top: 1rem;
+  border-right: 1px solid #ccc; 
+  padding-right: 22px;
+}
+
+.table-wrapper-dinero {
+  margin-top: 1rem;
+  width: 35%;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 0px;
+  background-color: #fff;
+  height: 290px;
+}
+
+.table-wrapper-total-recaudado{
+  
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 0px;
+  background-color: #fff;
+  min-height: 162px;
 }
 
 .table-wrapper table {
@@ -15,5 +36,253 @@
 .total-footer-cell {
   color: blue;
   font-weight: bold;
+  text-align: right;
 }
 
+.titulo {
+  background-color: #f5f5f5;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 40px;
+  padding-left: 15px;
+  padding-right: 15px;
+  margin: 0;
+  border-bottom: 1px solid #d3d3d3;
+  border-radius: 8px 8px 0 0;
+  width: 100%;
+}
+
+h6 {
+  margin: 0;
+  padding-top: 8px;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+th {
+  background-color: #fff !important;
+  border: none !important;
+  border-bottom: 1px solid #d3d3d3 !important;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.mat-mdc-header-cell {
+  text-transform: none !important;
+}
+
+.money-table,
+.table-wrapper-dinero table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px !important;
+}
+
+.money-table th,
+.money-table td,
+.table-wrapper-dinero th,
+.table-wrapper-dinero td {
+  height: 20px !important;
+  max-height: 20px !important;
+  padding: 0 24px 0px 10px !important;
+  text-align: center;
+  vertical-align: middle !important;
+  border-bottom: 1px solid #ddd;
+}
+
+/* Encabezados */
+.table-wrapper-dinero th {
+  background-color: #fff !important;
+  font-weight: 600;
+  font-size: 11px;
+  text-align: center;
+}
+
+
+::ng-deep .table-wrapper-dinero .mat-mdc-form-field {
+  margin: 0 !important;
+  height: 26px !important;
+  width: 80px !important;
+}
+
+::ng-deep .table-wrapper-dinero .mat-mdc-form-field-infix {
+  padding: 0 !important;
+  min-height: 26px !important;
+  display: flex;
+  align-items: center;
+}
+
+::ng-deep .table-wrapper-dinero .mat-mdc-input-element {
+  font-size: 12px !important;
+  height: 24px !important;
+  line-height: 24px !important;
+  text-align: center !important;
+  padding: 0 !important;
+}
+
+/* Subtotales alineados */
+td.cdk-column-subtotal {
+  text-align: right !important;
+  font-weight: 600;
+  padding-right: 6px !important;
+  font-size: 12px;
+}
+
+/* Título */
+.table-wrapper-dinero .titulo {
+  background: #f5f5f5;
+  padding: 4px 10px;
+  border-radius: 6px 6px 0 0;
+  border: 1px solid #ddd;
+  border-bottom: 1px solid #ddd;
+  height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+.table-wrapper-dinero .titulo h6 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+
+}
+
+
+
+h6 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+::ng-deep .mat-mdc-table,
+::ng-deep .mdc-data-table__table {
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+tr.mat-mdc-row,
+td.mat-mdc-cell {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+th.mat-column-cantidad.mat-mdc-header-cell {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+th.mat-column-subtotal.mat-mdc-header-cell {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+
+td.mat-mdc-cell {
+  font-size: 10px !important;
+}
+
+.money-table td,
+.table-wrapper-dinero td {
+  font-size: 10px !important;
+}
+
+.table-wrapper-dinero td {
+  font-size: 10px !important;
+}
+
+/* Eliminar padding vertical solo en la columna 'Denominación' */
+th.mat-column-denominacion.mat-mdc-header-cell {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Eliminar padding vertical solo en la columna 'Cantidad' */
+th.mat-column-cantidad.mat-mdc-header-cell {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Eliminar padding vertical solo en la columna 'Subtotal' */
+th.mat-column-subtotal.mat-mdc-header-cell {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.mat-mdc-table tbody,
+.mat-mdc-table tfoot,
+.mat-mdc-table thead,
+.mat-mdc-cell,
+.mat-mdc-footer-cell,
+.mat-mdc-header-row,
+.mat-mdc-row,
+.mat-mdc-footer-row,
+.mat-mdc-table .mat-mdc-header-cell {
+  background: inherit;
+  height: 30px !important;
+}
+
+
+
+.mat-mdc-input-element {
+  text-align: right !important;
+  /* Alinea el texto dentro del campo de entrada a la derecha */
+}
+
+::ng-deep .mat-mdc-text-field-wrapper,
+::ng-deep .mdc-text-field__input {
+  padding-right: 5px !important;
+  box-sizing: border-box !important;
+}
+
+.mdc-notched-outline.ng-tns-c3736059725-1 .mat-mdc-input-element {
+  text-align: left !important;
+}
+
+.right-aligned-container {
+  width: 320px !important;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-top: 1rem !important;
+  margin-top: 1rem !important;
+
+  mat-form-field {
+    &:first-of-type {
+      width: 220px;
+    }
+
+    &.full-width {
+      width: 100% !important;
+    }
+  }
+
+}
+
+.mat-column-valorRecaudado {
+  text-align: right;        // Alinea el texto hacia la derecha
+  padding-right: 40px;      // Separa el texto 40px del borde derecho
+}
+
+.button-primary-normal {
+  background:  #056ac8;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 6px;
+  margin: 0px;
+  margin-top: 1rem;
+  padding: 12px 20px;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  transition: background-color 0.5s ease;
+
+  &:hover,
+  &:active {
+    background:  #0784f9;
+  }
+}
