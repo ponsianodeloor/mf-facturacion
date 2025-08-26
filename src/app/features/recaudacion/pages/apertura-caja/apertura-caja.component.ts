@@ -41,7 +41,7 @@ export class AperturaCajaComponent implements OnInit {
   ngOnInit(): void {
     this.obtenerIdNotaria();
     this.obtenerIdCajero();
-    //this.validacionCajaAbiertaNotariaPersona();
+    this.validacionCajaAbiertaNotariaPersona();
     this.cargarCatalogoDeMonedaBillete();
     this.cargarCatalogoDeEstadoCajaApertura();
     this.cargarCajas();

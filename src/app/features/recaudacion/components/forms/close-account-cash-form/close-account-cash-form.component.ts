@@ -8,27 +8,28 @@ import {FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators} from
 import {
   MatCell,
   MatCellDef,
-  MatColumnDef,
+  MatColumnDef, MatFooterCell, MatFooterCellDef, MatFooterRow, MatFooterRowDef,
   MatHeaderCell,
   MatHeaderCellDef, MatHeaderRow, MatHeaderRowDef,
   MatRow, MatRowDef,
   MatTable
 } from "@angular/material/table";
-import {MatFormField} from "@angular/material/form-field";
+import {MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
 import {MatButton} from "@angular/material/button";
 import {MatDivider} from "@angular/material/divider";
 import {UserSelected} from "../../../../../shared/interfaces/user-selected";
 import {ValidarCajaAbierta, ValidarCajaAbiertaResponse} from "../../../../../shared/interfaces/validar-caja-abierta";
+import {PesnotService} from "../../../../../shared/services/pesnot.service";
+import {VsIngresosMedioPago} from "../../../../../shared/interfaces/vs-ingresos-medio-pago";
+import {CajaAperturaCierre} from "../../../../../shared/interfaces/caja-apertura-cierre";
 
 @Component({
   selector: 'app-close-account-cash-form',
   standalone: true,
   imports: [
-    NgForOf,
     ReactiveFormsModule,
     DecimalPipe,
-    NgStyle,
     NgIf,
     MatTable,
     MatHeaderCell,
@@ -42,8 +43,12 @@ import {ValidarCajaAbierta, ValidarCajaAbiertaResponse} from "../../../../../sha
     MatHeaderRow,
     MatButton,
     MatHeaderRowDef,
-    MatDivider,
-    MatRowDef
+    MatRowDef,
+    MatFooterRow,
+    MatFooterRowDef,
+    MatFooterCell,
+    MatFooterCellDef,
+    MatLabel
   ],
   templateUrl: './close-account-cash-form.component.html',
   styleUrl: './close-account-cash-form.component.scss'
@@ -60,7 +65,7 @@ export class CloseAccountCashFormComponent implements OnInit {
   loading = false;
 
   // Valor esperado de cierre (puede venir de servicio)
-  expectedCloseValue: number = 250.75;
+  expectedCloseValue: number = 0.00;
 
   userSelected: UserSelected = {
     idPersona: 0,
@@ -103,11 +108,22 @@ export class CloseAccountCashFormComponent implements OnInit {
     totalValorApertura: ''
   };
 
+  vsIncomePayment: VsIngresosMedioPago[];
+  initialNonCashTotal = 0;
+
+  closeCash: CajaAperturaCierre = {
+    saldoCierra: 0,
+    saldoDiferencia: 0,
+    observaciones: ''
+  }
+
   displayedColumns = ['denominacion', 'cantidad', 'subtotal'];
+  displayedIncomeColumns = ['formaDePago', 'valorRecaudado'];
 
   constructor(
     private environmentService: EnvironmentService,
     private gestionNotariasService: GestionNotariasService,
+    private pesnotService: PesnotService,
     private fb: FormBuilder,
     private toastrService: ToastrService
   ) {
@@ -118,8 +134,8 @@ export class CloseAccountCashFormComponent implements OnInit {
   async ngOnInit(): Promise<void> {
     this.loading = true;
     try {
-      await this.initForm();
       await this.getUserSelectedFromLocalStorage();
+      await this.initForm();
     } catch (e) {
       this.toastrService.error('Error al inicializar el formulario', 'Error');
     } finally {
@@ -163,12 +179,41 @@ export class CloseAccountCashFormComponent implements OnInit {
     });
   }
 
-  postValidateOpenCashAsync(payload: ValidarCajaAbierta): Promise<void> {
+  async getIncomePaymentByIdCashAsync(idCashOpeningClosing: number): Promise<void> {
+    return new Promise((resolve, reject) => {
+      this.pesnotService.getIncomePaymentByIdCash(idCashOpeningClosing).subscribe({
+        next: (data) => {
+          this.vsIncomePayment = data;
+          // Sumar solo los valores con formaDePago "Efectivo"
+          const efectivoTotal = (this.vsIncomePayment || [])
+            .filter(item => item.formaDePago === 'Efectivo')
+            .reduce((acc, item) => acc + Number(item.valorRecaudado || 0), 0);
+          this.expectedCloseValue += efectivoTotal;
+          // Calcular total recaudado sin efectivo
+          const nonCashTotal = (this.vsIncomePayment || [])
+            .filter(item => item.formaDePago !== 'Efectivo')
+            .reduce((acc, item) => acc + Number(item.valorRecaudado || 0), 0);
+          this.initialNonCashTotal = nonCashTotal;
+          if (this.form) {
+            this.form.get('nonCashTotal')?.setValue(this.initialNonCashTotal);
+          }
+          resolve();
+        },
+        error: (error) => {
+          this.toastrService.error('Error al obtener ingresos por caja', 'Error');
+          reject(error);
+        }
+      });
+    });
+  }
+
+  async postValidateOpenCashAsync(payload: ValidarCajaAbierta): Promise<void> {
     return new Promise((resolve, reject) => {
       this.gestionNotariasService.postValidateOpenCash(payload).subscribe({
-        next: (data) => {
-          // Aquí puedes manejar la respuesta, por ejemplo:
+        next: async (data) => {
           this.validateOpenCashResponse = data;
+          this.expectedCloseValue = Number(this.validateOpenCashResponse.totalValorApertura) || 0;
+          await this.getIncomePaymentByIdCashAsync(this.validateOpenCashResponse.cajaAbierta.id);
           resolve();
         },
         error: (error) => {
@@ -213,7 +258,12 @@ export class CloseAccountCashFormComponent implements OnInit {
           })
         )
       ),
+      nonCashTotal: [this.initialNonCashTotal, [Validators.min(0)]],
+      observations: ['']
     });
+
+    this.form.valueChanges.subscribe(() => this.updateObservationValidator());
+    this.updateObservationValidator();
   }
 
   // --- Getters de conveniencia ---
@@ -223,6 +273,14 @@ export class CloseAccountCashFormComponent implements OnInit {
 
   get bills(): FormArray {
     return this.form.get('bills') as FormArray;
+  }
+
+  get nonCashTotal(): number {
+    return this.toNumber(this.form?.get('nonCashTotal')?.value);
+  }
+
+  get globalDifference(): number {
+    return this.totalCounted + this.nonCashTotal - this.totalValorRecaudado - Number(this.validateOpenCashResponse.totalValorApertura);
   }
 
   // --- Cálculos ---
@@ -241,18 +299,70 @@ export class CloseAccountCashFormComponent implements OnInit {
     return this.totalCounted - (this.expectedCloseValue ?? 0);
   }
 
+  get totalValorRecaudado(): number {
+    return (this.vsIncomePayment || []).reduce((acc, el) => acc + (el.valorRecaudado || 0), 0);
+  }
+
+  private updateObservationValidator(): void {
+    const obsCtrl = this.form.get('observations');
+    if (this.globalDifference !== 0) {
+      obsCtrl?.setValidators([Validators.required]);
+    } else {
+      obsCtrl?.clearValidators();
+    }
+    obsCtrl?.updateValueAndValidity({emitEvent: false});
+  }
+
+  async postCloseCash(payload: CajaAperturaCierre): Promise<void> {
+    return new Promise((resolve, reject) => {
+      this.gestionNotariasService.postCloseCash(this.validateOpenCashResponse.cajaAbierta.id, payload).subscribe({
+        next: async (data) => {
+          console.log(data);
+          this.toastrService.success('Caja cerrada correctamente', 'Éxito');
+          resolve();
+        },
+        error: (error) => {
+          this.toastrService.error('Error al validar caja abierta', 'Error');
+          reject(error);
+        }
+      });
+    });
+  }
+
   // --- Submit ---
   onSubmit(): void {
     if (!this.form) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.toastrService.error('Revisa los datos del formulario', 'Error');
+      return;
+    }
     const payload = {
       expectedCloseValue: this.expectedCloseValue,
       totalCounted: this.totalCounted,
       difference: this.difference,
+      nonCashTotal: this.nonCashTotal,
+      globalDifference: this.globalDifference,
+      observations: this.form.get('observations')?.value,
       coins: this.coins.value,
       bills: this.bills.value,
     };
     console.log('Cierre de caja:', payload);
     // TODO: enviar a tu backend
+
+    this.closeCash.saldoCierra = this.totalCounted;
+    this.closeCash.saldoDiferencia = this.globalDifference;
+    this.closeCash.observaciones = this.form.get('observations')?.value || '';
+
+    this.postCloseCash(this.closeCash).then(() => {
+      // Limpiar el formulario después de cerrar la caja
+      this.form.reset();
+      this.coins.clear();
+      this.bills.clear();
+    }).catch(error => {
+      console.error('Error al cerrar la caja:', error);
+      this.toastrService.error('Error al cerrar la caja', 'Error');
+    });
   }
 
   // --- Utils ---
