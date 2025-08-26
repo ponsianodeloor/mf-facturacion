@@ -199,7 +199,7 @@ export class PrincipalComponent implements OnInit {
         this.estadosCobro = lista ?? [];
         this.idEstadoPagado = this.estadosCobro.find(e => e.nemonico === environment.ESTADO_PAGADO)?.id;
         this.prioridadEstadoId = this.estadosCobro.find(e =>
-          e.nemonico === 'POR_COBRAR' || (e.nombre ?? '').toUpperCase() === 'POR COBRAR'
+          e.nemonico === environment.ESTADO_POR_COBRAR
         )?.id;
 
         this.filtrarEstados(this.estadoCobroSearchCtrl.value ?? '');
