@@ -17,8 +17,8 @@ export class GestionNotariasService {
   private cajaAperturaCierre = environment.CAJA_APERTURA_CIERRE;
 
   private endpointGetByNemonicoPadre = environment.ENDPOINT_GET_BY_NEMONICO_PADRE;
+  private endpointGetByNemonico = environment.ENDPOINT_GET_BY_NEMONICO;
   private endpointPostValidarCajaAbierta = environment.ENDPOINT_POST_VALIDAR_CAJA_ABIERTA;
-  private endpointPostCajaAperturaCierre = environment.ENDPOINT_POST_CAJA_APERTURA_CIERRE;
 
   constructor(
     private http: HttpClient,
@@ -27,6 +27,11 @@ export class GestionNotariasService {
   getByMnemonicFather(fatherMnemonic: string): Observable<AuxCatalogByFatherMnemonic[]> {
     return this.http.get <AuxCatalogByFatherMnemonic[]>(
       `${this.apiTelematico}${this.msGestionNotariasService}${this.catalogoAuxiliar}${this.endpointGetByNemonicoPadre}/${fatherMnemonic}`);
+  }
+
+  getByMnemonic(mnemonic: string): Observable<AuxCatalogByFatherMnemonic> {
+    return this.http.get <AuxCatalogByFatherMnemonic>(
+      `${this.apiTelematico}${this.msGestionNotariasService}${this.catalogoAuxiliar}${this.endpointGetByNemonico}/${mnemonic}`);
   }
 
   postValidateOpenCash(validarCajaAbierta: ValidarCajaAbierta): Observable<ValidarCajaAbiertaResponse> {

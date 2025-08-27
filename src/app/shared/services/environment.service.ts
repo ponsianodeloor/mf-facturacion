@@ -15,4 +15,8 @@ export class EnvironmentService {
   getDenominationDollar(): string {
     return environment.NEMONICO_DENOMINACION_DOLAR;
   }
+
+  getCloseCash(): string {
+    return environment.NEMONICO_CAJA_CERRADA;
+  }
 }

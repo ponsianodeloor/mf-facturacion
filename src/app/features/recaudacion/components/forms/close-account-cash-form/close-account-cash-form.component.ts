@@ -23,6 +23,7 @@ import {ValidarCajaAbierta, ValidarCajaAbiertaResponse} from "../../../../../sha
 import {PesnotService} from "../../../../../shared/services/pesnot.service";
 import {VsIngresosMedioPago} from "../../../../../shared/interfaces/vs-ingresos-medio-pago";
 import {CajaAperturaCierre} from "../../../../../shared/interfaces/caja-apertura-cierre";
+import {AuxCatalogByMnemonic} from "../../../../../shared/interfaces/aux-catalog-by-mnemonic";
 
 @Component({
   selector: 'app-close-account-cash-form',
@@ -111,10 +112,20 @@ export class CloseAccountCashFormComponent implements OnInit {
   vsIncomePayment: VsIngresosMedioPago[];
   initialNonCashTotal = 0;
 
+  mnemonicCloseCash = '';
+  mnemonic: AuxCatalogByMnemonic = {
+    id: 0,
+    nemonico: '',
+    nombre: '',
+    orden: 0,
+    descripcion: ''
+  }
+
   closeCash: CajaAperturaCierre = {
     saldoCierra: 0,
     saldoDiferencia: 0,
-    observaciones: ''
+    observaciones: '',
+    estadoCaja: 0
   }
 
   displayedColumns = ['denominacion', 'cantidad', 'subtotal'];
@@ -129,12 +140,17 @@ export class CloseAccountCashFormComponent implements OnInit {
   ) {
     this.mnemonicDenominationCoin = this.environmentService.getDenominationCoin();
     this.mnemonicDenominationDollar = this.environmentService.getDenominationDollar();
+    this.mnemonicCloseCash = this.environmentService.getCloseCash();
   }
 
   async ngOnInit(): Promise<void> {
     this.loading = true;
     try {
       await this.getUserSelectedFromLocalStorage();
+
+      await this.getByMnemonicAsync(this.mnemonicCloseCash);
+      this.closeCash.estadoCaja = this.mnemonic.id;
+
       await this.initForm();
     } catch (e) {
       this.toastrService.error('Error al inicializar el formulario', 'Error');
@@ -169,6 +185,21 @@ export class CloseAccountCashFormComponent implements OnInit {
           } else if (fatherMnemonic === this.mnemonicDenominationDollar) {
             this.denominationDollarData = this.orderMnemonicFather(data);
           }
+          resolve();
+        },
+        error: (error) => {
+          this.toastrService.error('Error al cargar los catálogos auxiliares', 'Error');
+          reject(error);
+        }
+      });
+    });
+  }
+
+  getByMnemonicAsync(mnemonic: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+      this.gestionNotariasService.getByMnemonic(mnemonic).subscribe({
+        next: (data) => {
+          this.mnemonic = data;
           resolve();
         },
         error: (error) => {
