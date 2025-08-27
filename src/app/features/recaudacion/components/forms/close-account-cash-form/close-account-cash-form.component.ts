@@ -24,6 +24,7 @@ import {PesnotService} from "../../../../../shared/services/pesnot.service";
 import {VsIngresosMedioPago} from "../../../../../shared/interfaces/vs-ingresos-medio-pago";
 import {CajaAperturaCierre} from "../../../../../shared/interfaces/caja-apertura-cierre";
 import {AuxCatalogByMnemonic} from "../../../../../shared/interfaces/aux-catalog-by-mnemonic";
+import {Router} from "@angular/router";
 
 @Component({
   selector: 'app-close-account-cash-form',
@@ -132,6 +133,7 @@ export class CloseAccountCashFormComponent implements OnInit {
   displayedIncomeColumns = ['formaDePago', 'valorRecaudado'];
 
   constructor(
+    private router: Router,
     private environmentService: EnvironmentService,
     private gestionNotariasService: GestionNotariasService,
     private pesnotService: PesnotService,
@@ -157,6 +159,11 @@ export class CloseAccountCashFormComponent implements OnInit {
     } finally {
       this.loading = false;
     }
+  }
+
+  // Función para redirigir
+  redirectToOpenCash(): void {
+    this.router.navigate(['facturacion/recaudacion/aperturar-caja']);
   }
 
   //Obtiene el usuario seleccionado del localStorage
@@ -244,6 +251,8 @@ export class CloseAccountCashFormComponent implements OnInit {
         next: async (data) => {
           this.validateOpenCashResponse = data;
           this.expectedCloseValue = Number(this.validateOpenCashResponse.totalValorApertura) || 0;
+          if(!this.validateOpenCashResponse.tieneCajaAbierta)
+            this.redirectToOpenCash();
           await this.getIncomePaymentByIdCashAsync(this.validateOpenCashResponse.cajaAbierta.id);
           resolve();
         },
@@ -390,6 +399,7 @@ export class CloseAccountCashFormComponent implements OnInit {
       this.form.reset();
       this.coins.clear();
       this.bills.clear();
+      this.redirectToOpenCash();
     }).catch(error => {
       console.error('Error al cerrar la caja:', error);
       this.toastrService.error('Error al cerrar la caja', 'Error');
