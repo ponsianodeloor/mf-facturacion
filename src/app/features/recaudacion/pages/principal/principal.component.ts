@@ -367,6 +367,12 @@ export class PrincipalComponent implements OnInit {
     //console.log('Data= ', data.data[0].id);
     // console.log('this.cajaSeleccionada= ', this.cajaSeleccionada);
 
+    const registros = this.recaudacionProceso?.total_registros ?? 0;
+
+    if (registros === 0) {
+      this.toastr.warning('No se puede cerrar la caja, realice al menos una recaudación.');
+      return;
+    }
 
     Swal.fire({
       icon: 'warning',

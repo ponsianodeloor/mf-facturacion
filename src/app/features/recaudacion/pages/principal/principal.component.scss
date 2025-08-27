@@ -10,8 +10,8 @@
   padding: 0.5rem 0.2rem ;
 
   > :first-child {
-    border-right: 1px solid #ddd; 
-    padding-right: 14px;          
+    border-right: 1px solid #ddd;
+    padding-right: 14px;
   }
 }
 
@@ -60,7 +60,7 @@
 .card-body-custom:hover {
   transform: translateY(-2px);
   box-shadow: 0 16px 30px rgba(17,24,39,.10);
-} 
+}
 /* Estado de cobro */
 .rec-status {
   display: inline-flex;
@@ -194,10 +194,10 @@ h6 {
   max-height: 325px;
   min-height: 325px;
   margin-bottom: 20px !important;
-    overflow-y: auto;  
-  overflow-x: hidden; 
+    overflow-y: auto;
+  overflow-x: hidden;
 
-  
+
 }
 
 .paginador-acciones {
@@ -209,12 +209,12 @@ h6 {
 }
 
 mat-paginator {
-  flex-grow: 1; 
+  flex-grow: 1;
 }
 
 button {
   flex-shrink: 0;
-  flex-grow: 0; 
+  flex-grow: 0;
   justify-content: flex-end;
   display: flex;
 }
@@ -232,7 +232,7 @@ mat-label {
 
 button.mat-mdc-raised-button {
 
-  margin-left: auto; 
+  margin-left: auto;
 }
 
 br[_ngcontent-ng-c253352875] {
@@ -248,7 +248,7 @@ h6[_ngcontent-ng-c253352875] {
 
 @media (max-width: 1000px) {
   .layout-recaudaciones {
-    grid-template-columns: 1fr; 
+    grid-template-columns: 1fr;
     padding: 1rem;
   }
 
@@ -258,7 +258,7 @@ h6[_ngcontent-ng-c253352875] {
     border-right: none;
   }
 
- 
+
   .search-bar {
     justify-content: center;
     width: 100%;
@@ -270,18 +270,18 @@ h6[_ngcontent-ng-c253352875] {
     max-width: 250px;
   }
 
- 
+
   .row {
-    display: flex; 
-    flex-direction: column; 
-    gap: 20px; 
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
   }
 
   .col-lg-6.col-md-6.mb-6 {
-    width: 100% !important; 
+    width: 100% !important;
     max-width: 100%;
     margin-bottom: 20px;
-    padding: 20px; 
+    padding: 20px;
   }
 
 
@@ -291,7 +291,7 @@ h6[_ngcontent-ng-c253352875] {
   }
 
   mat-paginator {
-    width: 100%; 
+    width: 100%;
   }
 
 
@@ -299,7 +299,7 @@ h6[_ngcontent-ng-c253352875] {
     padding-right: 0;
   }
 
-  
+
   .acciones-caja {
     justify-content: center;
     margin-top: 10px;
@@ -323,7 +323,7 @@ h6[_ngcontent-ng-c253352875] {
   }
 
   h6 {
-    font-size: 14px; 
+    font-size: 14px;
   }
 
   button.mat-mdc-raised-button {
@@ -334,7 +334,7 @@ h6[_ngcontent-ng-c253352875] {
   .mb-4 {
     max-height: 530px;
     min-height: 530px;
-    overflow-y: auto; 
+    overflow-y: auto;
   }
 }
 
@@ -348,8 +348,8 @@ h6[_ngcontent-ng-c253352875] {
     padding: 0.5rem 0.5rem;
 
 .mb-4 {
-  max-height: 700px; 
-  min-height: 700px; 
+  max-height: 700px;
+  min-height: 700px;
 }}
 .col-lg-6.col-md-6.mb-6 {
   padding: 0 10px;
@@ -360,14 +360,14 @@ h6[_ngcontent-ng-c253352875] {
 
 @media (min-width: 1300px) {
   .mb-4 {
-  max-height: 450px; 
-  min-height: 450px; 
+  max-height: 450px;
+  min-height: 450px;
   }
 }
 
 @media (min-width: 1670px) {
   .mb-4 {
-  max-height: 510px; 
-  min-height: 510px; 
+  max-height: 510px;
+  min-height: 510px;
   }
 }
