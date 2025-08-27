@@ -273,9 +273,10 @@ export class AperturaCajaComponent implements OnInit {
         this.billetesCajaDenominacion = this.getBilletesDetalle();
 
         this.recaudacionService.aperturarCaja(datosAperturaCaja).subscribe({
-          next: (value) => {
+          next: (aperturaCaja) => {
+            console.log(aperturaCaja.data.id);
             this.toastr.success('Caja abierta correctamente');
-            this.router.navigate(['/facturacion/recaudacion']);
+            //this.router.navigate(['/facturacion/recaudacion']);
           },
           error: (err) => {
             this.toastr.error('Error al abrir la caja', 'Error');
