@@ -272,7 +272,7 @@ export class AperturaCajaComponent implements OnInit {
         this.monedasCajaDenominacion = this.getMonedasDetalle();
         this.billetesCajaDenominacion = this.getBilletesDetalle();
 
-        /*this.recaudacionService.aperturarCaja(datosAperturaCaja).subscribe({
+        this.recaudacionService.aperturarCaja(datosAperturaCaja).subscribe({
           next: (value) => {
             this.toastr.success('Caja abierta correctamente');
             this.router.navigate(['/facturacion/recaudacion']);
@@ -280,7 +280,7 @@ export class AperturaCajaComponent implements OnInit {
           error: (err) => {
             this.toastr.error('Error al abrir la caja', 'Error');
           }
-        })*/
+        })
       }
     }
   }
