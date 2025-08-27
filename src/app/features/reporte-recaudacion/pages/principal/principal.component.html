@@ -34,18 +34,39 @@
                     <mat-form-field appearance="outline" class="w-100 mb-3">
                         <mat-label>CAJA</mat-label>
                         <mat-select formControlName="caja">
-                        <ngx-mat-select-search
-                            [formControl]="cajaSearchCtrl"
-                            placeholderLabel="Buscar caja..."
-                            noEntriesFoundLabel="No se encontraron coincidencias">
-                        </ngx-mat-select-search>
-                        <mat-option *ngFor="let est of cajasFiltrados" [value]="est.id">
-                            {{ est.id === 0 ? 'TODOS' : est.nombre }}
-                        </mat-option>
+                            <ngx-mat-select-search
+                                [formControl]="cajaSearchCtrl"
+                                placeholderLabel="Buscar caja..."
+                                noEntriesFoundLabel="No se encontraron coincidencias">
+                            </ngx-mat-select-search>
+                            <mat-option *ngFor="let est of cajasFiltrados" [value]="est.id">
+                                {{ est.id === 0 ? 'TODOS' : est.nombre }}
+                            </mat-option>
                         </mat-select>
                         <button *ngIf="form?.get('caja')?.value"
                                 mat-icon-button matSuffix type="button" tabindex="-1"
                                 (click)="form?.get('caja')?.setValue(null)">
+                        <mat-icon>close</mat-icon>
+                        </button>
+                    </mat-form-field>
+                </div>
+                <!-- Filtro Medio de Pago -->
+                <div class="col-md-12 mb-2">
+                    <mat-form-field appearance="outline" class="w-100 mb-3">
+                        <mat-label>MÉTODO DE PAGO</mat-label>
+                            <mat-select formControlName="medioPago">
+                            <ngx-mat-select-search
+                                [formControl]="mediosPagoSearchCtrl"
+                                placeholderLabel="Buscar medio de pago..."
+                                noEntriesFoundLabel="No se encontraron coincidencias">
+                            </ngx-mat-select-search>
+                            <mat-option *ngFor="let mp of mediosPagoFiltrados" [value]="mp.id">
+                                {{ mp.id === 0 ? 'TODOS' : mp.nombre }}
+                            </mat-option>
+                        </mat-select>
+                        <button *ngIf="form?.get('medioPago')?.value"
+                                mat-icon-button matSuffix type="button" tabindex="-1"
+                                (click)="form?.get('medioPago')?.setValue(null)">
                         <mat-icon>close</mat-icon>
                         </button>
                     </mat-form-field>

@@ -72,3 +72,11 @@ export interface CajaNotariaAllResponse {
     observacion: string;
     estado: string;
 }
+
+export interface MedioPagosAallResponse {
+    id: number;
+    nemonico: string;
+    nombre: string;
+    orden: number;
+    descripcion: string;
+}

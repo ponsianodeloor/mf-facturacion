@@ -9,10 +9,11 @@ import {
 import { ColumnDefinition, TableSearchPaginated } from '../../../../shared/components/tabla-search/table';
 import {RecaudacionService} from "../../../../shared/services/recaudacion.service";
 import { response } from 'express';
-import {CajaNotariaAllResponse,ValoresPagadosFiltroFechaCaja} from '../../api/valores-pagados'
+import {CajaNotariaAllResponse,ValoresPagadosFiltroFechaCaja, MedioPagosAallResponse} from '../../api/valores-pagados'
 import { ToastrService } from "ngx-toastr";
 import * as XLSX from 'xlsx';
 import { CatalogoAuxiliarService } from '../../../../shared/services/catalogo-auxiliar.service';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-principal',
@@ -33,6 +34,8 @@ export class PrincipalComponent implements OnInit{
   searchQuery: string = '';
   cajaSearchCtrl = this.fb.control('');
   cajasFiltrados: CajaNotariaAllResponse[] = [];
+  mediosPagoFiltrados: MedioPagosAallResponse[] = [];
+  mediosPagoSearchCtrl = this.fb.control('');
   idNotaria: number;
   idCajero: number;
   data: ValoresPagadosFiltroFechaCaja[] = [];
@@ -71,23 +74,27 @@ export class PrincipalComponent implements OnInit{
   ) {}
 
   ngOnInit(): void {
-    this.obtenerIdNotaria();
-    this.obtenerIdCajero();
     this.form = this.fb.group({
       fechaRango: this.fb.group({
-        inicio: [null, Validators.required],
-        fin: [null, Validators.required],
+        inicio: [null],
+        fin: [null],
       }),
       caja: [null],
+      medioPago: [null],
     });
+    this.obtenerIdNotaria();
+    this.obtenerIdCajero();
     this.obtenerCajas();
-    this.catalogoAuxiliarService.getCatalogoAuxiliar('MEDIO-PAGO-SOLICITUD-ACTAS')
+    this.obtenerMediosPago();
+    this.catalogoAuxiliarService.getCatalogoAuxiliar(environment.NEMONICO_MEDIOS_PAGO)
     .subscribe((mediosPago: any[]) => {
       mediosPago.forEach(m => this.mediosPagoMap.set(m.id, m.nombre));
-    });
-    this.catalogoAuxiliarService.getCatalogoAuxiliar('BANCOS')
-    .subscribe((bancos: any[]) => {
-      bancos.forEach(m => this.bancosMap.set(m.id, m.nombre));
+      this.catalogoAuxiliarService.getCatalogoAuxiliar(environment.V_BANCO)
+      .subscribe((bancos: any[]) => {
+        bancos.forEach(m => this.bancosMap.set(m.id, m.nombre));
+      });
+      this.tableParams.searchQuery = {idCajero: this.idCajero?.toString() ?? ''};
+      this.cargarDatos();
     });
   }
 
@@ -95,7 +102,7 @@ export class PrincipalComponent implements OnInit{
     const fechaInicio = this.form.get('fechaRango.inicio')?.value;
     const fechaFin = this.form.get('fechaRango.fin')?.value;
     const idCaja = this.form.get('caja')?.value;
-
+    const idMedioPago = this.form.get('medioPago')?.value;
     const searchQuery: { [key: string]: string } = {};
 
     if (fechaInicio && fechaFin) {
@@ -107,6 +114,10 @@ export class PrincipalComponent implements OnInit{
 
     if (idCaja !== null && idCaja !== undefined && idCaja !== '') {
       searchQuery['idCaja'] = idCaja;
+    }
+
+    if (idMedioPago !== null && idMedioPago !== undefined && idMedioPago !== '') {
+      searchQuery['idCatalagoMedioPago'] = idMedioPago;
     }
 
     searchQuery['idCajero'] = this.idCajero.toString();
@@ -136,9 +147,8 @@ export class PrincipalComponent implements OnInit{
   }
 
   isButtonDisabled(): boolean {
-    const inicio = this.form.get('fechaRango.inicio')?.value;
-    const fin = this.form.get('fechaRango.fin')?.value;
-    return !(inicio && fin);
+    const { fechaRango, caja, medioPago } = this.form.value;
+    return !((fechaRango?.inicio && fechaRango?.fin) || [caja, medioPago].some(v => v !== null && v !== undefined));
   }
 
   processData() {
@@ -153,6 +163,15 @@ export class PrincipalComponent implements OnInit{
       next: (response) => {
         const todosOption = { id: 0};
         this.cajasFiltrados = [todosOption, ...response];
+      },
+    });
+  }
+
+  obtenerMediosPago(): void {
+    this.catalogoAuxiliarService.getCatalogoAuxiliar(environment.NEMONICO_MEDIOS_PAGO).subscribe({
+      next: (response) => {
+        const todosOption = { id: 0, nemonico: '', nombre: 'TODOS', orden: 0, descripcion: 'TODOS'};
+        this.mediosPagoFiltrados = [todosOption, ...response];
       },
     });
   }
