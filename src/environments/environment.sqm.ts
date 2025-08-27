@@ -10,22 +10,25 @@ export const environment = {
   API_DASHBOARD: "https://sqm-dashboard-pesnot.funcionjudicial.gob.ec",
 
   //MS_{MICRO SERVICIO}
+  MS_GESTION_NOTARIAS_SERVICE: '/gestion-notarias-service/api',
+  MS_PESNOT_SERVICE: '/PESNOT-SERVICE/api',
   REPOSITORIO_SERVICE: '/REPOSITORIO-SERVICE/api',
   NOTARIAS_SERVICE_PESNOT: '/NOTARIAS-PESNOT-SERVICE/api',
   MICROSERVICE_CJ_FIRMA_ELECTRONICA: '/CJ-FIRMA-ELECTRONICA/api',
+
   MS_DINARP: '/CONSULTA-EXTERNO-SERVICE/api/consulta-externo/entidad/query/rc/',
-  MS_CATALOGO_AUXILIAR: '/gestion-notarias-service/api/catalogo-auxiliar',
   MS_CATALOGO_PESNOT: '/NOTARIAS-PESNOT-SERVICE/api/pesnot/query/catalog/obtenerPorNemonico',
-  MS_PESNOT_SERVICE: '/PESNOT-SERVICE/api',
   MS_GESTION_NOTARIAS_SERVIVCE: '/gestion-notarias-service/api',
   MS_PARAMETROS_SISTEMA_PESNOT: '/pesnot-resumen-service/api/parametros-sistema-pesnot',
   MS_SOLICITUD_ACTO_DETALLE: '/pesnot-resumen-service/api/solicitud-actos-detalle-recaudacion',
   MS_GESTION_NOTARIAS_SOLICITUD_ACTOS: '/gestion-notarias-service/api/solicitud_actos',
   MS_GESTION_NOTARIAS_SERVICE_REPORTE_AGENDAMIENTO_RECAUDACION: '/gestion-notarias-service/api/reporte-agendamiento-recaudacion',
   MS_PESNOT_ACTO_SERVICE: '/PESNOT-SERVICE/api/pesnot-acto',
-   MS_PESNOT_VALORES_PAGADOS: '/gestion-notarias-service/api/valores-pagados',
+  MS_PESNOT_VALORES_PAGADOS: '/gestion-notarias-service/api/valores-pagados',
 
-   EP_CATALOGO_AUXILIAR: '/catalogo-auxiliar',
+  CATALOGO_AUXILIAR: '/catalogo-auxiliar',
+  PESNOT_ACTO: '/pesnot-acto',
+  CAJA_APERTURA_CIERRE: '/caja-apertura-cierre',
 
   //endpoints for PARAMETROS_SISTEMA_PESNOT
   ENDPOINT_GET_IVA: '/valor-by-codigo/Tarifas del Iva/descripcion/4',
@@ -51,23 +54,30 @@ export const environment = {
   //endpoints for MS_GESTION_NOTARIAS_SERVIVCE
   ENDPOINT_GET_VALORES_PAGADOS_ALL: '/valores-pagados/all',
   ENDPOINT_GET_VALORES_PAGADOS_FILTROS: '/reporte-valores-pagados',
-
-    //endpoints for MS_PESNOT_ACTO
+  //endpoints for MS_PESNOT_ACTO
   ENDPOINT_POST_PESNOT_ACTO_GENERATE_PDF: '/command/generate-pdf/recibo-recaudacion',
   ENDPOINT_GET_PARAMETERS_BY_CODE: '/pesnot/query/parametros_sistema/codigo',
+  ENDPOINT_GET_BY_NEMONICO_PADRE: '/by-nemonico-padre',
+  ENDPOINT_GET_VS_INGRESOS_MEDIO_PAGO_BY_ID_CAJA_APERTURA_CIERRE: '/query/vs-ingresos-medio-pago/caja-apertura-cierre',
+  ENDPOINT_POST_VALIDAR_CAJA_ABIERTA: '/validar-caja-abierta',
+  ENDPOINT_POST_CAJA_APERTURA_CIERRE: '/caja-apertura-cierre',
+
   //VARIABLE O CONSTANTE
   V_TIPO_DEPOSITO: 'TIPO-DEPOSITO',
   V_BANCO: 'BANCOS',
   V_ESTADOS_COBRO: 'ESTADO_RECAUDACION',
-  V_MONEY_DENOMINACIONES: 'CAJA_DENOMINACIONE_MONEDA_BILLETE',
+  V_MONEY_DENOMINACIONES_BILLETE: 'DENOMINACION-BILLETE',
+  V_MONEY_DENOMINACIONES_MONEDA: 'DENOMINACION-MONEDA',
   NEMONICO_MEDIOS_PAGO: 'MEDIO-PAGO-SOLICITUD-ACTAS',
   NEMONICO_ESTADO_CAJA: 'ESTADO_CAJA',
   NEMONICO_ESTADO_CAJA_CREATE: 'CAJA_CERRADA',
+  NEMONICO_DENOMINACION_MONEDA: 'DENOMINACION-MONEDA',
+  NEMONICO_DENOMINACION_DOLAR: 'DENOMINACION-BILLETE',
 
   //ESTADO COBRO NEMONICO
-  ESTADO_POR_COBRAR: 'POR COBRAR',
+  ESTADO_POR_COBRAR: 'POR-COBRAR',
   ESTADO_PAGADO: 'PAGADO-E',
-  ESTADO_EN_PROCESO: 'EN PROCESO',
+  ESTADO_EN_PROCESO: 'EN-PROCESO',
 
   //MEDIOS DE PAGO NEMONICO
   PAGO_EFECTIVO: "EFECTIVO-S",
