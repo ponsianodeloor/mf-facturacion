@@ -7,7 +7,11 @@ import { RecaudacionService } from '../../../../shared/services/recaudacion.serv
 import { ToastrService } from 'ngx-toastr';
 import { CatalogoAuxiliarService } from '../../../../shared/services/catalogo-auxiliar.service';
 import { environment } from '../../../../../environments/environment';
-import {CajaDenominacion} from "../../interfaces/caja-denominacion";
+import {CabeceraCajaDenominacion, CajaDenominacion} from "../../interfaces/caja-denominacion";
+import {AuxCatalogByFatherMnemonic} from "../../../../shared/interfaces/aux-catalog-by-father-mnemonic";
+import {GestionNotariasService} from "../../../../shared/services/gestion-notarias.service";
+import {AuxCatalogByMnemonic} from "../../../../shared/interfaces/aux-catalog-by-mnemonic";
+import {UserSelected} from "../../../../shared/interfaces/user-selected";
 
 @Component({
   selector: 'app-apertura-caja',
@@ -26,7 +30,39 @@ export class AperturaCajaComponent implements OnInit {
   idNotaria = 0;
   idCajero = 0;
 
+  userSelected: UserSelected = {
+    idPersona: 0,
+    nombres: '',
+    apellidos: '',
+    correoElectronico: '',
+    idCargo: 0,
+    cargo: '',
+    idDependencia: 0,
+    nombreDependencia: '',
+    idPuesto: 0,
+    idPuestoFuncionario: 0,
+    nombrePuesto: '',
+    esPrincipal: false,
+    idAcronimoNotaria: '',
+    idNotaria: 0
+  };
+
   estadoApertura = 0;
+
+  cabeceraCajaDenominacion: CabeceraCajaDenominacion = {
+    idCajaAperturaCierre: 0,
+    idCajero: 0,
+    idResponsable: 0,
+    idCatalogoEstadoCaja: 0
+  }
+
+  nemonicoEstadoCaja: AuxCatalogByMnemonic = {
+    id: 0,
+    nemonico: '',
+    nombre: '',
+    orden: 0,
+    descripcion: ''
+  }
 
   monedas: any[] = [];
   billetes: any[] = [];
@@ -48,16 +84,31 @@ export class AperturaCajaComponent implements OnInit {
     private router: Router,
     private recaudacionService: RecaudacionService,
     private toastr: ToastrService,
-    private catalogoAuxiliarService: CatalogoAuxiliarService
+    private catalogoAuxiliarService: CatalogoAuxiliarService,
+    private gestionNotariasService: GestionNotariasService,
   ) {}
 
   ngOnInit(): void {
+    this.getUserSelectedFromLocalStorage();
     this.obtenerIdNotaria();
     this.obtenerIdCajero();
     this.validacionCajaAbiertaNotariaPersona();
     this.cargarCatalogoDeMonedaBillete();
     this.cargarCatalogoDeEstadoCajaApertura();
+    this.cargarPorNemonico(environment.NEMONICO_ESTADO_CAJA_ABIERTA);
     this.cargarCajas();
+  }
+
+  //Obtiene el usuario seleccionado del localStorage
+  getUserSelectedFromLocalStorage() {
+    const userSelected = localStorage.getItem('userSelected');
+    if (userSelected) {
+      this.userSelected = JSON.parse(userSelected);
+      this.cabeceraCajaDenominacion.idCajero = this.userSelected.idPersona;
+      this.cabeceraCajaDenominacion.idResponsable = this.userSelected.idPersona;
+    }else{
+      this.toastr.error('No se ha seleccionado un usuario', 'Error', { timeOut: 3000 });
+    }
   }
 
   validacionCajaAbiertaNotariaPersona(): void {
@@ -119,6 +170,18 @@ export class AperturaCajaComponent implements OnInit {
       console.warn('idNotaria no válido:', this.idNotaria);
       this.cajas = [];
     }
+  }
+
+  cargarPorNemonico(nemonico: string): void {
+    this.gestionNotariasService.getByMnemonic(nemonico).subscribe({
+      next: (data) => {
+        this.nemonicoEstadoCaja = data;
+        this.cabeceraCajaDenominacion.idCatalogoEstadoCaja = this.nemonicoEstadoCaja.id;
+      },
+      error: (error) => {
+        this.toastr.error('Error al cargar los catálogos auxiliares para nemonicoEstadoCaja', 'Error');
+      }
+    });
   }
 
   cargarCatalogoDeMonedaBillete(): void {
@@ -272,7 +335,7 @@ export class AperturaCajaComponent implements OnInit {
         this.monedasCajaDenominacion = this.getMonedasDetalle();
         this.billetesCajaDenominacion = this.getBilletesDetalle();
 
-        this.recaudacionService.aperturarCaja(datosAperturaCaja).subscribe({
+        /*this.recaudacionService.aperturarCaja(datosAperturaCaja).subscribe({
           next: (aperturaCaja) => {
             console.log(aperturaCaja.data.id);
             this.toastr.success('Caja abierta correctamente');
@@ -281,7 +344,7 @@ export class AperturaCajaComponent implements OnInit {
           error: (err) => {
             this.toastr.error('Error al abrir la caja', 'Error');
           }
-        })
+        });*/
       }
     }
   }
