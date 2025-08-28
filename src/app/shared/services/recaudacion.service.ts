@@ -7,6 +7,7 @@ import { CajaAperturaCierre } from '../../shared/interfaces/cajaAperturaCierre';
 import { Iva, PagoSolicitudActaRequest, SolicitudActoDetalle } from '../interfaces/pago-solicitud.interface';
 import { ValoresPagadosResponse } from '../../features/reporte-recaudacion/api/valores-pagados'
 import { TableSearchPaginated } from '../../shared/components/tabla-search/table'
+import {AperturaCaja} from "../../features/recaudacion/interfaces/apertura-caja";
 @Injectable({
   providedIn: 'root'
 })
@@ -229,8 +230,8 @@ export class RecaudacionService {
     return this.http.get(`${this.apiTeleCajaAperturaCierra}/all`);
   }
 
-  aperturarCaja(data: any): Observable<any> {
-    return this.http.post(`${this.apiTeleCajaAperturaCierra}/aperturar`, data);
+  aperturarCaja(data: any): Observable<AperturaCaja> {
+    return this.http.post <AperturaCaja>(`${this.apiTeleCajaAperturaCierra}/aperturar`, data);
   }
 
   validarCajaAbierta(data: any): Observable<any> {

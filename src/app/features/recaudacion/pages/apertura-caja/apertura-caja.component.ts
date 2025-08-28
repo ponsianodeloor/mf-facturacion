@@ -7,6 +7,7 @@ import { RecaudacionService } from '../../../../shared/services/recaudacion.serv
 import { ToastrService } from 'ngx-toastr';
 import { CatalogoAuxiliarService } from '../../../../shared/services/catalogo-auxiliar.service';
 import { environment } from '../../../../../environments/environment';
+import {CajaDenominacion} from "../../interfaces/caja-denominacion";
 
 @Component({
   selector: 'app-apertura-caja',
@@ -15,16 +16,28 @@ import { environment } from '../../../../../environments/environment';
 })
 export class AperturaCajaComponent implements OnInit {
 
+  itemBreadCrum: BreadcrumbItem[] = [
+    { name: 'Home', active: false },
+    { name: 'Recaudaciones', active: true }
+  ];
+
   cajas: Caja[] = [];
+
   idNotaria = 0;
   idCajero = 0;
+
   estadoApertura = 0;
+
   monedas: any[] = [];
   billetes: any[] = [];
+  monedasCajaDenominacion: CajaDenominacion[] = [];
+  billetesCajaDenominacion: CajaDenominacion[] = [];
   totalMonedas: number = 0;
   totalBilletes: number = 0;
   totalGeneral: number = 0;
+
   cajaSeleccionada: any = "";
+
   now_date = new Date().toLocaleDateString('es-ES', {day: '2-digit', month: '2-digit', year: 'numeric'});
 
   // Columnas para cdk-table
@@ -46,11 +59,6 @@ export class AperturaCajaComponent implements OnInit {
     this.cargarCatalogoDeEstadoCajaApertura();
     this.cargarCajas();
   }
-
-  itemBreadCrum: BreadcrumbItem[] = [
-    { name: 'Home', active: false },
-    { name: 'Recaudaciones', active: true }
-  ];
 
   validacionCajaAbiertaNotariaPersona(): void {
     const validacion = {
@@ -217,6 +225,38 @@ export class AperturaCajaComponent implements OnInit {
     this.cajaSeleccionada = "";
   }
 
+  getMonedasDetalle(): CajaDenominacion[] {
+    return this.monedas
+      .filter(moneda => this.obtenerCantidadMoneda(moneda.id) > 0)
+      .map(moneda => {
+        const cantidad = this.obtenerCantidadMoneda(moneda.id);
+        const valor = parseFloat(moneda.nombre);
+        const subtotal = cantidad * valor;
+        return {
+          idCatalogoDenominacion: moneda.id,
+          cantidad,
+          valor,
+          subtotal
+        };
+      });
+  }
+
+  getBilletesDetalle(): CajaDenominacion[] {
+    return this.billetes
+      .filter(billete => this.obtenerCantidadBillete(billete.id) > 0)
+      .map(billete => {
+        const cantidad = this.obtenerCantidadBillete(billete.id);
+        const valor = parseFloat(billete.nombre);
+        const subtotal = cantidad * valor;
+        return {
+          idCatalogoDenominacion: billete.id,
+          cantidad,
+          valor,
+          subtotal
+        };
+      });
+  }
+
   abrirCaja(): void {
     if (this.cajaSeleccionada) {
       const datosAperturaCaja = {
@@ -229,10 +269,14 @@ export class AperturaCajaComponent implements OnInit {
       if(datosAperturaCaja.saldoAbre === 0) {
         this.toastr.warning('No puede abrir una caja en $0.00')
       }else {
+        this.monedasCajaDenominacion = this.getMonedasDetalle();
+        this.billetesCajaDenominacion = this.getBilletesDetalle();
+
         this.recaudacionService.aperturarCaja(datosAperturaCaja).subscribe({
-          next: (value) => {
+          next: (aperturaCaja) => {
+            console.log(aperturaCaja.data.id);
             this.toastr.success('Caja abierta correctamente');
-            this.router.navigate(['/facturacion/recaudacion']);
+            //this.router.navigate(['/facturacion/recaudacion']);
           },
           error: (err) => {
             this.toastr.error('Error al abrir la caja', 'Error');
@@ -242,27 +286,4 @@ export class AperturaCajaComponent implements OnInit {
     }
   }
 
-  obtenerDatosFormulario(): any {
-    const datosMonedas = this.monedas.map(moneda => ({
-      idMoneda: moneda.id,
-      cantidad: this.obtenerCantidadMoneda(moneda.id),
-      valor: parseFloat(moneda.nombre),
-      subtotal: this.obtenerCantidadMoneda(moneda.id) * parseFloat(moneda.nombre)
-    }));
-
-    const datosBilletes = this.billetes.map(billete => ({
-      idBillete: billete.id,
-      cantidad: this.obtenerCantidadBillete(billete.id),
-      valor: parseFloat(billete.nombre),
-      subtotal: this.obtenerCantidadBillete(billete.id) * parseFloat(billete.nombre)
-    }));
-
-    return {
-      monedas: datosMonedas,
-      billetes: datosBilletes,
-      totalMonedas: this.totalMonedas,
-      totalBilletes: this.totalBilletes,
-      totalGeneral: this.totalGeneral
-    };
-  }
 }
