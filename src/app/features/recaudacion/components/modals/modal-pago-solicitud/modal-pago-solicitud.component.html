@@ -1,11 +1,11 @@
 <div class="modal-container">
 
-    <h2 mat-dialog-title>
+    <h3 mat-dialog-title>
       RECAUDACIÓN
       <button mat-icon-button class="close-button" (click)="onClose()">
         <mat-icon>close</mat-icon>
       </button>
-    </h2>
+    </h3>
 
 
   <mat-dialog-content>
@@ -14,7 +14,7 @@
       <div class="left-column">
         <!-- Información de la Facturación -->
         <div class="customer-info">
-          <h3>FACTURA</h3>
+          <h4>FACTURA</h4>
 
           <div class="customer-details">
 <!--             <div class="customer-avatar">
@@ -156,6 +156,13 @@
               (formDataSaved)="onFormDataSaved($event)">
             </app-form-pago-transferencia>
 
+                        <!-- Botón Recaudar dentro del cuadrante rojo -->
+            <div class="button-container">
+              <button mat-raised-button color="warn" class="pay-now-button" (click)="onConfirm()">
+                Recaudar
+              </button>
+            </div>
+
             <div class="result-table">
               <app-tabla
                 [data]="dataSource"
@@ -170,12 +177,7 @@
               Total acumulado: ${{ totalAcomulado | number:'1.2-2' }}
             </div>
 
-            <!-- Botón Recaudar dentro del cuadrante rojo -->
-            <div class="button-container">
-              <button mat-raised-button color="warn" class="pay-now-button" (click)="onConfirm()">
-                Recaudar
-              </button>
-            </div>
+
           </div>
         </div>
 
@@ -188,6 +190,6 @@
 
 
   <mat-dialog-actions>
-    <button mat-button (click)="onClose()">Cancelar</button>
+    <button mat-button (click)="onClose()" class=button-secundary-normal>Cancelar</button>
   </mat-dialog-actions>
 </div>

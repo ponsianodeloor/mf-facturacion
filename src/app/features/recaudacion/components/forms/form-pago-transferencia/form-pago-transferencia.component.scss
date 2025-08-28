@@ -1,204 +1,52 @@
 @import '../../../../../../styles.scss';
-
 .form-pago-transferencia {
-  max-width: 100%;
-  margin: 0;
-  padding: 0;
+  mat-card-content {
+    form {
+      display: flex;
+      flex-direction: column; /* Todo en columna */
+      gap: 1px;
+      margin-top: 10px;
 
-  mat-card {
-    box-shadow: none;
-    border-radius: 8px;
-    border: 1px solid #e0e0e0;
-    margin: 0;
 
-    mat-card-header {
-      padding: 8px 12px 4px 12px;
-
-      mat-card-title {
-        font-size: 0.7rem;
-        font-weight: 600;
-        color: #333;
-        margin: 0;
-      }
-    }
-
-    mat-card-content {
-      padding: 8px 12px 12px 12px;
-
-      form {
+      .form-row {
         display: flex;
-        flex-direction: column;
-        gap: 12px;
-
-        .form-row {
-          display: flex;
-          gap: 8px;
-          width: 100%;
-          max-width: 450px; // Limitar el ancho máximo
-          margin: 0 auto; // Centrar el formulario
-
-          &.centered {
-            justify-content: center;
-
-            mat-form-field {
-              max-width: 280px; // Limitar ancho del campo valor
-              width: 100%;
-            }
-
-            @media (max-width: 1250px) {
-              flex-direction: row; // Mantener horizontal
-              gap: 8px;
-
-              mat-form-field {
-                flex: 1; // Cada campo ocupa la mitad del ancho
-                max-width: 150px;
-              }
-            }
-
-          }
-
-          &.two-columns {
-            max-width: 450px; // Ancho máximo para las dos columnas
-
-            mat-form-field {
-              flex: 1;
-              max-width: 210px; // Ancho máximo por campo
-            }
-
-            // Mantener las dos columnas en pantallas ≤1250px
-            @media (max-width: 1250px) {
-              flex-direction: row; // Mantener horizontal
-              gap: 8px;
-
-              mat-form-field {
-                flex: 1; // Cada campo ocupa la mitad del ancho
-                max-width: 150px;
-              }
-            }
-
-            // Solo apilar verticalmente en pantallas muy pequeñas
-            @media (max-width: 600px) {
-              flex-direction: column;
-              gap: 8px;
-
-              mat-form-field {
-                width: 100%;
-                flex: none;
-              }
-            }
-          }
-        }
+        flex-direction: column !important; /* fuerza columna */
+        width: 100%;
+        max-width: 450px;
+        margin: 0 auto;
+        gap: 1px;
 
         mat-form-field {
-          width: 100%;
-
-          &.mat-mdc-form-field {
-            .mat-mdc-text-field-wrapper {
-              .mat-mdc-form-field-flex {
-                .mat-mdc-form-field-infix {
-                  padding: 8px 0 6px 0;
-                  min-height: 32px;
-                }
-              }
-            }
-
-            .mat-mdc-form-field-subscript-wrapper {
-              margin-top: 2px;
-            }
-          }
-
-          .mat-mdc-form-field-input-control {
-            input {
-              font-size: 13px;
-              padding: 0;
-            }
-          }
-
-          mat-error {
-            font-size: 11px;
-            margin-top: 2px;
-            line-height: 1.2;
-          }
-
-          .mat-mdc-select {
-            font-size: 13px;
-          }
-
-          mat-label {
-            font-size: 13px;
-          }
+          width: 100% !important; /* que cada campo ocupe todo */
+          max-width: 100%;
         }
+      }
 
-        .form-actions {
-          display: flex;
-          justify-content: center;
-          margin-top: 8px;
-
-          button {
-            padding: 6px 16px;
-            font-size: 13px;
-            min-height: 36px;
-
-            mat-icon {
-              font-size: 16px;
-              width: 16px;
-              height: 16px;
-              margin-right: 4px;
-            }
-          }
-        }
+      .form-actions {
+        display: flex;
+        justify-content: flex-end; /* Botón a la derecha */
+        margin-top: 1px;
       }
     }
   }
+}
 
-  // Estilos específicos para pantallas pequeñas
-  @media (max-width: 1250px) {
-    mat-card {
-      mat-card-header {
-        padding: 6px 8px 2px 8px;
 
-        mat-card-title {
-          font-size: 0.85rem;
-        }
-      }
+.items-table .mat-mdc-cell,
+.items-table .mat-mdc-header-cell {
+  font-size: 10px !important;
+}
 
-      mat-card-content {
-        padding: 6px 8px 8px 8px;
+.mat-mdc-card-header {
+  display: none !important;
+}
 
-        form {
-          gap: 8px;
-
-          .form-row {
-            gap: 6px;
-          }
-
-          mat-form-field {
-            .mat-mdc-form-field-input-control {
-              input {
-                font-size: 0.7rem;
-              }
-            }
-
-            mat-error {
-              font-size: 0.5rem;
-            }
-
-            mat-label {
-              font-size: 0.6rem;
-            }
-          }
-
-          .form-actions {
-            margin-top: 6px;
-
-            button {
-              padding: 5px 12px;
-              font-size: 0.7rem;
-              min-height: 32px;
-            }
-          }
-        }
-      }
-    }
-  }
+.mat-mdc-card-title {
+  display: none !important;
+}
+.mat-mdc-card-header .mat-mdc-card-title {
+  display: none !important;
+}
+.mat-mdc-card-header {
+  display: none !important;
 }
