@@ -4,3 +4,10 @@ export interface CajaDenominacion {
   valor: number;
   subtotal: number;
 }
+
+export interface CabeceraCajaDenominacion {
+  idCajaAperturaCierre: number;
+  idCajero: number;
+  idResponsable: number;
+  idCatalogoEstadoCaja: number;
+}
