@@ -5,10 +5,10 @@
 <div class="layout-recaudaciones">
     <div class="row card-body">
         <!-- Columna izquierda -->
-        <div class="col-md-3 card"><br>
+        <div class="col-md-3 card">
             <div class="col-md-12  p-2 ">
                 <h6>
-                Consultas
+                    Consultas
                 </h6>
             </div>
             <form [formGroup]="form" (ngSubmit)="cargarDatos()">
@@ -21,8 +21,8 @@
                             <input matEndDate formControlName="fin" placeholder="Final" readonly />
                         </mat-date-range-input>
                         <button *ngIf="form?.get('fechaRango.inicio')?.value || form?.get('fechaRango.fin')?.value"
-                            mat-icon-button matSuffix type="button" tabindex="-1"
-                            (click)="limpiarFecha($event)" aria-label="Limpiar fechas">
+                            mat-icon-button matSuffix type="button" tabindex="-1" (click)="limpiarFecha($event)"
+                            aria-label="Limpiar fechas">
                             <mat-icon>close</mat-icon>
                         </button>
                         <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
@@ -34,19 +34,16 @@
                     <mat-form-field appearance="outline" class="w-100 mb-3">
                         <mat-label>CAJA</mat-label>
                         <mat-select formControlName="caja">
-                            <ngx-mat-select-search
-                                [formControl]="cajaSearchCtrl"
-                                placeholderLabel="Buscar caja..."
+                            <ngx-mat-select-search [formControl]="cajaSearchCtrl" placeholderLabel="Buscar caja..."
                                 noEntriesFoundLabel="No se encontraron coincidencias">
                             </ngx-mat-select-search>
                             <mat-option *ngFor="let est of cajasFiltrados" [value]="est.id">
                                 {{ est.id === 0 ? 'TODOS' : est.nombre }}
                             </mat-option>
                         </mat-select>
-                        <button *ngIf="form?.get('caja')?.value"
-                                mat-icon-button matSuffix type="button" tabindex="-1"
-                                (click)="form?.get('caja')?.setValue(null)">
-                        <mat-icon>close</mat-icon>
+                        <button *ngIf="form?.get('caja')?.value" mat-icon-button matSuffix type="button" tabindex="-1"
+                            (click)="form?.get('caja')?.setValue(null)">
+                            <mat-icon>close</mat-icon>
                         </button>
                     </mat-form-field>
                 </div>
@@ -54,9 +51,8 @@
                 <div class="col-md-12 mb-2">
                     <mat-form-field appearance="outline" class="w-100 mb-3">
                         <mat-label>MÉTODO DE PAGO</mat-label>
-                            <mat-select formControlName="medioPago">
-                            <ngx-mat-select-search
-                                [formControl]="mediosPagoSearchCtrl"
+                        <mat-select formControlName="medioPago">
+                            <ngx-mat-select-search [formControl]="mediosPagoSearchCtrl"
                                 placeholderLabel="Buscar medio de pago..."
                                 noEntriesFoundLabel="No se encontraron coincidencias">
                             </ngx-mat-select-search>
@@ -64,17 +60,16 @@
                                 {{ mp.id === 0 ? 'TODOS' : mp.nombre }}
                             </mat-option>
                         </mat-select>
-                        <button *ngIf="form?.get('medioPago')?.value"
-                                mat-icon-button matSuffix type="button" tabindex="-1"
-                                (click)="form?.get('medioPago')?.setValue(null)">
-                        <mat-icon>close</mat-icon>
+                        <button *ngIf="form?.get('medioPago')?.value" mat-icon-button matSuffix type="button"
+                            tabindex="-1" (click)="form?.get('medioPago')?.setValue(null)">
+                            <mat-icon>close</mat-icon>
                         </button>
                     </mat-form-field>
                 </div>
                 <!-- Boton Consultar -->
                 <div class="col-md-12 mb-2">
-                    <button mat-raised-button color="primary" class="btn btn-azul-estandar float-end" (click)="processData()"
-                        *ngIf="!cargando" [disabled]="isButtonDisabled()">
+                    <button mat-raised-button color="primary" class="button-secundary-normal float-end"
+                        (click)="processData()" *ngIf="!cargando" [disabled]="isButtonDisabled()">
                         <mat-icon>save</mat-icon> CONSULTAR
                     </button>
                 </div>
@@ -82,25 +77,14 @@
         </div>
         <!-- Columna derecha -->
         <div class="col-md-9 mb-4">
-            <div class="mb-4">
-                <button mat-raised-button color="primary" class="btn btn-azul-estandar" (click)="exportToExcel()">
-                    <mat-icon>download</mat-icon> Descargar en Excel 
-                </button>
-            </div>
+
             <div class="mb-4">
                 <div class="card">
                     <div class="card-header">
                         Reporte Recaudación
                     </div>
                     <div class="card-body">
-                        <app-tabla
-                            [data]="dataSource"
-                            [displayedColumns]="displayedColumns"
-                            (pageChange)="onPageChange($event)"
-                            (sortChanged)="onSortChange($event)"
-                            [noPaginated]="!dataSource || dataSource.length === 0"
-                            [tableParams]="tableParams" style="width: 100%; white-space: nowrap;">
-                        </app-tabla>
+
                         <div class="total-container" *ngIf="dataSource && dataSource.length > 0">
                             <div class="total-text">
                                 <strong>RECAUDACIÓN TOTAL: </strong>
@@ -109,6 +93,12 @@
                         </div>
                     </div>
                 </div>
+            </div>
+            <div class="mb-4">
+                <button mat-raised-button color="primary" class="button-primary-normal float-end"
+                    (click)="exportToExcel()">
+                    <mat-icon>download</mat-icon> Descargar en Excel
+                </button>
             </div>
         </div>
     </div>

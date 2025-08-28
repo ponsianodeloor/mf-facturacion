@@ -1,75 +1,59 @@
-// Cleaned styles for modal-pago-solicitud.component
-// Kept only rules referenced from the component HTML; duplicates removed.
 .modal-container {
   padding: 0;
   width: 100%;
-  //max-width: 1250px;
   min-width: 320px;
 
-  h2[mat-dialog-title] {
+  h3[mat-dialog-title] {
     display: flex;
     align-items: center;
     justify-content: space-between;
     border-bottom: 1px solid #e0e0e0;
-    font-size: 1.2rem;
+    font-size: 1rem;
     font-weight: 500;
     padding: 8px 16px;
-    margin: 0;
-
-    @media (max-width: 1250px) {
-      font-size: 1rem;
-      padding: 0px 12px;
-    }
+    background-color: #f5f5f5;
+    height: 40px;
 
     .close-button {
       margin-left: auto;
-      min-width: 40px;
-      width: 40px;
-      height: 40px;
     }
   }
 
   mat-dialog-content {
     padding: 0;
     overflow-y: auto;
-    max-height: 80vh;
+    max-height: 69vh;
   }
 
   .payment-layout {
     display: flex;
     min-height: 500px;
-    flex-direction: row;
 
     @media (max-width: 1250px) {
-      //flex-direction: column;
       min-height: 0;
     }
   }
 
-  .left-column {
+  .left-column,
+  .right-column {
     flex: 1;
     padding: 16px;
+    min-height: 400px;
+  }
+
+  .left-column {
     background-color: #f8f9fa;
     border-right: 1px solid #e0e0e0;
-    min-height: 400px;
 
     @media (max-width: 1250px) {
       border-right: none;
       border-bottom: 1px solid #e0e0e0;
-      min-height: 300px;
-    }
-
-    @media (max-width: 1250px) {
-      padding: 12px;
     }
   }
 
   .right-column {
-    flex: 1;
-    padding: 16px;
     background-color: #fff;
     position: relative;
-    min-height: 400px;
 
     @media (max-width: 1250px) {
       padding: 12px;
@@ -81,25 +65,16 @@
     margin-bottom: 20px;
 
     h3 {
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 600;
       margin-bottom: 12px;
       color: #333;
-
-      @media (max-width: 1250px) {
-        font-size: 0.8rem;
-        margin-bottom: 8px;
-      }
     }
 
     .customer-details {
       display: flex;
       align-items: flex-start;
       gap: 12px;
-
-      @media (max-width: 1250px) {
-        gap: 8px;
-      }
     }
 
     .customer-avatar {
@@ -107,119 +82,62 @@
       height: 45px;
       border-radius: 50%;
       background-color: #2196f3;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       color: white;
       font-weight: bold;
       font-size: 14px;
-      flex-shrink: 0;
-
-      @media (max-width: 1250px) {
-        width: 40px;
-        height: 40px;
-        font-size: 12px;
-      }
     }
 
     .customer-info-block {
       flex: 1 1 0%;
       display: flex;
       flex-direction: column;
-      width: 100%;
       gap: 4px;
-      min-width: 0;
     }
 
     .customer-row {
-      width: 100%;
       display: flex;
       align-items: center;
       margin-bottom: 2px;
+      gap: 5rem;
     }
 
     .customer-row-nombre {
-      justify-content: flex-start;
-      font-size: 1rem;
+      font-size: 0.7rem;
       font-weight: 700;
       letter-spacing: 1px;
       color: #222;
-
-      @media (max-width: 1250px) {
-        font-size: 0.9rem;
-        letter-spacing: 0.5px;
-      }
     }
 
-    .customer-row-dos-columnas {
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-
-      @media (max-width: 1250px) {
-        gap: 8px;
-      }
-    }
-
-    /* class used in HTML: customer-col-solicitud */
     .customer-col-solicitud {
-      flex: 1 1 0%;
-      font-size: 0.75rem;
+      font-size: 0.6rem;
       color: #444;
       font-weight: 500;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      min-width: 0;
-
-      @media (max-width: 1250px) {
-        font-size: 0.7rem;
-      }
     }
 
     .customer-col-fecha {
-      flex: 0 0 auto;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      font-size: 0.75rem;
+      font-size: 0.6rem;
       color: #888;
-      gap: 0;
-
-      @media (max-width: 1250px) {
-        font-size: 0.7rem;
-      }
-    }
-
-    .customer-row-acto {
-      justify-content: flex-start;
     }
 
     .customer-acto {
-      font-size: 0.95rem;
+      font-size: 0.6rem;
       color: #888;
       letter-spacing: 0.5px;
       font-weight: 400;
       word-break: break-word;
-      line-height: 1.2;
-
-      @media (max-width: 1250px) {
-        font-size: 0.5rem;
-      }
     }
 
     .customer-names {
-      font-size: 1rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      margin: 0;
-      word-break: break-word;
       letter-spacing: 1px;
       line-height: 1.2;
-
-      @media (max-width: 1250px) {
-        font-size: 0.9rem;
-        letter-spacing: 0.5px;
-      }
     }
 
     .date-info {
@@ -231,45 +149,29 @@
   /* Transaction details */
   .transaction-details {
     h3 {
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 600;
       margin-bottom: 12px;
       color: #333;
-
-      @media (max-width: 1250px) {
-        font-size: 0.8rem;
-        margin-bottom: 8px;
-      }
     }
 
-    // Estilos específicos para la tabla de detalles
     .items-table {
       width: 100%;
 
-      // Configuración específica de columnas
       .mat-column-acto {
-        //flex: 0 0 60%;
-        max-width: 60%;
+        max-width: 50%;
       }
 
-      .mat-column-cantidad {
-        //flex: 0 0 20%;
-        max-width: 20%;
-        text-align: right !important;
-        justify-content: flex-end !important;
-      }
-
+      .mat-column-cantidad,
       .mat-column-valorUnitario {
-        max-width: 20%;
+        max-width: 25%;
         text-align: right !important;
-        justify-content: flex-end !important;
       }
-
     }
 
     .items-list {
-      margin-bottom: 16px;
-      max-height: 180px; // Ajusta la altura máxima según tu diseño
+      margin-bottom: 6px;
+      max-height: 180px;
       overflow-y: auto;
     }
 
@@ -279,109 +181,65 @@
       align-items: center;
       padding: 8px 0;
       border-bottom: 1px solid #eee;
-
-      @media (max-width: 1250px) {
-        padding: 6px 0;
-        flex-wrap: wrap;
-        gap: 4px;
-      }
     }
 
     .item-info {
       flex: 1;
       display: flex;
       flex-direction: column;
-      min-width: 0;
     }
 
     .item-name {
       font-weight: 500;
       color: #333;
       margin-bottom: 4px;
-      font-size: 0.85rem;
+      font-size: 0.7rem;
       word-break: break-word;
-      line-height: 1.2;
-
-      @media (max-width: 1250px) {
-        font-size: 0.6rem;
-        margin-bottom: 2px;
-      }
     }
 
-    .item-price {
-      color: #666;
-      font-size: 0.75rem;
-
-      @media (max-width: 1250px) {
-        font-size: 0.7rem;
-      }
-    }
-
+    .item-price,
     .item-quantity {
-      font-weight: 500;
-      color: #333;
-      font-size: 0.85rem;
-      margin-left: 8px;
-      flex-shrink: 0;
-
-      @media (max-width: 1250px) {
-        font-size: 0.7rem;
-        margin-left: 4px;
-      }
+      font-size: 0.6rem;
     }
 
     .totals {
       border-top: 1px solid #ddd;
       padding-top: 12px;
+      padding-right: 25px;
     }
 
     .total-row {
       display: flex;
       justify-content: space-between;
       margin-bottom: 8px;
-      font-size: 0.85rem;
-
-      @media (max-width: 1250px) {
-        font-size: 0.7rem;
-        margin-bottom: 6px;
-      }
+      font-size: 0.7rem;
     }
 
     .total-row.final-total {
-      font-size: 1rem;
+      font-size: 0.7rem;
       font-weight: 600;
       margin-top: 8px;
       padding-top: 8px;
       border-top: 1px solid #ddd;
-
-      @media (max-width: 1250px) {
-        font-size: 0.7rem;
-        margin-top: 6px;
-        padding-top: 6px;
-      }
     }
   }
 
   /* Payment method column */
   .payment-method-section {
     h3 {
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 600;
-      margin-bottom: 16px;
+      margin-bottom: 6px;
       color: #333;
+    }
 
-      @media (max-width: 1250px) {
-        font-size: 0.8rem;
-        margin-bottom: 12px;
+    @media (max-width: 1250px) {
+      mat-form-field {
+        flex: 1;
+        max-width: 200px;
+        font-size: 0.6rem;
       }
     }
-            @media (max-width: 1250px) {
-              mat-form-field {
-                flex: 1; // Cada campo ocupa la mitad del ancho
-                max-width: 200px;
-                font-size: 0.7rem;
-              }
-            }
 
     .loading-container {
       display: flex;
@@ -393,12 +251,7 @@
       p {
         margin-top: 12px;
         color: #666;
-        font-size: 0.85rem;
-
-        @media (max-width: 1250px) {
-          font-size: 0.7rem;
-          margin-top: 8px;
-        }
+        font-size: 0.7rem;
       }
     }
 
@@ -412,17 +265,12 @@
         font-weight: 600;
         background-color: #056ac8;
         color: white;
-
-        @media (max-width: 1250px) {
-          padding: 0.7rem;
-          font-size: 13px;
-        }
+        margin-bottom: 10px;
 
         &:hover {
           background-color: #0784f9;
         }
       }
-
     }
   }
 
@@ -432,18 +280,9 @@
     display: flex;
     justify-content: flex-end;
 
-    @media (max-width: 1250px) {
-      padding: 6px 12px 10px 12px;
-    }
-
     button {
-      font-size: 0.85rem;
+      font-size: 0.7rem;
       padding: 6px 16px;
-
-      @media (max-width: 1250px) {
-        font-size: 0.7rem;
-        padding: 5px 12px;
-      }
     }
   }
 
@@ -451,53 +290,123 @@
     max-height: 120px;
     overflow-y: auto;
     margin-bottom: 12px;
-
-    @media (max-width: 1250px) {
-      font-size: 0.7rem;
-      max-height: 100px;
-      margin-bottom: 8px;
-    }
   }
 
   .total-acomulado {
-    font-size: 0.9rem;
+    font-size: 0.6rem;
     font-weight: 600;
     margin-bottom: 12px;
     padding: 8px;
     background-color: #f5f5f5;
     border-radius: 4px;
     text-align: center;
-
-    @media (max-width: 1250px) {
-      font-size: 0.7rem;
-      margin-bottom: 8px;
-      padding: 6px;
-    }
   }
 }
 
 .button-container {
   padding-top: 16px;
-
-  @media (max-width: 1250px) {
-    padding-top: 12px;
-  }
 }
 
-// Utility classes for responsive design
 .w-100 {
   width: 100%;
 }
 
-// Scroll improvements for small screens
 @media (max-width: 1250px) {
   .modal-container {
     .payment-layout {
       overflow-x: hidden;
     }
 
-    mat-dialog-content {
-      max-height: 70vh;
-    }
+  }
+
+  .item-name {
+    font-size: 0.6rem;
+  }
+
+  .item-quantity {
+    font-size: 0.6rem;
+  }
+
+  .pay-now-button {
+    padding: 0.7rem;
+    font-size: 13px;
   }
 }
+
+h4 {
+  font-size: 12px;
+  color: #000000;
+  font-weight: 400;
+}
+
+.items-table .mat-mdc-cell,
+.items-table .mat-mdc-header-cell {
+  font-size: 10px !important;
+}
+
+.mat-mdc-card-header {
+  display: none !important;
+}
+
+.mat-mdc-card-title {
+  display: none !important;
+}
+.mat-mdc-card-header .mat-mdc-card-title {
+  display: none !important;
+}
+.mat-mdc-card-header {
+  display: none !important;
+}
+
+
+.button-secundary-normal {
+  background-color:  #f8f8f8;
+  border: 1px solid  #00000013;
+  box-shadow: 0px 2px 4px -3px rgba(0, 0, 0, 0.25);
+  color:  #393939;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 6px;
+  margin: 0px;
+  padding: 12px 20px;
+  outline: none;
+  cursor: pointer;
+  transition: background-color 0.5s ease;
+
+  &:hover,
+  &:active {
+    background-color: #ffffff;
+    border-color: #00000013;
+  }
+}
+
+.mat-column-cantidad {
+  text-align: right !important;
+}
+
+::ng-deep .mat-header-cell.mat-column-nombreBanco .header-flex,
+::ng-deep .mat-header-cell.mat-column-nombreBanco .custom-sort-header {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.items-table .mat-column-cantidad,
+.items-table .mat-column-valorUnitario {
+  text-align: right;
+  justify-content: flex-end;
+}
+
+@media (min-width: 1600px) {
+
+  mat-dialog-content {
+    padding: 0;
+    overflow-y: auto;
+    min-height: 90vh;
+  }
+
+  .payment-layout {
+    display: flex;
+    min-height: 700px;
+  }}
