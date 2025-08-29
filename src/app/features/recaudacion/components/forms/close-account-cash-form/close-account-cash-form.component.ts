@@ -283,7 +283,7 @@ export class CloseAccountCashFormComponent implements OnInit {
             nemonico: [c.nemonico],
             descripcion: [c.descripcion],
             valor: [this.toNumber(c.nombre)], // "0.10" -> 0.1
-            cantidad: [0, [Validators.min(0)]],
+            cantidad: [0, [Validators.min(0), Validators.pattern(/^(0|[1-9]\d*)$/)]],
           })
         )
       ),
@@ -294,11 +294,11 @@ export class CloseAccountCashFormComponent implements OnInit {
             nemonico: [b.nemonico],
             descripcion: [b.descripcion],
             valor: [this.toNumber(b.nombre)], // "10.00" -> 10
-            cantidad: [0, [Validators.min(0)]],
+            cantidad: [0, [Validators.min(0), Validators.pattern(/^(0|[1-9]\d*)$/)]],
           })
         )
       ),
-      nonCashTotal: [this.initialNonCashTotal, [Validators.min(0)]],
+      nonCashTotal: [this.initialNonCashTotal, [Validators.min(0), Validators.pattern(/^(0|[1-9]\d*)(\.\d{1,2})?$/)]],
       observations: ['']
     });
 
@@ -351,6 +351,31 @@ export class CloseAccountCashFormComponent implements OnInit {
       obsCtrl?.clearValidators();
     }
     obsCtrl?.updateValueAndValidity({emitEvent: false});
+  }
+
+  preventLeadingZero(event: KeyboardEvent): void {
+    const input = event.target as HTMLInputElement;
+    if (/^\d$/.test(event.key)) {
+      if (input.value === '0') {
+        event.preventDefault();
+        input.value = event.key;
+        input.dispatchEvent(new Event('input'));
+      }
+    }
+  }
+
+  preventLeadingZeroDecimal(event: KeyboardEvent): void {
+    const input = event.target as HTMLInputElement;
+    if (event.key === '.') {
+      return;
+    }
+    if (/^\d$/.test(event.key)) {
+      if (input.value === '0') {
+        event.preventDefault();
+        input.value = event.key;
+        input.dispatchEvent(new Event('input'));
+      }
+    }
   }
 
   async postCloseCash(payload: CajaAperturaCierre): Promise<void> {
