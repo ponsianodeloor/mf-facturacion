@@ -53,14 +53,28 @@
         <ng-container *ngIf="column.type === 'action'">
           <button mat-icon-button (click)="onSelectRow(row, column.actions); $event.stopPropagation()">
             <ng-container [ngSwitch]="column.actions">
-              <mat-icon *ngSwitchCase="'edit'" svgIcon="thumbs-up" aria-hidden="false"></mat-icon>
+              <mat-icon *ngSwitchCase="'edit'" svgIcon="edit_icon" aria-hidden="false"></mat-icon>
               <mat-icon *ngSwitchCase="'download'">download</mat-icon>
               <mat-icon *ngSwitchCase="'menu'">menu</mat-icon>
+              <mat-icon *ngSwitchCase="'delete'" svgIcon="delete_icon" aria-hidden="false"></mat-icon>
               <mat-icon *ngSwitchDefault>{{column.actions}}</mat-icon>
             </ng-container>
           </button>
         </ng-container>
-        <ng-container *ngIf="column.type !== 'action'">
+        <ng-container *ngIf="column.type === 'state'">
+          <ng-container [ngSwitch]="getColumnValue(row, column.name)">
+            <span *ngSwitchCase="'A'" class="badge badge-active">
+              Activo
+            </span>
+            <span *ngSwitchCase="'I'" class="badge badge-inactive">
+              Inactivo
+            </span>
+            <span *ngSwitchDefault class="badge badge-default">
+              {{ getColumnValue(row, column.name) }}
+            </span>
+          </ng-container>
+        </ng-container>
+        <ng-container *ngIf="column.type !== 'action' && column.type !== 'state'">
           {{ getColumnValue(row, column.name) }}
         </ng-container>
       </td>

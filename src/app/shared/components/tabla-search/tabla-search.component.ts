@@ -39,6 +39,13 @@ const EDIT_ICON_PO_SELECTED = `
   <path d="M534.47,20.85,674,160.38c-1,1-2.16,2.33-3.42,3.58Q509.92,324.65,349.31,485.42a17.91,17.91,0,0,1-11.25,5.34q-71.37,8.91-142.73,17.91c-3.13.4-6.29.63-10.21,1,.77-6.47,1.5-12.79,2.3-19.11q5.82-46.08,11.68-92.15c1.87-14.87,3.48-29.77,5.44-44.63a11.08,11.08,0,0,1,2.89-6q162.85-163.09,325.88-326A9.67,9.67,0,0,1,534.47,20.85ZM437,202.93a24,24,0,0,0-2,1.64Q349.61,289.94,264.3,375.36a9.78,9.78,0,0,0-2.5,5.11c-1.75,11.36-3.29,22.74-4.85,34.12-1.19,8.68-2.29,17.37-3.48,26.39a34.22,34.22,0,0,0,4,0c18-2.48,35.91-5.17,53.91-7.4A17.06,17.06,0,0,0,322,428.12Q405,344.95,488.15,262a39.6,39.6,0,0,1,4.41-3.4C473.59,239.58,455.36,221.34,437,202.93Zm151.8-42.79-53.95-53.86L481,160.09,534.88,214Z" transform="translate(-25.23 -20.85)"/></svg>
 `;
 
+const DELETE_ICON_PO_SELECTED = `
+<svg id="Capa_1" data-name="Capa 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 206.86 243.83">
+<path d="M187.15,84.25h14.64v3q0,68.24,0,136.47c0,14.59-8.32,25.61-22.38,29.48a32,32,0,0,1-8.41,1q-57.79.09-115.6,0c-15.1,0-26.88-9.09-30.06-23.14a34.66,34.66,0,0,1-.86-7.6q-.07-68.39,0-136.75V84.31H39.14v3.42c0,44.85.17,89.7-.12,134.55-.07,10.64,6.63,17.39,17.23,17.32,38.25-.23,76.51-.08,114.77-.09,8.15,0,13.95-4.07,15.64-11.12a26.65,26.65,0,0,0,.47-6.26q0-67.14,0-134.28Z" transform="translate(-9.8 -10.34)"/>
+<path d="M63.24,47.27c2.09-6.83,4.15-13.53,6.19-20.24C71.62,19.88,76,14.59,83,11.86a19.89,19.89,0,0,1,6.93-1.38c15.73-.1,31.48-.31,47.21.09,9,.23,15.4,5.28,18.59,13.54,2.89,7.47,4.91,15.27,7.39,23.16h3.22q21.27,0,42.55,0c3.75,0,6.6,2,7.5,5.24A7.27,7.27,0,0,1,211,61.59a17.93,17.93,0,0,1-3.81.31h-188c-5.35,0-8.07-1.63-9.06-5.35-1.34-5.05,2-9.26,7.43-9.28,14.09,0,28.19,0,42.28,0Zm15.65-.11h69c-1.6-5.42-3.13-10.68-4.72-15.91-1.27-4.17-3.88-6.42-8.16-6.45-14.56-.11-29.11-.09-43.66,0a7.14,7.14,0,0,0-7.2,5C82.3,35.37,80.71,41.09,78.89,47.16Z" transform="translate(-9.8 -10.34)"/>
+<path d="M150.22,157.93V114.29c0-3.17,1.16-5.75,4.18-7.11a7.24,7.24,0,0,1,7.77.86c2.26,1.71,2.77,4.16,2.76,6.83,0,11.8,0,23.6,0,35.4q0,25.66,0,51.32c0,5.7-4.57,9.39-9.5,7.8-3.35-1.07-5.18-3.76-5.18-7.83Q150.2,179.74,150.22,157.93Z" transform="translate(-9.8 -10.34)"/><path d="M120.49,158.18c0,14.63,0,29.27,0,43.91,0,5.58-4.93,9-9.92,7.15a6.54,6.54,0,0,1-4.32-4.93,19.24,19.24,0,0,1-.36-4.08q0-42.12,0-84.25a19.93,19.93,0,0,1,.23-3.54c.73-4.09,3.65-6.23,7.9-5.9a6.89,6.89,0,0,1,6.46,6.91c.12,4,0,8,0,12.07Q120.51,141.85,120.49,158.18Z" transform="translate(-9.8 -10.34)"/><path d="M76,158.22c0,14.65,0,29.29,0,43.94,0,5.51-4.71,8.9-9.67,7.13a6.68,6.68,0,0,1-4.57-5.66,19,19,0,0,1-.13-3q0-42.56,0-85.12c0-.92,0-1.84.1-2.74.42-3.91,3.25-6.31,7.32-6.24a6.71,6.71,0,0,1,6.91,6.41c.17,2.73.07,5.49.07,8.23Q76,139.69,76,158.22Z" transform="translate(-9.8 -10.34)"/></svg>
+`
+
 @Component({
   selector: 'app-tabla',
   standalone: true,
@@ -113,7 +120,8 @@ export class TablaSearchComponent implements OnInit, OnChanges, AfterViewInit, O
   ) {
     // Generar ID único para este componente
     this.uniqueId = 'tabla-' + Math.random().toString(36).substr(2, 9);
-    iconRegistry.addSvgIconLiteral('thumbs-up', sanitizer.bypassSecurityTrustHtml(EDIT_ICON_PO_SELECTED));
+    iconRegistry.addSvgIconLiteral('edit_icon', sanitizer.bypassSecurityTrustHtml(EDIT_ICON_PO_SELECTED));
+    iconRegistry.addSvgIconLiteral('delete_icon', sanitizer.bypassSecurityTrustHtml(DELETE_ICON_PO_SELECTED));
   }
 
   // Método para obtener el ID único del componente
@@ -439,10 +447,6 @@ try {
     return minWidths[type] || '100px';
   }
 
-  onDownload(row: any): void {
-    this.download.emit(row);
-  }
-
   getFilterOptions(column: string): FilterOption[] {
     const filterColumn = this.tableParams.filterOptions.find(
       (option) => option.key === column
@@ -482,7 +486,7 @@ try {
       styles['text-align'] = 'right';
     }
     // Alinear al centro los iconos de botones de accion
-    if (column.type === 'action' || column.type === 'date') {
+    if (column.type === 'action' || column.type === 'date' || column.type === 'state') {
       styles['text-align'] = 'center';
     }
     // Alinear al centro los iconos de botones de accion

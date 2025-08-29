@@ -59,7 +59,7 @@ export class PrincipalComponent implements OnInit {
     {
       name: 'estado',
       header: 'Estado',
-      type: 'string'
+      type: 'state'
     },
     {
       name: 'action2',

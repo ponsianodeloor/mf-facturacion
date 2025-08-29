@@ -44,7 +44,7 @@ export interface TableSearchPaginatedResponse {
 
 export interface ColumnDefinition {
   name: string;
-  type: 'text' | 'string' | 'date' | 'number' | 'action' | 'currency';
+  type: 'text' | 'string' | 'date' | 'number' | 'action' | 'currency' | 'state';
   header?: string;
   width?: string; // Ancho fijo opcional
   actions?: 'edit' | 'download' | 'menu' | string;
