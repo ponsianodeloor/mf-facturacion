@@ -62,6 +62,7 @@ export const environment = {
   ENDPOINT_GET_VS_INGRESOS_MEDIO_PAGO_BY_ID_CAJA_APERTURA_CIERRE: '/query/vs-ingresos-medio-pago/caja-apertura-cierre',
   ENDPOINT_POST_VALIDAR_CAJA_ABIERTA: '/validar-caja-abierta',
   ENDPOINT_POST_CAJA_APERTURA_CIERRE: '/caja-apertura-cierre',
+  ENDPOINT_POST_BULK_CREATE_OR_UPDATE: '/command/caja-denominacion/bulk-create-or-update',
 
   //VARIABLE O CONSTANTE
   V_TIPO_DEPOSITO: 'TIPO-DEPOSITO',

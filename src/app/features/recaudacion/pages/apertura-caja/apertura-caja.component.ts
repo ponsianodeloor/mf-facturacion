@@ -12,6 +12,8 @@ import {AuxCatalogByFatherMnemonic} from "../../../../shared/interfaces/aux-cata
 import {GestionNotariasService} from "../../../../shared/services/gestion-notarias.service";
 import {AuxCatalogByMnemonic} from "../../../../shared/interfaces/aux-catalog-by-mnemonic";
 import {UserSelected} from "../../../../shared/interfaces/user-selected";
+import {CajaDenominacion as CajaDenominacionShared} from "../../../../shared/interfaces/caja-denominacion";
+import {PesnotService} from "../../../../shared/services/pesnot.service";
 
 @Component({
   selector: 'app-apertura-caja',
@@ -82,10 +84,11 @@ export class AperturaCajaComponent implements OnInit {
 
   constructor(
     private router: Router,
-    private recaudacionService: RecaudacionService,
-    private toastr: ToastrService,
     private catalogoAuxiliarService: CatalogoAuxiliarService,
     private gestionNotariasService: GestionNotariasService,
+    private pesnotService: PesnotService,
+    private recaudacionService: RecaudacionService,
+    private toastr: ToastrService,
   ) {}
 
   ngOnInit(): void {
@@ -320,6 +323,18 @@ export class AperturaCajaComponent implements OnInit {
       });
   }
 
+  postBulkCreateOrUpdatecCajaDenominacion(cajaDenominacion: CajaDenominacionShared[]): void {
+    this.pesnotService.postBulkCreateOrUpdate(cajaDenominacion).subscribe({
+      next: (value) => {
+        console.log('Denominaciones guardadas correctamente', value);
+      },
+      error: (err) => {
+        console.error('Error al guardar las denominaciones:', err);
+        this.toastr.error('Error al guardar las denominaciones', 'Error');
+      }
+    });
+  }
+
   abrirCaja(): void {
     if (this.cajaSeleccionada) {
       const datosAperturaCaja = {
@@ -340,18 +355,23 @@ export class AperturaCajaComponent implements OnInit {
 
             this.cabeceraCajaDenominacion.idCajaAperturaCierre = aperturaCaja.data.id;
 
-            const monedasConCabecera = this.unirCabeceraConDenominaciones(
+            const monedasConCabecera: CajaDenominacionShared[] = this.unirCabeceraConDenominaciones(
               this.cabeceraCajaDenominacion,
               this.monedasCajaDenominacion
             );
 
-            const billetesConCabecera = this.unirCabeceraConDenominaciones(
+            const billetesConCabecera: CajaDenominacionShared[] = this.unirCabeceraConDenominaciones(
               this.cabeceraCajaDenominacion,
               this.billetesCajaDenominacion
             );
 
             console.log(monedasConCabecera);
             console.log(billetesConCabecera);
+
+            // Guardar las denominaciones de monedas
+            this.postBulkCreateOrUpdatecCajaDenominacion(monedasConCabecera);
+            // Guardar las denominaciones de billetes
+            this.postBulkCreateOrUpdatecCajaDenominacion(billetesConCabecera);
 
 
             this.toastr.success('Caja abierta correctamente');
