@@ -84,7 +84,11 @@
                         Reporte Recaudación
                     </div>
                     <div class="card-body">
-
+                        <app-tabla [data]="dataSource" [displayedColumns]="displayedColumns"
+                            (pageChange)="onPageChange($event)" (sortChanged)="onSortChange($event)"
+                            [noPaginated]="!dataSource || dataSource.length === 0" [tableParams]="tableParams"
+                            style="width: 100%; white-space: nowrap;">
+                        </app-tabla>
                         <div class="total-container" *ngIf="dataSource && dataSource.length > 0">
                             <div class="total-text">
                                 <strong>RECAUDACIÓN TOTAL: </strong>
