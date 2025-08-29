@@ -335,18 +335,45 @@ export class AperturaCajaComponent implements OnInit {
         this.monedasCajaDenominacion = this.getMonedasDetalle();
         this.billetesCajaDenominacion = this.getBilletesDetalle();
 
-        /*this.recaudacionService.aperturarCaja(datosAperturaCaja).subscribe({
+        this.recaudacionService.aperturarCaja(datosAperturaCaja).subscribe({
           next: (aperturaCaja) => {
-            console.log(aperturaCaja.data.id);
+
+            this.cabeceraCajaDenominacion.idCajaAperturaCierre = aperturaCaja.data.id;
+
+            const monedasConCabecera = this.unirCabeceraConDenominaciones(
+              this.cabeceraCajaDenominacion,
+              this.monedasCajaDenominacion
+            );
+
+            const billetesConCabecera = this.unirCabeceraConDenominaciones(
+              this.cabeceraCajaDenominacion,
+              this.billetesCajaDenominacion
+            );
+
+            console.log(monedasConCabecera);
+            console.log(billetesConCabecera);
+
+
             this.toastr.success('Caja abierta correctamente');
             //this.router.navigate(['/facturacion/recaudacion']);
           },
           error: (err) => {
             this.toastr.error('Error al abrir la caja', 'Error');
           }
-        });*/
+        });
       }
     }
+  }
+
+  //UTILS
+  private unirCabeceraConDenominaciones(
+    cabecera: CabeceraCajaDenominacion,
+    denominaciones: CajaDenominacion[]
+  ): any[] {
+    return denominaciones.map(denominacion => ({
+      ...cabecera,
+      ...denominacion
+    }));
   }
 
 }
