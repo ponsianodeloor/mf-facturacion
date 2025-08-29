@@ -8,7 +8,6 @@ import { ToastrService } from 'ngx-toastr';
 import { CatalogoAuxiliarService } from '../../../../shared/services/catalogo-auxiliar.service';
 import { environment } from '../../../../../environments/environment';
 import {CabeceraCajaDenominacion, CajaDenominacion} from "../../interfaces/caja-denominacion";
-import {AuxCatalogByFatherMnemonic} from "../../../../shared/interfaces/aux-catalog-by-father-mnemonic";
 import {GestionNotariasService} from "../../../../shared/services/gestion-notarias.service";
 import {AuxCatalogByMnemonic} from "../../../../shared/interfaces/aux-catalog-by-mnemonic";
 import {UserSelected} from "../../../../shared/interfaces/user-selected";
@@ -365,17 +364,11 @@ export class AperturaCajaComponent implements OnInit {
               this.billetesCajaDenominacion
             );
 
-            console.log(monedasConCabecera);
-            console.log(billetesConCabecera);
-
-            // Guardar las denominaciones de monedas
             this.postBulkCreateOrUpdatecCajaDenominacion(monedasConCabecera);
-            // Guardar las denominaciones de billetes
             this.postBulkCreateOrUpdatecCajaDenominacion(billetesConCabecera);
 
-
             this.toastr.success('Caja abierta correctamente');
-            //this.router.navigate(['/facturacion/recaudacion']);
+            this.router.navigate(['/facturacion/recaudacion']);
           },
           error: (err) => {
             this.toastr.error('Error al abrir la caja', 'Error');

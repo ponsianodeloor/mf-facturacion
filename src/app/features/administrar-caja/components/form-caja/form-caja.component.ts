@@ -114,8 +114,7 @@ export class FormCajaComponent implements OnInit {
       },
       error: (err) => {
         console.warn('Error al cambiar estado:', err);
-        this.toastr.warning('Error al cambiar el estado de la caja');
-        onSuccess(); // Continuar con el guardado aunque falle el cambio de estado
+        this.toastr.warning(err.message);
       },
     });
   }

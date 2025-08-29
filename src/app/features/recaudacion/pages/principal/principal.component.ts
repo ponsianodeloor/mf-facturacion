@@ -306,6 +306,7 @@ export class PrincipalComponent implements OnInit {
           if (res?.pagoRealizado === true || res === true) {
           }
           this.cargarSolicitudes();
+          this.datosCaja();
           this.procesandoPago = false; // Liberar el flag cuando se cierre el modal
         });
 
